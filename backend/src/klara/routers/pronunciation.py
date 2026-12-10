@@ -104,7 +104,7 @@ async def score(
         )
     if len(audio_bytes) > settings.pronunciation_max_audio_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=t("pron.audio_too_large", locale),
         )
 
@@ -141,7 +141,7 @@ async def score(
     except AzureSpeechError as e:
         if e.recoverable:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=t("pron.no_speech_detected", locale),
             ) from e
         # The 502 body only carries a localized user-facing message; this log

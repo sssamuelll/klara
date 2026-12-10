@@ -116,7 +116,7 @@ async def speak_turn(
         )
     if len(audio_bytes) > settings.pronunciation_max_audio_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=t("pron.audio_too_large", locale),
         )
 
