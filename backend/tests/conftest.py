@@ -59,6 +59,12 @@ def _run_alembic(cmd: list[str]) -> None:
         raise RuntimeError(f"alembic {cmd} failed")
 
 
+@pytest.fixture
+def run_alembic():
+    """`_run_alembic` for tests: same env and DB as the session fixture."""
+    return _run_alembic
+
+
 @pytest_asyncio.fixture(scope="session", autouse=True)
 async def _prepare_database():
     _run_alembic(["downgrade", "base"])
