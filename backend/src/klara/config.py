@@ -1,9 +1,11 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import make_url
+
+_DEV_JWT_SECRET = "dev-secret-do-not-use-in-prod-change-me-32b"
 
 
 class Settings(BaseSettings):
@@ -146,7 +148,7 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    auth_jwt_secret: str = "dev-secret-do-not-use-in-prod-change-me-32b"
+    auth_jwt_secret: str = _DEV_JWT_SECRET
     auth_cookie_name: str = "klara_session"
     auth_cookie_max_age: int = 60 * 60 * 24 * 30  # 30 days
     # Sesión Bearer del app nativo (spec android §2.1). Larga porque es
@@ -202,6 +204,22 @@ class Settings(BaseSettings):
     @property
     def taller_user_id_set(self) -> set[str]:
         return {x.strip() for x in self.taller_user_ids.split(",") if x.strip()}
+
+    @model_validator(mode="after")
+    def _jwt_secret_is_real_outside_dev(self) -> "Settings":
+        # The default secret is public (it's in this repo). Outside dev it
+        # would let anyone mint a valid session cookie for any user, so
+        # refuse to boot instead of running quietly with it.
+        if self.is_dev:
+            return self
+        if self.auth_jwt_secret == _DEV_JWT_SECRET or len(self.auth_jwt_secret) < 32:
+            raise ValueError(
+                f"AUTH_JWT_SECRET must be set to a private value of at least 32 "
+                f"characters when APP_ENV={self.app_env} (the built-in default is "
+                f"public). Generate one with: python -c 'import secrets; "
+                f"print(secrets.token_urlsafe(48))'"
+            )
+        return self
 
     @property
     def azure_speech_configured(self) -> bool:
