@@ -18,12 +18,16 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-COPY pyproject.toml ./
+COPY pyproject.toml uv.lock ./
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY src ./src
 
-RUN uv sync
+# Imagen de desarrollo (docker compose). Instala igual que Dockerfile.base,
+# la de prod: --frozen fija exactamente uv.lock (sin el lock, cada build
+# resolvía de cero y dev divergía de prod); --no-dev porque los tests corren
+# en el host.
+RUN uv sync --frozen --no-dev
 
 EXPOSE 8000
 
