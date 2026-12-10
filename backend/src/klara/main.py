@@ -21,7 +21,7 @@ from klara.i18n.messages import DEFAULT_LOCALE, SUPPORTED
 from klara.logging_setup import configure_logging
 from klara.models import User, UserFacet
 from klara.models.enums import CEFRLevel
-from klara.ratelimit import login_rate_limit
+from klara.ratelimit import email_rate_limit, login_rate_limit
 from klara.routers import (
     auth_native,
     catalogo,
@@ -176,6 +176,7 @@ def create_app() -> FastAPI:
     # Como dependencia de router alcanza también a /logout; la dependencia
     # misma filtra por path y solo cuenta las de login.
     login_guard = [Depends(login_rate_limit)]
+    email_guard = [Depends(email_rate_limit)]
     app.include_router(
         fastapi_users.get_auth_router(auth_backend),
         prefix=f"{auth_prefix}/jwt",
@@ -197,11 +198,13 @@ def create_app() -> FastAPI:
         fastapi_users.get_verify_router(UserRead),
         prefix=auth_prefix,
         tags=["auth"],
+        dependencies=email_guard,
     )
     app.include_router(
         fastapi_users.get_reset_password_router(),
         prefix=auth_prefix,
         tags=["auth"],
+        dependencies=email_guard,
     )
 
     google_client = make_google_oauth_client(settings)

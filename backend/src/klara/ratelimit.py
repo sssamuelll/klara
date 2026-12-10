@@ -72,6 +72,12 @@ login_limiter = RateLimiter(window_s=300, max_per_window=10)
 
 _LOGIN_PATHS = ("/auth/jwt/login", "/auth/bearer/login", "/auth/google/native")
 
+# Rutas que mandan un correo por petición. Sin tope, cualquiera podía llenar
+# de correos el buzón de un usuario (o gastar la cuota de Resend) repitiendo
+# forgot-password con su dirección. 5 cada 15 min por IP sobra para un humano.
+email_limiter = RateLimiter(window_s=900, max_per_window=5)
+_EMAIL_PATHS = ("/auth/forgot-password", "/auth/request-verify-token")
+
 
 def login_rate_limit(request: Request) -> None:
     """Dependencia de router: los routers de auth traen también /logout, y ese
@@ -87,4 +93,18 @@ def login_rate_limit(request: Request) -> None:
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=t("auth.too_many_attempts", locale),
             headers={"Retry-After": str(login_limiter.window_s)},
+        )
+
+
+def email_rate_limit(request: Request) -> None:
+    """Dependencia de router para reset/verify: solo cuentan las rutas que
+    envían correo; consumir el token (reset-password, verify) no."""
+    if not request.url.path.endswith(_EMAIL_PATHS):
+        return
+    if email_limiter.hit(client_ip(request)):
+        locale = getattr(request.state, "locale", DEFAULT_LOCALE)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=t("auth.too_many_attempts", locale),
+            headers={"Retry-After": str(email_limiter.window_s)},
         )
