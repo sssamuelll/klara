@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { setLanguage } from "./i18n";
 import Masthead from "./components/Masthead";
 import NativeChrome from "./components/NativeChrome";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -119,7 +120,7 @@ function AppShell() {
 
   useEffect(() => {
     if (user && user.native_language && user.native_language !== i18n.language) {
-      i18n.changeLanguage(user.native_language);
+      void setLanguage(user.native_language);
     }
   }, [user?.native_language, i18n]);
 
