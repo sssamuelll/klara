@@ -1,6 +1,8 @@
 FROM python:3.12-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+# uv fijado: con :latest, una versión nueva de uv entraba al build de prod sin
+# que nadie la probara. Subirlo a mano, junto con el uv local.
+COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /uvx /usr/local/bin/
 
 WORKDIR /app
 
