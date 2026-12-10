@@ -80,17 +80,20 @@ const dbfsToLinear = (db: number): number => Math.pow(10, db / 20);
 /**
  * Translation key for the recording-pill label at a given verdict.
  *
- * "silent" keeps the plain "listening" copy on purpose: before the user
+ * "silent" and "ok" keep the plain "listening" copy on purpose: before the user
  * has made a sound there is nothing to correct, and an unprompted "speak
  * up" would be advice about a take that hasn't started.
  *
  * Lives here rather than in each pill so the four recording surfaces
  * cannot drift apart on what a verdict means.
  */
-export function micLevelKey(level: MicLevel): string {
-  return level === "silent"
-    ? "story.sentence.listening"
-    : `story.sentence.micLevel.${level}`;
+export function micLevelKey(level: MicLevel) {
+  // "ok" also reads as "listening": a usable level needs no advice either.
+  // (It used to build story.sentence.micLevel.ok, a key no locale has, so
+  // the pill showed the raw key during every good take.)
+  return level === "quiet" || level === "loud"
+    ? (`story.sentence.micLevel.${level}` as const)
+    : ("story.sentence.listening" as const);
 }
 
 /**

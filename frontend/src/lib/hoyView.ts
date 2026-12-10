@@ -1,4 +1,5 @@
 import type { Linea, TodayOut } from "../api/types";
+import type { TKey } from "../i18n/keys";
 
 /** Lo que pinta Hoy (spec 2026-10-09 §5.1): una línea por idioma de estudio. */
 export interface HoyVM {
@@ -42,7 +43,7 @@ export function estadoParada(l: Linea, ahora: Linea | null): "now" | "done" | "p
 }
 
 /** Las claves del rótulo del plan y de la línea que lo cierra. Sin nada hecho ni nada que hacer, el día está al día, no «hecho». */
-export function clavesDelPlan(vm: HoyVM): { rotulo: string; fin: string } {
+export function clavesDelPlan(vm: HoyVM): { rotulo: TKey; fin: TKey } {
   if (vm.todoHecho) {
     return vm.algunaHecha ? { rotulo: "hoy.planHecho", fin: "hoy.finHecho" } : { rotulo: "hoy.planAlDia", fin: "hoy.finAlDia" };
   }

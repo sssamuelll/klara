@@ -1,3 +1,5 @@
+import type { TKey } from "../i18n/keys";
+
 /**
  * The session's target sound, per target language. v1 ships GERMAN ONLY —
  * each additional language must arrive WITH its Azure IPA phoneme validation
@@ -16,7 +18,7 @@ export interface SpeakFocus {
   /** Display IPA ("[yː]") for the chip. */
   ipa: string;
   /** i18n key for the articulation tip (speak.focus.tip.*). */
-  tipKey: string;
+  tipKey: TKey;
   /** Words that elicit the sound — steer the LLM, never shown raw. */
   examples: string[];
   /**
