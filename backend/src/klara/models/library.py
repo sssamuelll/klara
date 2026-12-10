@@ -48,8 +48,18 @@ class StoryLibrary(Base):
     # not a PG enum — two values don't earn a type. ponytail: string, enum if a
     # third source ever appears.
     source: Mapped[str] = mapped_column(String(8), nullable=False)
+    # use_alter: stories.library_source_id points back here, and without it
+    # SQLAlchemy can't order the two tables (SAWarning on every
+    # `alembic check`/autogenerate, slated to become an error). The name is
+    # the one Postgres gave the constraint, so nothing in the DB changes.
     source_story_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("stories.id", ondelete="SET NULL"), nullable=True
+        ForeignKey(
+            "stories.id",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="story_library_source_story_id_fkey",
+        ),
+        nullable=True,
     )
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
     times_served: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
