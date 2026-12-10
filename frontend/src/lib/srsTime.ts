@@ -8,7 +8,7 @@ import i18n from "../i18n";
  */
 export function humanizeNextReview(nextReviewAt: string): string {
   const delta = (new Date(nextReviewAt).getTime() - Date.now()) / 86_400_000; // días
-  const k = (s: string): string => i18n.t(`story.finish.summary.schedule.${s}`);
+  const k = (s: "dueNow" | "soon" | "thisWeek" | "nextWeek" | "later"): string => i18n.t(`story.finish.summary.schedule.${s}`);
   if (delta <= 1) return k("dueNow");
   if (delta <= 3) return k("soon");
   if (delta <= 7) return k("thisWeek");

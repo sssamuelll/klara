@@ -25,6 +25,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TKey } from "../i18n/keys";
 import { api } from "../api/client";
 import type {
   ClozeQuizItem,
@@ -1331,7 +1332,7 @@ function countBand(bands: Record<number, ScoreBand>, band: ScoreBand): number {
  *   4. Real bucket from the backend → localised label per bucket
  */
 function scheduleLabel(
-  t: (key: string) => string,
+  t: (key: TKey) => string,
   entry: ScheduleEntry | null,
   ctx: { struggled: boolean; justAdded: boolean },
 ): string {

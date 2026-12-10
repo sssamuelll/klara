@@ -8,7 +8,10 @@ import i18n from "../i18n";
 
 /** Short localized label for an interval in days (recall.interval.* keys). */
 export function formatInterval(days: number): string {
-  const k = (s: string, count: number): string =>
+  const k = (
+    s: "minutes" | "hours" | "day" | "days" | "weeks" | "month" | "months",
+    count: number,
+  ): string =>
     i18n.t(`recall.interval.${s}`, { count });
   // Cutoff at 30 min (not 60): the "again" step (~10 min) must read as
   // minutes and the learning "hard" step (~57.6 min, i.e. "~1h") must read

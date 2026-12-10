@@ -19,7 +19,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import KlaraMark from "../components/KlaraMark";
+import type { TKey } from "../i18n/keys";
 import { OB_PREGUNTAS, type ObPregunta } from "./catalog";
+
+/** Las claves del cuestionario salen del catálogo (datos), así que tsc no
+ *  puede verlas: catalog.i18n.test.ts comprueba que existan en los 6 idiomas. */
+const qk = (key: string) => key as TKey;
 
 export type Respuesta = string | string[] | Record<string, string> | null;
 export type Answers = Record<string, Respuesta | undefined>;
@@ -159,7 +164,7 @@ export function Pregunta({ q, idx, answers, onSet, onNext, onSkip, onBack, ultim
     opOtra !== null &&
     (q.control === "radio" ? val === opOtra : Array.isArray(val) && val.includes(opOtra));
 
-  const label = (n: number) => t(`perfil.aprendizaje.q.${q.id}.op.${n}`);
+  const label = (n: number) => t(qk(`perfil.aprendizaje.q.${q.id}.op.${n}`));
 
   const pickRadio = (op: string, i: number) => {
     onSet(q.id, op);
@@ -206,7 +211,7 @@ export function Pregunta({ q, idx, answers, onSet, onNext, onSkip, onBack, ultim
         >
           ←
         </button>
-        <span className="k-topline__title">{t(`perfil.aprendizaje.bloque.${q.b}`)}</span>
+        <span className="k-topline__title">{t(qk(`perfil.aprendizaje.bloque.${q.b}`))}</span>
         <span className="k-topline__meta">
           {String(idx + 1).padStart(2, "0")} / {OB_PREGUNTAS.length}
         </span>
@@ -219,10 +224,10 @@ export function Pregunta({ q, idx, answers, onSet, onNext, onSkip, onBack, ultim
             cambia ya lo dicen la barra y el contador (migraciones 7 y 8). */}
         <div className="k-live" key={q.id}>
           <header className="k-hero k-hero--quiet">
-            <h1 className="k-hero__title">{t(`perfil.aprendizaje.q.${q.id}.label`)}</h1>
+            <h1 className="k-hero__title">{t(qk(`perfil.aprendizaje.q.${q.id}.label`))}</h1>
           </header>
           {q.whisper ? (
-            <p className="k-note">{t(`perfil.aprendizaje.q.${q.id}.whisper`)}</p>
+            <p className="k-note">{t(qk(`perfil.aprendizaje.q.${q.id}.whisper`))}</p>
           ) : null}
 
           {q.control === "triage" ? (

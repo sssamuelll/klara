@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createLevelClassifier, type MicLevel } from "./silenceDetector";
+import { createLevelClassifier, micLevelKey, type MicLevel } from "./silenceDetector";
+import de from "../locales/de/common.json";
+import en from "../locales/en/common.json";
+import es from "../locales/es/common.json";
+import fr from "../locales/fr/common.json";
+import ja from "../locales/ja/common.json";
+import pt from "../locales/pt/common.json";
 
 const dbfs = (db: number): number => Math.pow(10, db / 20);
 
@@ -61,5 +67,26 @@ describe("createLevelClassifier", () => {
   it("honours overridden thresholds", () => {
     const c = createLevelClassifier({ quietDbfs: -60 });
     expect(feed(c, 1000, dbfs(-42))).toBe("ok");
+  });
+});
+
+describe("micLevelKey", () => {
+  const locales = { es, en, de, fr, ja, pt };
+  const lookup = (dict: unknown, key: string): unknown =>
+    key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], dict);
+
+  // Regression: "ok" used to build story.sentence.micLevel.ok, which no
+  // locale defines, so the pill showed the raw key during every good take.
+  it.each(["silent", "quiet", "ok", "loud"] as MicLevel[])("%s resolves in every locale", (level) => {
+    for (const [lang, dict] of Object.entries(locales)) {
+      expect(typeof lookup(dict, micLevelKey(level)), `${lang}: ${micLevelKey(level)}`).toBe("string");
+    }
+  });
+
+  it("only quiet and loud give advice", () => {
+    expect(micLevelKey("silent")).toBe("story.sentence.listening");
+    expect(micLevelKey("ok")).toBe("story.sentence.listening");
+    expect(micLevelKey("quiet")).toBe("story.sentence.micLevel.quiet");
+    expect(micLevelKey("loud")).toBe("story.sentence.micLevel.loud");
   });
 });
