@@ -101,6 +101,7 @@ def _reset_rate_limiters():
 
     ratelimit.waitlist_limiter.reset()
     ratelimit.login_limiter.reset()
+    ratelimit.email_limiter.reset()
 
 
 @pytest_asyncio.fixture

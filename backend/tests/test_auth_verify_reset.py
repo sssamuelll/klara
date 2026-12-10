@@ -102,3 +102,27 @@ async def test_forgot_password_unknown_email_is_silent(client, app_settings, cap
 # httpx_oauth.clients.google.GoogleOAuth2.get_id_email so the callback handler
 # doesn't actually hit Google. Skipped for now — the /authorize route shape is
 # verified by the route registration in main.py.
+
+
+@pytest.mark.asyncio
+async def test_forgot_password_is_rate_limited_per_ip(client, app_settings):
+    """Each forgot-password sends an email: past 5 per window the IP gets 429,
+    so nobody can flood a user's inbox (or burn the Resend quota)."""
+    app_settings(INITIAL_OWNER_EMAIL="")
+    for _ in range(5):
+        r = await client.post("/api/v1/auth/forgot-password", json={"email": "x@example.com"})
+        assert r.status_code in (200, 202), r.text
+    r = await client.post("/api/v1/auth/forgot-password", json={"email": "x@example.com"})
+    assert r.status_code == 429
+    assert r.headers["retry-after"] == "900"
+
+
+@pytest.mark.asyncio
+async def test_consuming_a_reset_token_is_not_email_limited(client, app_settings):
+    """Only the email-sending routes count: reset-password itself does not."""
+    app_settings(INITIAL_OWNER_EMAIL="")
+    for _ in range(7):
+        r = await client.post(
+            "/api/v1/auth/reset-password", json={"token": "bogus", "password": "whatever123"}
+        )
+        assert r.status_code == 400, r.text
