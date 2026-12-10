@@ -1,3 +1,4 @@
+/// <reference types="node" /> // process.env.TZ: los tipos de Node ya no llegan vía vitest
 import { describe, expect, it } from "vitest";
 import type { Linea } from "../api/types";
 import { alDia, buildHoyVM, clavesDelPlan, dekPanel, estadoParada, frase, medianocheLocal, subFila } from "./hoyView";
