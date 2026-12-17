@@ -1,0 +1,35 @@
+{
+  "idioma": "de",
+  "escala": ["A1", "A2", "B1"],
+  "unidades": [
+    {
+      "id": "der-die-das",
+      "titulo": "der, die, das",
+      "nivel": "A1",
+      "puedo": ["Digo quién soy y presento a mi familia.", "Pido en un café y pago la cuenta.", "Sé cuándo «der» cambia a «den» o a «dem»."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "familie", "titulo": "Die Familie", "bajada": "la familia y cómo presentarte", "plantilla": "aleman", "items": ["de:sustantivo:Frau", "de:sustantivo:Mann", "de:sustantivo:Kind", "de:sustantivo:Mutter", "de:sustantivo:Vater", "de:frase:wie-heisst-du", "de:frase:ich-heisse-ana", "de:frase:das-ist-meine-mutter", "de:frase:wie-geht-es-dir"]},
+        {"id": "cafe", "titulo": "Im Café", "bajada": "pedir, pagar y dar las gracias", "plantilla": "aleman", "items": ["de:sustantivo:Kaffee", "de:sustantivo:Milch", "de:sustantivo:Wasser", "de:sustantivo:Kuchen", "de:sustantivo:Rechnung", "de:frase:ich-haette-gern-einen-kaffee", "de:frase:einen-tee-ohne-zucker-bitte", "de:frase:die-rechnung-bitte", "de:frase:das-ist-alles-danke"]},
+        {"id": "zu-hause", "titulo": "Zu Hause", "bajada": "el apartamento y lo que hay dentro", "plantilla": "aleman", "items": ["de:sustantivo:Wohnung", "de:sustantivo:Zimmer", "de:sustantivo:Tisch", "de:sustantivo:Küche", "de:sustantivo:Schlüssel", "de:frase:wo-ist-der-schluessel", "de:frase:ich-suche-eine-wohnung", "de:frase:das-zimmer-ist-noch-frei", "de:frase:ich-wohne-in-der-stadt"]},
+        {"id": "endungen", "titulo": "Die Endung hilft", "bajada": "saber el género por la terminación", "plantilla": "aleman", "items": ["de:sustantivo:Stadt", "de:sustantivo:Tag", "de:sustantivo:Woche", "de:sustantivo:Jahr", "de:patron:endungen", "de:frase:schoenen-tag-noch", "de:frase:bis-naechste-woche", "de:frase:ich-habe-heute-zeit", "de:frase:die-stadt-ist-nicht-gross"]},
+        {"id": "akkusativ", "titulo": "Den Kaffee, bitte", "bajada": "el objeto directo: «der» cambia a «den»", "plantilla": "aleman", "items": ["de:caso:acusativo", "de:sustantivo:Termin", "de:sustantivo:Brief", "de:sustantivo:Handy", "de:sustantivo:Tasche", "de:frase:ich-habe-heute-einen-termin", "de:frase:hast-du-den-schluessel", "de:frase:ich-nehme-den-kuchen", "de:frase:ich-kenne-den-mann-nicht"], "mezcla": ["de:patron:endungen"]},
+        {"id": "dativ", "titulo": "Mit dem Bus", "bajada": "con «mit», «nach», «aus», «helfen» y «danken»", "plantilla": "aleman", "items": ["de:caso:dativo", "de:sustantivo:Bus", "de:sustantivo:Arbeit", "de:sustantivo:Auto", "de:sustantivo:Zug", "de:frase:ich-fahre-mit-dem-bus", "de:frase:nach-der-arbeit-koche-ich", "de:frase:ich-helfe-dem-kind", "de:frase:seit-gestern-bin-ich-krank"], "mezcla": ["de:caso:acusativo"]}
+      ]
+    },
+    {
+      "id": "ich-bin-neu-hier",
+      "titulo": "Ich bin neu hier",
+      "nivel": "A1",
+      "puedo": ["Digo de dónde soy, qué idiomas hablo y a qué me dedico.", "Hago preguntas con «wo», «wann» y «warum», y de sí o no.", "Conjugo el presente sin pensarlo."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "sein", "titulo": "Ich bin, du bist", "bajada": "«sein»: ser y estar", "plantilla": "aleman", "items": ["de:patron:sein", "de:sustantivo:Name", "de:sustantivo:Land", "de:sustantivo:Sprache", "de:sustantivo:Freund", "de:frase:ich-bin-neu-hier", "de:frase:ich-komme-aus-peru", "de:frase:freut-mich-sehr", "de:frase:wir-sind-zu-hause"], "mezcla": ["de:caso:dativo"]},
+        {"id": "haben", "titulo": "Hast du Zeit?", "bajada": "«haben»: tener", "plantilla": "aleman", "items": ["de:patron:haben", "de:sustantivo:Zeit", "de:sustantivo:Bruder", "de:sustantivo:Schwester", "de:sustantivo:Geld", "de:frase:hast-du-morgen-zeit", "de:frase:ich-habe-einen-bruder", "de:frase:wir-haben-keine-zeit", "de:frase:haben-sie-ein-zimmer-frei"], "mezcla": ["de:patron:sein", "de:patron:endungen"]},
+        {"id": "praesens", "titulo": "Ich lerne Deutsch", "bajada": "el presente de los verbos regulares", "plantilla": "aleman", "items": ["de:patron:praesens", "de:sustantivo:Schule", "de:sustantivo:Lehrer", "de:sustantivo:Buch", "de:sustantivo:Wort", "de:frase:ich-lerne-seit-mai-deutsch", "de:frase:ich-arbeite-von-zu-hause", "de:frase:wo-wohnst-du-jetzt", "de:frase:wir-sprechen-zu-hause-spanisch"], "mezcla": ["de:patron:haben", "de:caso:acusativo"]},
+        {"id": "w-fragen", "titulo": "Wer? Wo? Wann?", "bajada": "preguntar quién, dónde, cuándo y por qué", "plantilla": "aleman", "items": ["de:patron:w-fragen", "de:sustantivo:Frage", "de:sustantivo:Adresse", "de:sustantivo:Problem", "de:sustantivo:Weg", "de:frase:woher-kommst-du", "de:frase:was-machst-du-beruflich", "de:frase:wie-lange-dauert-das", "de:frase:warum-lernst-du-deutsch"], "mezcla": ["de:patron:praesens", "de:caso:dativo"]},
+        {"id": "ja-nein-fragen", "titulo": "Ja, nein, doch", "bajada": "preguntas de sí o no", "plantilla": "aleman", "items": ["de:patron:ja-nein-fragen", "de:sustantivo:Kurs", "de:sustantivo:Nummer", "de:sustantivo:Fahrrad", "de:sustantivo:Computer", "de:frase:sprechen-sie-englisch", "de:frase:ist-dieser-tisch-noch-frei", "de:frase:kannst-du-das-wiederholen", "de:frase:verstehst-du-mich-nicht"], "mezcla": ["de:patron:w-fragen", "de:patron:sein"]}
+      ]
+    }
+  ]
+}
