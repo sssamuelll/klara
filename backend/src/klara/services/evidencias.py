@@ -66,7 +66,8 @@ async def _aplicar(
             .with_for_update()
         )
     ).scalar_one()
-    apply_review(faceta, n)
+    # Sin pasos de minutos: la app se usa una vez al día y volvería la lección entera.
+    apply_review(faceta, n, pasos=False)
 
 
 async def registrar(

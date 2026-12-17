@@ -7,8 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, field_validator
 
 from klara.catalogo.dinamicas import CAP_REPASOS
-
-Modo = Literal["presentar", "practicar", "comprobar"]
+from klara.catalogo.modelo import Modo
 
 # Una actividad abierta más de una hora (el teléfono en segundo plano) cuenta como
 # una hora: rechazarla perdía la respuesta, y la nota sale `hard` igual.
@@ -64,6 +63,8 @@ class SesionOut(BaseModel):
     idioma: str
     leccion: LeccionRef | None
     actividades: list[ActividadOut]
+    # ítem → cómo se nombra en pantalla: la clave de una regla o de una frase no dice nada.
+    etiquetas: dict[str, str]
 
 
 class RunIn(BaseModel):

@@ -4,14 +4,18 @@ verifica igual."""
 
 from collections.abc import Callable
 
+from klara.catalogo.facetas import tipo_de
 from klara.catalogo.modelo import Actividad
+
+# Cinco parejas es lo que cabe en el tablero de un teléfono pequeño.
+PAREJAS = 5
 
 
 def _a(dinamica: str, modo: str, items, faceta: str) -> Actividad:
     return Actividad(dinamica=dinamica, modo=modo, items=tuple(items), faceta=faceta)
 
 
-def kana(items: tuple[str, ...]) -> tuple[Actividad, ...]:
+def kana(items: tuple[str, ...], mezcla: tuple[str, ...] = ()) -> tuple[Actividad, ...]:
     """Una fila de kana (spec §6.1): presentar y practicar el trazo de cada uno,
     elegir (reconocer y oír), el tablero, y la prueba."""
     acts: list[Actividad] = []
@@ -28,4 +32,63 @@ def kana(items: tuple[str, ...]) -> tuple[Actividad, ...]:
     return tuple(acts)
 
 
-PLANTILLAS: dict[str, Callable[[tuple[str, ...]], tuple[Actividad, ...]]] = {"kana": kana}
+# El tipo de un ítem de alemán → la dinámica y la faceta con que se practica y se prueba.
+_ALEMAN = {
+    "de:sustantivo": ("articulo", "genero"),
+    "de:caso": ("articulo", "aplicar"),
+    "de:patron": ("hueco", "aplicar"),
+    "de:frase": ("ordenar", "armar"),
+}
+
+
+def _usar(item: str, modo: str) -> Actividad:
+    dinamica, faceta = _ALEMAN[tipo_de(item)]
+    return _a(dinamica, modo, [item], faceta)
+
+
+def intercalar(*grupos: list[Actividad]) -> list[Actividad]:
+    """Mezcla los grupos repartiendo cada uno a lo largo de la tanda (#141): ni
+    bloques de lo mismo ni un grupo entero para el final."""
+    con_lugar = [
+        ((k + 0.5) / len(g), n, k, a) for n, g in enumerate(grupos) for k, a in enumerate(g)
+    ]
+    return [a for *_, a in sorted(con_lugar, key=lambda x: x[:3])]
+
+
+def aleman(items: tuple[str, ...], mezcla: tuple[str, ...] = ()) -> tuple[Actividad, ...]:
+    """Una lección de alemán: lo nuevo (los sustantivos se tantean antes de
+    enseñarlos), la práctica mezclada y la prueba mezclada. La prueba va en dos
+    tandas para que oír una frase, que la regala, nunca vaya antes de armarla."""
+    sustantivos = [i for i in items if tipo_de(i) == "de:sustantivo"]
+    reglas = [i for i in items if tipo_de(i) in ("de:caso", "de:patron")]
+    frases = [i for i in items if tipo_de(i) == "de:frase"]
+
+    acts = [_usar(s, "tantear") for s in sustantivos]
+    for n in range(0, len(sustantivos), PAREJAS):
+        grupo = sustantivos[n : n + PAREJAS]
+        if len(grupo) > 1:
+            acts.append(_a("emparejar", "practicar", grupo, "reconocer"))
+    for r in reglas:
+        acts += [_a("regla", "presentar", [r], "aplicar"), *[_usar(r, "practicar")] * 2]
+    acts += [_a("ordenar", "presentar", [f], "armar") for f in frases]
+
+    acts += intercalar(
+        [_usar(f, "practicar") for f in frases],
+        [_usar(s, "practicar") for s in sustantivos],
+        [_usar(r, "practicar") for r in reglas],
+    )
+    acts += intercalar(
+        [_usar(s, "comprobar") for s in sustantivos],
+        [_usar(f, "comprobar") for f in frases],
+        [_usar(r, "comprobar") for r in reglas],
+    )
+    acts += intercalar(
+        [_a("eleccion", "comprobar", [s], "reconocer") for s in sustantivos],
+        [_a("ordenar", "comprobar", [f], "oir") for f in frases],
+        [_usar(r, "comprobar") for r in reglas],
+        [_usar(i, "comprobar") for i in mezcla],
+    )
+    return tuple(acts)
+
+
+PLANTILLAS: dict[str, Callable[..., tuple[Actividad, ...]]] = {"kana": kana, "aleman": aleman}

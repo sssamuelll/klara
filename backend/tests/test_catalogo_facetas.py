@@ -33,6 +33,8 @@ def test_las_facetas_de_la_spec():
         "ja:kana": frozenset({"reconocer", "oir", "escribir"}),
         "de:sustantivo": frozenset({"genero", "reconocer"}),
         "de:caso": frozenset({"aplicar"}),
+        "de:patron": frozenset({"aplicar"}),
+        "de:frase": frozenset({"armar", "oir"}),
         "en:contraste": frozenset({"oir", "pronunciar"}),
     }
 
@@ -89,7 +91,16 @@ def test_cada_repaso_usa_una_dinamica_que_lo_comprueba():
 def test_lo_que_una_plantilla_comprueba_tiene_dinamica_de_repaso():
     # Lo inverso del de arriba: una faceta que se comprueba sin dinámica de repaso
     # nunca vencería en Hoy. Los planes 2 y 3 suman plantillas: cada una, su muestra.
-    muestras = {"kana": ("ja:kana:あ", "ja:kana:い")}
+    muestras = {
+        "kana": ("ja:kana:あ", "ja:kana:い"),
+        "aleman": (
+            "de:sustantivo:Tisch",
+            "de:sustantivo:Frau",
+            "de:caso:dativo",
+            "de:patron:sein",
+            "de:frase:hola",
+        ),
+    }
     assert set(muestras) == set(PLANTILLAS)
     for nombre, plantilla in PLANTILLAS.items():
         for a in plantilla(muestras[nombre]):
@@ -102,5 +113,10 @@ def test_emparejar_solo_practica():
     assert DINAMICAS["emparejar"].modos == frozenset({"practicar"})
 
 
+def test_tantear_es_solo_para_preguntar_antes_de_ensenar():
+    assert {n for n, d in DINAMICAS.items() if "tantear" in d.modos} == {"articulo"}
+
+
 def test_el_tope_de_repasos():
-    assert CAP_REPASOS == 25
+    # Unos 6 minutos: en alemán un repaso cuesta unos 8 s (plan 2026-12-17).
+    assert CAP_REPASOS == 40

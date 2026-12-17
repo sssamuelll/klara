@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from klara.catalogo.dinamicas import CAP_REPASOS, DINAMICA_DE_REPASO, DINAMICAS
 from klara.catalogo.facetas import tipo_de
 from klara.catalogo.generar import Contexto, generar
-from klara.catalogo.modelo import Actividad, Catalogo, LeccionCompleta
+from klara.catalogo.modelo import Actividad, Catalogo, LeccionCompleta, etiqueta
 from klara.models import LessonRun, User, UserFacet
 
 # El orden en que se listan los mapas (Ajustes y, en el plan 4, Biblioteca).
@@ -193,13 +193,18 @@ def minutos(plan: Plan) -> int:
     return math.ceil(segundos / 60)
 
 
+def etiquetas(cat: Catalogo, plan: Plan) -> dict[str, str]:
+    return {i: etiqueta(cat.items[i]) for a in plan.actividades for i in a.items}
+
+
 def contenido(cat: Catalogo, plan: Plan, semilla: int) -> list[dict]:
     rng = random.Random(semilla)
     de_la_leccion = frozenset(
         i for a in (plan.leccion.leccion.actividades if plan.leccion else ()) for i in a.items
     )
     ctx_repaso = Contexto(rng=rng, conocidos=plan.vistos)
-    ctx_leccion = Contexto(rng=rng, conocidos=plan.vistos | de_la_leccion)
+    # `usadas` es de toda la sesión: una frase del repaso no vuelve en la lección.
+    ctx_leccion = Contexto(rng=rng, conocidos=plan.vistos | de_la_leccion, usadas=ctx_repaso.usadas)
     n_repasos = len(plan.repasos)
     return [
         {

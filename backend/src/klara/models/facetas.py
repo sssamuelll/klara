@@ -103,7 +103,8 @@ class FacetReview(Base):
     __tablename__ = "facet_reviews"
     __table_args__ = (
         CheckConstraint(
-            "modo IN ('presentar', 'practicar', 'comprobar')", name="ck_facet_review_modo"
+            "modo IN ('tantear', 'presentar', 'practicar', 'comprobar')",
+            name="ck_facet_review_modo",
         ),
         Index("ix_facet_review_user_time", "user_id", "created_at"),
     )

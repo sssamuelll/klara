@@ -5,10 +5,13 @@ FACETAS_POR_TIPO: dict[str, frozenset[str]] = {
     "ja:kana": frozenset({"reconocer", "oir", "escribir"}),
     "de:sustantivo": frozenset({"genero", "reconocer"}),
     "de:caso": frozenset({"aplicar"}),
+    # Una regla (conjugación, negación, orden) con su banco de frases con hueco.
+    "de:patron": frozenset({"aplicar"}),
+    "de:frase": frozenset({"armar", "oir"}),
     "en:contraste": frozenset({"oir", "pronunciar"}),
 }
 
-MODOS: tuple[str, ...] = ("presentar", "practicar", "comprobar")
+MODOS: tuple[str, ...] = ("tantear", "presentar", "practicar", "comprobar")
 
 
 def partes(item: str) -> tuple[str, str, str]:

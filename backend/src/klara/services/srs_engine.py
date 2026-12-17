@@ -50,12 +50,17 @@ class FsrsCard(Protocol):
     repetitions: int
 
 
-def get_scheduler() -> Scheduler:
+def get_scheduler(*, pasos: bool = True) -> Scheduler:
     """Scheduler fresco desde settings. enable_fuzzing=False es decisión D-D:
-    el intervalo mostrado en el botón debe ser exactamente el persistido."""
+    el intervalo mostrado en el botón debe ser exactamente el persistido.
+
+    `pasos=False` quita los de 1 y 10 minutos: quien hace una sesión al día los
+    vería todos vencidos a la vez al día siguiente."""
+    sin_pasos = {} if pasos else {"learning_steps": (), "relearning_steps": ()}
     return Scheduler(
         desired_retention=get_settings().srs_desired_retention,
         enable_fuzzing=False,
+        **sin_pasos,
     )
 
 
@@ -102,7 +107,9 @@ def _to_fsrs_card(card: FsrsCard, now: datetime) -> Card:
     )
 
 
-def schedule_next_review(card: FsrsCard, rating: ReviewRating) -> tuple[float, datetime, CardState]:
+def schedule_next_review(
+    card: FsrsCard, rating: ReviewRating, *, pasos: bool = True
+) -> tuple[float, datetime, CardState]:
     """FSRS (#125) — reemplaza el cuerpo SM-2 lite. Devuelve
     (interval_days, next_review_at, new_state); `apply_review` persiste ese trío
     (los routers ya no lo hacen). Muta las columnas FSRS (stability/difficulty/fsrs_step/
@@ -111,7 +118,7 @@ def schedule_next_review(card: FsrsCard, rating: ReviewRating) -> tuple[float, d
     (D-D): el intervalo mostrado == el persistido.
     """
     now = datetime.now(UTC)
-    new_card, _ = get_scheduler().review_card(
+    new_card, _ = get_scheduler(pasos=pasos).review_card(
         _to_fsrs_card(card, now), _RATING_MAP[rating], review_datetime=now
     )
     interval_days = round((new_card.due - now).total_seconds() / 86400, 4)
@@ -126,7 +133,7 @@ def schedule_next_review(card: FsrsCard, rating: ReviewRating) -> tuple[float, d
     return interval_days, new_card.due, _STATE_TO_KLARA[new_card.state]
 
 
-def apply_review(card: FsrsCard, rating: ReviewRating) -> float:
+def apply_review(card: FsrsCard, rating: ReviewRating, *, pasos: bool = True) -> float:
     """Programa **y** escribe: el único sitio donde una tarjeta queda persistida
     tras un repaso. Devuelve el `interval_days` ANTERIOR, que el ledger guarda
     como `prev_interval_days`.
@@ -136,7 +143,7 @@ def apply_review(card: FsrsCard, rating: ReviewRating) -> float:
     olvide `state` o `last_reviewed_at` no rompe ningún test hasta producción.
     """
     prev_interval_days = card.interval_days
-    interval_days, next_review_at, new_state = schedule_next_review(card, rating)
+    interval_days, next_review_at, new_state = schedule_next_review(card, rating, pasos=pasos)
     card.interval_days = interval_days
     card.next_review_at = next_review_at
     card.last_reviewed_at = datetime.now(UTC)
