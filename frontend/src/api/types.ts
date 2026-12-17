@@ -510,8 +510,9 @@ export interface TodayOut {
 
 // --- Klara en tres idiomas (spec 2026-10-09) ---
 
-export type Modo = "presentar" | "practicar" | "comprobar";
-export type Faceta = "reconocer" | "oir" | "escribir" | "genero" | "aplicar" | "pronunciar";
+/** `tantear` pregunta lo que todavía no se enseñó: se registra y no mueve FSRS. */
+export type Modo = "tantear" | "presentar" | "practicar" | "comprobar";
+export type Faceta = "reconocer" | "oir" | "escribir" | "genero" | "aplicar" | "armar" | "pronunciar";
 
 /** Lo que devuelve una dinámica por cada respuesta (spec §3.1). */
 export interface Evidencia {
@@ -552,6 +553,8 @@ export interface SesionOut {
   idioma: string;
   leccion: LeccionRef | null;
   actividades: ActividadOut[];
+  /** ítem → cómo se nombra en pantalla. */
+  etiquetas: Record<string, string>;
 }
 
 export interface RunIn {

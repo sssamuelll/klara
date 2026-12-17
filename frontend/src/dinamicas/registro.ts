@@ -1,6 +1,10 @@
 import type { ComponentType } from "react";
+import Articulo from "./Articulo";
 import Eleccion from "./Eleccion";
 import Emparejar from "./Emparejar";
+import Hueco from "./Hueco";
+import Ordenar from "./Ordenar";
+import Regla from "./Regla";
 import Trazo from "./Trazo";
 import type { PropsDinamica } from "./tipos";
 
@@ -11,4 +15,8 @@ export const DINAMICAS: Record<string, ComponentType<PropsDinamica<any>>> = {
   eleccion: Eleccion,
   trazo: Trazo,
   emparejar: Emparejar,
+  articulo: Articulo,
+  regla: Regla,
+  hueco: Hueco,
+  ordenar: Ordenar,
 };

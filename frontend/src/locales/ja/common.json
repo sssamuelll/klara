@@ -1166,9 +1166,11 @@
   },
   "dinamica": {
     "oirOtraVez": "もう一度聞く",
+    "oir": "{{texto}}を聞く",
     "eleccion": {
       "comoSuena": "どう読みますか？",
       "cualOyes": "どれが聞こえましたか？",
+      "queSignifica": "どういう意味ですか？",
       "correcta": "正解",
       "tuRespuesta": "あなたの答え"
     },
@@ -1192,6 +1194,34 @@
       "tiempo": "残り時間",
       "sinTiempo": "時間切れです。",
       "noEs": "「<1>{{izq}}</1>」は「{{der}}」ではありません"
+    },
+    "articulo": {
+      "adivina": "冠詞はどれでしょう？",
+      "falta": "抜けている冠詞はどれですか？",
+      "genero": {
+        "m": "<1>{{palabra}}</1>は男性名詞です：<3>{{base}}</3>。",
+        "f": "<1>{{palabra}}</1>は女性名詞です：<3>{{base}}</3>。",
+        "n": "<1>{{palabra}}</1>は中性名詞です：<3>{{base}}</3>。"
+      },
+      "caso": {
+        "nominativo": "ここでは1格です：<3>{{frase}}</3>。",
+        "acusativo": "<1>{{rige}}</1>は4格をとります：<3>{{frase}}</3>。",
+        "dativo": "<1>{{rige}}</1>は3格をとります：<3>{{frase}}</3>。"
+      }
+    },
+    "hueco": {
+      "completa": "文を完成させてください",
+      "vacio": "空欄"
+    },
+    "ordenar": {
+      "arma": "文を組み立ててください",
+      "oido": "聞こえた文を組み立ててください",
+      "tuFrase": "あなたの文",
+      "fichas": "単語",
+      "quitar": "{{palabra}}を外す",
+      "pista": "ヒント",
+      "comprobar": "確認する",
+      "asi": "正しくはこう言います："
     }
   },
   "sesion": {
@@ -1204,6 +1234,7 @@
     "desconocida": "このアクティビティはまだ表示できません。",
     "modo": {
       "presentar": "新規",
+      "tantear": "予想",
       "practicar": "練習",
       "comprobar": "テスト",
       "repaso": "復習"
@@ -1212,6 +1243,10 @@
     "seguir": "次へ",
     "bien": "正解",
     "mira": "訂正を見てください",
+    "tanteo": {
+      "si": "予想どおりです",
+      "no": "これでわかりましたね"
+    },
     "noPuedo": {
       "escuchar": "今は聞けない",
       "hablar": "今は話せない",
@@ -1223,6 +1258,7 @@
       "escribir": "書き",
       "genero": "性",
       "aplicar": "適用",
+      "armar": "組み立て",
       "pronunciar": "発音"
     },
     "marca": {
@@ -1234,6 +1270,7 @@
       "hecho": "完了",
       "resumen_one": "{{count}}件のアクティビティ",
       "resumen_other": "{{count}}件のアクティビティ",
+      "tanteo": "最初は冠詞{{total}}個のうち{{antes}}個を当てました。テストでは{{despues}}個でした。",
       "reforzar": "要復習：{{items}}。",
       "manana_one": "明日の復習：{{count}}件。",
       "manana_other": "明日の復習：{{count}}件。",

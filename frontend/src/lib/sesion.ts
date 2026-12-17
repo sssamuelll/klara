@@ -21,6 +21,8 @@ export interface EstadoSesion {
   todoBien: boolean;
   /** Lo que pasó en las pruebas, por ítem y faceta; se queda con lo peor. */
   resumen: Record<string, Partial<Record<Faceta, Marca>>>;
+  /** Lo que se adivinó antes de enseñarse, por ítem: con la prueba, dice cuánto enseñó la lección. */
+  tanteo: Record<string, boolean>;
   enviosFallidos: number;
 }
 
@@ -37,6 +39,11 @@ export type AccionSesion =
 
 /** Si acertó todo, el reproductor sigue solo después de esto. */
 export const AUTO_AVANCE_MS = 700;
+/** Lo mismo cuando la respuesta completa una frase: leerla entera y empezar a oírla toma más que un kana. */
+export const AUTO_AVANCE_FRASE_MS = 1600;
+const CON_FRASE = new Set(["articulo", "hueco", "ordenar"]);
+
+export const esperaDe = (a: ActividadOut) => (CON_FRASE.has(a.dinamica) ? AUTO_AVANCE_FRASE_MS : AUTO_AVANCE_MS);
 /**
  * Lo que una actividad recién entrada no responde a toques ni teclas. Un doble toque (o un doble Enter)
  * son dos eventos aparte: React ya repintó entre uno y otro, y el segundo cae sobre lo que la actividad
@@ -55,6 +62,7 @@ export const inicialSesion: EstadoSesion = {
   reintentadas: [],
   todoBien: false,
   resumen: {},
+  tanteo: {},
   enviosFallidos: 0,
 };
 
@@ -64,6 +72,7 @@ export function necesita(a: ActividadOut): Capacidad | null {
     case "trazo":
       return a.modo === "presentar" ? null : "escribir";
     case "eleccion":
+    case "ordenar":
       return a.faceta === "oir" ? "escuchar" : null;
     case "par-minimo":
       return "escuchar";
@@ -113,7 +122,7 @@ export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
       // `[]` es el «listo, sigue» de presentar (spec §3.1); en práctica o prueba no cuenta.
       if (a.evidencias.length === 0) return act.modo === "presentar" ? avanzar(e, e.idx + 1) : e;
       const original = act.id.replace(/~r$/, "");
-      let { cola, reintentadas, resumen } = e;
+      let { cola, reintentadas, resumen, tanteo } = e;
       if (act.modo === "practicar" && a.evidencias.some((ev) => !ev.acierto) && !reintentadas.includes(original)) {
         const en = Math.min(e.idx + 1 + REINTENTO_TRAS, cola.length);
         cola = [...cola.slice(0, en), { ...act, id: `${original}~r` }, ...cola.slice(en)];
@@ -128,11 +137,15 @@ export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
           resumen[ev.item] = { ...resumen[ev.item], [ev.faceta]: queda };
         }
       }
+      if (act.modo === "tantear") {
+        tanteo = { ...tanteo, ...Object.fromEntries(a.evidencias.map((ev) => [ev.item, ev.acierto])) };
+      }
       return {
         ...e,
         cola,
         reintentadas,
         resumen,
+        tanteo,
         todoBien: a.evidencias.every((ev) => ev.acierto && ev.pistas === 0),
         fase: "resultado",
       };
@@ -153,6 +166,22 @@ export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
   }
 }
 
+/** Acertó todo y sigue solo. Tras un tanteo no: lo que importa es leer lo que viene con la respuesta. */
+export function sigueSolo(e: EstadoSesion): boolean {
+  return e.fase === "resultado" && e.todoBien && e.cola[e.idx].modo !== "tantear";
+}
+
+/** Cuántos acertó adivinando y cuántos de esos mismos en la prueba; null si no hubo las dos cosas. */
+export function balanceTanteo(e: EstadoSesion): { antes: number; despues: number; total: number } | null {
+  const probados = Object.keys(e.tanteo).filter((item) => e.resumen[item]?.genero !== undefined);
+  if (probados.length === 0) return null;
+  return {
+    antes: probados.filter((item) => e.tanteo[item]).length,
+    despues: probados.filter((item) => e.resumen[item]?.genero !== "mal").length,
+    total: probados.length,
+  };
+}
+
 /** Los ítems con alguna faceta fallada en la prueba. */
 export function porReforzar(e: EstadoSesion): string[] {
   return Object.entries(e.resumen)
@@ -160,7 +189,7 @@ export function porReforzar(e: EstadoSesion): string[] {
     .map(([item]) => item);
 }
 
-/** `ja:kana:か` → `か`; `de:sustantivo:Frau` → `Frau`. */
-export function etiquetaItem(item: string): string {
-  return item.split(":").slice(2).join(":");
+/** Cómo se nombra un ítem: como diga la sesión y, si no dice nada, el final de su clave (`ja:kana:か` → `か`). */
+export function etiquetaItem(item: string, etiquetas: Record<string, string> = {}): string {
+  return etiquetas[item] ?? item.split(":").slice(2).join(":");
 }

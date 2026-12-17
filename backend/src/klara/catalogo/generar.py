@@ -160,7 +160,7 @@ def _nota(s: Sustantivo) -> str | None:
     if en_espanol is None or s.genero == "n" or s.genero == en_espanol:
         return None
     return (
-        f"Cambia de género: «{s.es}» es {_GENERO[en_espanol]}; {etiqueta(s)}, {_GENERO[s.genero]}."
+        f"Cambia de género: «{s.es}» es {_GENERO[en_espanol]}; *{etiqueta(s)}*, {_GENERO[s.genero]}."
     )
 
 

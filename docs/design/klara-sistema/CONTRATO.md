@@ -1495,6 +1495,38 @@ Literales justificados: **52px** es el alto con el que cinco filas —la fila de
 
 ---
 
+### 23. Frase — `.k-frase`
+
+**Reemplaza:** nada, es pieza nueva del plan `2026-12-17-mapa-aleman`. Es el cuerpo de las dinámicas de frases: `articulo`, `hueco` y `ordenar` (`frontend/src/dinamicas/`), y el contenedor de `regla` (átomo 24).
+
+**Elementos:** `.k-frase` es un `<div>` dentro de `.k-fill` que mide lo que su contenido y se desplaza si no cabe. Dentro:
+- `.k-frase__de` — la frase alemana; `.k-frase__hueco` — el sitio de la palabra que falta, con `<s>` para lo que se puso y `<b>` para lo que iba. Con `data-gender="der|die|das"` lo que iba toma el color del género del sustantivo, en cualquier caso.
+- `.k-frase__es` — la traducción, siempre a la vista; `.k-frase__pide` — la frase en español cuando ella es la pregunta.
+- `.k-frase__linea` — donde se arma; con `data-state="bien|mal"`, la frase entera y, si falló, encima lo que se armó.
+- `.k-frase__pie` — el banco y la corrección en la misma celda; `.k-frase__acciones` — «Una pista» y «Comprobar».
+- `.k-frase__correccion` — la nota (`.k-note`, átomo 13) bajo las opciones.
+
+Lo acompañan dos variantes de otros átomos: `.k-chip--palabra` (con `.k-chip--ida`, el sitio de la ficha puesta) y `.k-wrap--tres`, los artículos en tres columnas.
+
+**Medidas:** la frase a `--t-read-lg`; las fichas a `--t-read` con `--r-md`, 46px de alto. La línea reserva dos renglones de fichas y la corrección cuatro de nota. Literal justificado: **15px**, el cuerpo de la nota al margen.
+
+**Tokens:** `--t-read`, `--t-read-lg`, `--t-body`, `--ink`, `--ink-2`, `--ink-3`, `--rule`, `--art-der/die/das`.
+
+**Trampas:**
+- **Responder no mueve nada.** La pregunta va centrada en `.k-fill`: todo lo que cambie de alto debajo la mueve entera. Por eso el hueco vacío lleva un espacio duro, el veredicto de la ficha va en las esquinas, y la corrección y la línea reservan su alto.
+- **`overflow-y: auto` recorta el anillo de foco** de las fichas de la orilla: el relleno de `--space-1`, compensado con margen negativo, le hace sitio.
+- **Desborda la frase, no el cascarón.** `.k-fill` es `overflow: hidden` y centra: un hijo más alto que ella se corta por arriba y por abajo. `.k-frase` encoge (`flex: 0 1 auto`, `min-height: 0`) y se desplaza.
+
+### 24. Regla — `.k-regla`
+
+**Reemplaza:** nada, es pieza nueva del mismo plan: la presentación de un caso o de una regla (`frontend/src/dinamicas/Regla.tsx`).
+
+**Elementos:** no hay caja propia; sus piezas van sueltas en una `.k-frase`: `.k-regla__titulo`, `.k-regla__explica`, `.k-regla__tabla` (una `<table>` de dos o tres columnas con filete entre filas) y `.k-regla__ejemplos`, una lista de `.k-regla__ejemplo`: el redondo de oír (`.k-rbtn--sm`), la frase (`__de`) y su traducción (`__es`).
+
+**Trampas:** la lista lleva `role="list"`, porque con `list-style: none` Safari le quita la semántica. Lo alemán dentro de la prosa va en `<em lang="de">`: cursivo en la explicación, recto en la tabla y en las notas, que ya son cursivas.
+
+---
+
 ## Orden de borrado seguro
 
 ### Se puede borrar ya, sin migrar nada
@@ -1612,7 +1644,7 @@ Cada entrada dice qué es, dónde vive hoy y qué migración de pantalla la deci
 
 4. **className fantasma: el `.tsx` pinta clases que ninguna hoja declara.** Verificados con grep: ~~`.k-tool`~~ y ~~`.kac-tool`~~ (0 declaraciones base; el de Hablar murió con la migración 5 y el de SentenceView con la 6, igual que `.kp-stat__of`), `.mono` (Taller.tsx:142 escribe `className="tally mono"` y la clase real es `.k-mono`), ~~`.fin-difficulty`~~ (StoryFinish.tsx:985), ~~`.k-wave__time`~~, ~~`.k-stepnav__btn--prev`~~ (SentenceView.tsx:621), ~~`.ob-isel__opt-label`~~ (ObInlineSelect.tsx:72), `.wpop__freq` (WordPopover.tsx:110), ~~`.story--audio` y `.story__pron-error`~~ (Practice.tsx:458 y 501). La migración 6 se llevó cinco de los diez de un tirón, y no por buscarlos: al borrar el componente y su hoja, sus fantasmas se fueron con ellos. La 7 se llevó el sexto (`.fin-difficulty`: la pregunta de dificultad es una `.k-cap` con tres `.k-btn` en un `.k-wrap`, y el `aria-pressed` que ya tenía) y la 8 el séptimo (`.ob-isel__opt-label` → `.k-row__title`). Quedan dos: `.mono` de Taller y `.wpop__freq`. La auditoría dice «108/108 clases usadas» porque cuenta CSS sin consumidor, no TSX sin CSS. Al migrar cada pantalla, cada uno de esos ganchos se borra del markup o se convierte en el nombre real del átomo; el mapa de arriba dice cuál.
 
-5. **`hoja.check.mjs` conoce los 22 átomos y exige también las variantes.** Su tabla `ESTADOS` lista, por slug de átomo, cada `data-estado` que la hoja debe mostrar: los del §5 del brief más las variantes del contrato (`texto`, `tinta`, `plana`, `seleccionada`, `con-caja`, `con-regla`, `sin-caja`, `estatico`, `quieto`, `area`, `manuscrito`…). El slug del átomo 17 es `campo-texto`; el del 21, `lienzo-trazo`; el del 22, `tablero`. La barra repite `segmentos`/`continua`/`hitos` como estados porque el chequeo los pide así.
+5. **`hoja.check.mjs` conoce los 24 átomos y exige también las variantes.** Su tabla `ESTADOS` lista, por slug de átomo, cada `data-estado` que la hoja debe mostrar: los del §5 del brief más las variantes del contrato (`texto`, `tinta`, `plana`, `seleccionada`, `con-caja`, `con-regla`, `sin-caja`, `estatico`, `quieto`, `area`, `manuscrito`…). El slug del átomo 17 es `campo-texto`; el del 21, `lienzo-trazo`; el del 22, `tablero`. La barra repite `segmentos`/`continua`/`hitos` como estados porque el chequeo los pide así.
 
 6. **`hoja.check.mjs` mide ancho y alto, salvo en elementos `display: inline`.** La comprobación exige `width ≥ 44` y `height ≥ 44` en todo control; para los de `display` computado `inline` —solo `.k-word`— mide únicamente el alto, porque ensanchar la palabra rompe la línea que §6.2 declara «la pantalla». `.k-btn--text` **no** necesita excepción: lleva `min-height: 44px` y `min-width: 44px` con márgenes compensados.
 

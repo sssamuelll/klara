@@ -1166,9 +1166,11 @@
   },
   "dinamica": {
     "oirOtraVez": "Play again",
+    "oir": "Listen to {{texto}}",
     "eleccion": {
       "comoSuena": "How does it sound?",
       "cualOyes": "Which one did you hear?",
+      "queSignifica": "What does it mean?",
       "correcta": "correct",
       "tuRespuesta": "your answer"
     },
@@ -1192,6 +1194,34 @@
       "tiempo": "Time left",
       "sinTiempo": "Time's up.",
       "noEs": "<1>{{izq}}</1> isn't {{der}}"
+    },
+    "articulo": {
+      "adivina": "Which article does it take?",
+      "falta": "Which article is missing?",
+      "genero": {
+        "m": "<1>{{palabra}}</1> is masculine: <3>{{base}}</3>.",
+        "f": "<1>{{palabra}}</1> is feminine: <3>{{base}}</3>.",
+        "n": "<1>{{palabra}}</1> is neuter: <3>{{base}}</3>."
+      },
+      "caso": {
+        "nominativo": "Here it is in the nominative: <3>{{frase}}</3>.",
+        "acusativo": "<1>{{rige}}</1> takes the accusative: <3>{{frase}}</3>.",
+        "dativo": "<1>{{rige}}</1> takes the dative: <3>{{frase}}</3>."
+      }
+    },
+    "hueco": {
+      "completa": "Complete the sentence",
+      "vacio": "blank"
+    },
+    "ordenar": {
+      "arma": "Build the sentence",
+      "oido": "Build what you hear",
+      "tuFrase": "Your sentence",
+      "fichas": "Words",
+      "quitar": "Remove {{palabra}}",
+      "pista": "A hint",
+      "comprobar": "Check",
+      "asi": "You say it like this:"
     }
   },
   "sesion": {
@@ -1204,6 +1234,7 @@
     "desconocida": "This activity can't be shown yet.",
     "modo": {
       "presentar": "New",
+      "tantear": "Guess",
       "practicar": "Practice",
       "comprobar": "Test",
       "repaso": "Review"
@@ -1212,6 +1243,10 @@
     "seguir": "Continue",
     "bien": "Good",
     "mira": "Check the correction",
+    "tanteo": {
+      "si": "You guessed it",
+      "no": "Now you know"
+    },
     "noPuedo": {
       "escuchar": "I can't listen right now",
       "hablar": "I can't speak right now",
@@ -1223,6 +1258,7 @@
       "escribir": "write",
       "genero": "gender",
       "aplicar": "apply",
+      "armar": "build",
       "pronunciar": "pronounce"
     },
     "marca": {
@@ -1234,6 +1270,7 @@
       "hecho": "Done",
       "resumen_one": "{{count}} activity",
       "resumen_other": "{{count}} activities",
+      "tanteo": "At the start you guessed {{antes}} of {{total}} articles. In the test, {{despues}}.",
       "reforzar": "Needs work: {{items}}.",
       "manana_one": "Tomorrow: {{count}} review.",
       "manana_other": "Tomorrow: {{count}} reviews.",
