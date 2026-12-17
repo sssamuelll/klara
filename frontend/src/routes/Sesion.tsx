@@ -70,6 +70,8 @@ export default function Sesion(): JSX.Element {
   const repetir = Boolean(unidad && leccion);
   const conRepasos = params.get("repasos") !== "0";
   const salirA = (location.state as { from?: string } | null)?.from ?? "/";
+  // El botón dice adónde vuelve: al mapa si de ahí se entró, si no a Hoy.
+  const volver = t(salirA.startsWith("/mapa/") ? "sesion.alMapa" : "sesion.aHoy");
   const salir = useCallback(() => {
     stop();
     navigate(salirA);
@@ -323,7 +325,7 @@ export default function Sesion(): JSX.Element {
               </button>
             )}
             <button type="button" className="k-btn k-btn--block" onClick={salir}>
-              {t("sesion.aHoy")}
+              {volver}
             </button>
           </div>
         </div>
@@ -397,7 +399,7 @@ export default function Sesion(): JSX.Element {
               </button>
             )}
             <button type="button" className="k-btn k-btn--block" onClick={salirDelFin}>
-              {t("sesion.aHoy")} <span className="k-btn__arrow" aria-hidden="true">→</span>
+              {volver} <span className="k-btn__arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
