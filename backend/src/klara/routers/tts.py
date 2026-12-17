@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy import case, func, select
 
 from klara.config import get_settings
-from klara.dependencies import DBSession, LocaleDep, SettingsDep
+from klara.dependencies import CurrentUser, DBSession, LocaleDep, SettingsDep
 from klara.i18n import t
 from klara.models import AudioCache
 from klara.services.tts_service import get_or_synthesize
@@ -24,6 +24,7 @@ def _build_provider(settings, locale: str) -> TTSProvider:
 
 @router.get("")
 async def synthesize(
+    _: CurrentUser,
     db: DBSession,
     settings: SettingsDep,
     locale: LocaleDep,
@@ -35,7 +36,10 @@ async def synthesize(
     """`mode=realtime` (Speak replies) uses the low-latency model; the default
     `narration` serves everything a learner re-listens to — story sentences,
     word audio — on the expressive model. Old cached frontends that don't send
-    `mode` just get narration quality everywhere, which is safe."""
+    `mode` just get narration quality everywhere, which is safe.
+
+    A cache miss is paid to the voice provider, so it takes a session, and
+    `private` keeps the answer out of shared HTTP caches."""
     if len(text) > settings.tts_max_text_chars:
         raise HTTPException(
             status_code=413,
@@ -63,7 +67,7 @@ async def synthesize(
         content=audio,
         media_type=mime,
         headers={
-            "Cache-Control": "public, max-age=31536000, immutable",
+            "Cache-Control": "private, max-age=31536000, immutable",
             "X-TTS-Cache": "HIT" if hit else "MISS",
         },
     )
