@@ -43,7 +43,7 @@ Reglas que el cargador y los tests exigen:
 
 - Cada frase con hueco tiene exactamente un `___`, y la opción correcta no está entre las otras.
 - El regente de cada frase en acusativo o dativo está en la tabla cerrada de `casos.json`.
-- Cada género coincide con `gender_lexicon`.
+- Cada género coincide con `gender_lexicon`. Lo comprueba el conversor del contenido contra una exportación de la tabla, no un test: la tabla vive en la base, no en el repo.
 - Los sustantivos débiles (Herr, Name, Kollege…) solo aparecen en nominativo.
 - La primera palabra de una frase para armar va como iría en medio de la oración, para que la mayúscula no diga dónde empieza.
 - Todo el mapa se genera lección por lección con lo que un aprendiz habría visto hasta ahí.
