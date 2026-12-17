@@ -16,6 +16,7 @@ import type {
   L1GenderNotesResponse,
   LearnerProfileIn,
   LearnerProfileOut,
+  MapaDetalle,
   MapaResumen,
   MCResolveResponse,
   ModulePathItem,
@@ -336,6 +337,7 @@ export const api = {
       body: JSON.stringify({ evidencias }),
     }),
   mapas: () => request<MapaResumen[]>("/mapas"),
+  mapa: (idioma: string) => request<MapaDetalle>(`/mapas/${encodeURIComponent(idioma)}`),
 
   claimModuleStory: (moduleId: string) =>
     request<Story>(`/modules/${moduleId}/story`, { method: "POST" }),

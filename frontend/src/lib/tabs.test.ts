@@ -7,6 +7,7 @@ describe("tabActiva", () => {
     ["/biblioteca", "biblioteca"],
     ["/curso/aleman", "biblioteca"],
     ["/curso/aleman/mapa", "biblioteca"],
+    ["/mapa/de", "biblioteca"],
     ["/nuevo", "biblioteca"],
     ["/perfil", "mas"],
     ["/perfil/aprendizaje", "mas"],

@@ -56,6 +56,7 @@ const ESTADOS = {
   "tablero": ["reposo", "elegida", "hecha", "mal", "corregido", "compuesto-largo"],
   "frase": ["hueco", "fallado", "armando", "armada-mal"],
   "regla": ["con-tabla"],
+  "sabes": ["0", "1", "2", "lista", "tabla", "hueco", "plegado"],
 };
 
 // document.fonts.ready resuelve antes de que el layout pida las caras; hay que

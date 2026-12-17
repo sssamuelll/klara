@@ -742,7 +742,6 @@
   },
   "biblioteca": {
     "titulo": "Tu biblioteca",
-    "estadoHoy": "● hoy",
     "estadoDue_one": "{{count}} vence",
     "estadoDue_other": "{{count}} vencen",
     "cursoSub": "Edición Alemania · {{level}}",
@@ -751,7 +750,8 @@
     "heroTag": "Continuar · {{curso}}",
     "temas": "Tus temas",
     "nuevoPie": "Klara arma el plan",
-    "edicion": "Edición Alemania"
+    "idiomas": "Idiomas",
+    "error": "No se pudo cargar tu biblioteca."
   },
   "curso": {
     "mapaFila": "El mapa del curso",
@@ -765,7 +765,32 @@
     "aqui": "Estás aquí",
     "progressAria": "Progreso: {{pct}}%",
     "encurso": "● {{done}}/{{total}}",
-    "proximo": "Próximo"
+    "proximo": "Próximo",
+    "meta": "mapa",
+    "unidad": "Unidad {{n}} · {{titulo}}",
+    "hoy": "Hoy",
+    "hecha": "Hecha",
+    "sabes": "Lo que sabes",
+    "leyendaNiveles": "Rayita llena: lo sabes. A medias: lo estás aprendiendo. Vacía: todavía no lo has visto.",
+    "leyenda": {
+      "kana": "Kana: {{facetas}}.",
+      "sustantivo": "Sustantivos: {{facetas}}.",
+      "frase": "Frases: {{facetas}}.",
+      "regla": "Reglas: {{facetas}}."
+    },
+    "tipo": {
+      "frase": "frase",
+      "regla": "regla"
+    },
+    "nivel": {
+      "sinVer": "sin ver",
+      "aprendiendo": "aprendiendo",
+      "sabida": "sabida"
+    },
+    "tambienDe": "También en alemán",
+    "tambienDeFila": "Historias, Pronunciar y Hablar",
+    "kanjivg": "Los trazos de los kana salen de <kanjivg>KanjiVG</kanjivg>, de Ulrich Apel y colaboradores, con licencia <licencia>CC BY-SA 3.0</licencia>.",
+    "error": "No se pudo cargar el mapa."
   },
   "perfil": {
     "kicker": "Perfil",
@@ -1230,6 +1255,7 @@
     "reintentar": "Reintentar",
     "vacia": "Hoy no hay repasos ni lecciones nuevas en este idioma.",
     "aHoy": "Volver a Hoy",
+    "alMapa": "Volver al mapa",
     "repaso": "Repaso",
     "desconocida": "Esta actividad todavía no se puede mostrar.",
     "modo": {

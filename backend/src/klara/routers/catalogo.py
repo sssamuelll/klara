@@ -21,12 +21,14 @@ from klara.schemas.catalogo import (
     EvidenciasOut,
     FinOut,
     LeccionRef,
+    MapaDetalle,
     MapaResumen,
     RunIn,
     RunOut,
     SesionOut,
 )
 from klara.services.evidencias import EvidenciaInvalida, registrar
+from klara.services.mapa import detalle, niveles_de_facetas
 from klara.services.sesion import (
     Plan,
     componer,
@@ -181,3 +183,11 @@ async def get_mapas(db: DBSession, user: CurrentUser) -> list[MapaResumen]:
             )
         )
     return out
+
+
+@router.get("/mapas/{idioma}", response_model=MapaDetalle)
+async def get_mapa(idioma: str, db: DBSession, user: CurrentUser) -> MapaDetalle:
+    cat = get_catalogo()
+    _con_mapa(cat, idioma)
+    hechas = await lecciones_hechas(db, user.id, idioma)
+    return detalle(cat, idioma, hechas, await niveles_de_facetas(db, user.id, idioma))

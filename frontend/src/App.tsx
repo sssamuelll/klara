@@ -10,6 +10,7 @@ import Landing from "./routes/Landing";
 import Hoy from "./routes/Hoy";
 import Biblioteca from "./routes/Biblioteca";
 import Portada from "./routes/Portada";
+import Mapa from "./routes/Mapa";
 import MapaCurso from "./routes/MapaCurso";
 import Perfil from "./routes/Perfil";
 import PerfilAprendizaje from "./perfil/PerfilAprendizaje";
@@ -134,6 +135,14 @@ function AppShell() {
           element={
             <ProtectedRoute>
               <Biblioteca />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mapa/:idioma"
+          element={
+            <ProtectedRoute>
+              <Mapa />
             </ProtectedRoute>
           }
         />

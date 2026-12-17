@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { moduleRowEstado } from "../lib/courseView";
@@ -38,7 +39,7 @@ export default function MapaCurso() {
       {/* Cinta, punto e hitos son hermanos de la pista: dentro de role="progressbar" no se anuncian. */}
       <div className="k-bar k-bar--milestones">
         {/* La cinta va sobre el punto: mismo left en línea que el punto (contrato, tabla del átomo 5). */}
-        <span className="k-cap" style={{ left: `${x}%` }}>
+        <span className="k-cap" style={{ left: `${x}%`, "--x": x } as CSSProperties}>
           {t("mapa.aqui")}
         </span>
         <div

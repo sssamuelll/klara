@@ -97,3 +97,46 @@ class MapaResumen(BaseModel):
     nivel: str
     progreso: float
     vencen: int
+
+
+class LeccionEnMapa(BaseModel):
+    id: str
+    unidad: str
+    leccion: str
+    titulo: str
+    bajada: str
+    # hecha: se repite en práctica; actual: la de Hoy; siguiente y bloqueada no se abren.
+    estado: Literal["hecha", "actual", "siguiente", "bloqueada"]
+
+
+class FacetaSabida(BaseModel):
+    faceta: str
+    # 0: sin fila; 1: intervalo de menos de 21 días; 2: sabida.
+    nivel: Literal[0, 1, 2]
+
+
+class ItemSabido(BaseModel):
+    item: str
+    etiqueta: str
+    genero: Literal["m", "f", "n"] | None = None
+    facetas: list[FacetaSabida]
+
+
+class UnidadEnMapa(BaseModel):
+    id: str
+    titulo: str
+    nivel: str
+    puedo: list[str]
+    vista: Literal["tabla", "lista"]
+    filas: list[list[str | None]] | None = None
+    lecciones: list[LeccionEnMapa]
+    sabes: list[ItemSabido]
+
+
+class MapaDetalle(BaseModel):
+    idioma: str
+    escala: list[str]
+    nivel: str
+    # El «estás aquí» en la escala, de 0 a 1.
+    posicion: float
+    unidades: list[UnidadEnMapa]

@@ -742,7 +742,6 @@
   },
   "biblioteca": {
     "titulo": "Deine Bibliothek",
-    "estadoHoy": "● heute",
     "estadoDue_one": "{{count}} fällig",
     "estadoDue_other": "{{count}} fällig",
     "cursoSub": "Deutschland-Ausgabe · {{level}}",
@@ -751,7 +750,8 @@
     "heroTag": "Weiter · {{curso}}",
     "temas": "Deine Themen",
     "nuevoPie": "Klara erstellt den Plan",
-    "edicion": "Deutschland-Ausgabe"
+    "idiomas": "Sprachen",
+    "error": "Deine Bibliothek konnte nicht geladen werden."
   },
   "curso": {
     "mapaFila": "Die Kursübersicht",
@@ -765,7 +765,32 @@
     "aqui": "Du bist hier",
     "progressAria": "Fortschritt: {{pct}} %",
     "encurso": "● {{done}}/{{total}}",
-    "proximo": "Nächstes"
+    "proximo": "Nächstes",
+    "meta": "Übersicht",
+    "unidad": "Einheit {{n}} · {{titulo}}",
+    "hoy": "Heute",
+    "hecha": "Erledigt",
+    "sabes": "Was du kannst",
+    "leyendaNiveles": "Voller Strich: du kannst es. Halb: du lernst es gerade. Leer: noch nicht gesehen.",
+    "leyenda": {
+      "kana": "Kana: {{facetas}}.",
+      "sustantivo": "Nomen: {{facetas}}.",
+      "frase": "Sätze: {{facetas}}.",
+      "regla": "Regeln: {{facetas}}."
+    },
+    "tipo": {
+      "frase": "Satz",
+      "regla": "Regel"
+    },
+    "nivel": {
+      "sinVer": "nicht gesehen",
+      "aprendiendo": "wird gelernt",
+      "sabida": "gekonnt"
+    },
+    "tambienDe": "Auch auf Deutsch",
+    "tambienDeFila": "Geschichten, Aussprechen und Sprechen",
+    "kanjivg": "Die Strichfolgen der Kana stammen aus <kanjivg>KanjiVG</kanjivg> von Ulrich Apel und Mitwirkenden, unter der Lizenz <licencia>CC BY-SA 3.0</licencia>.",
+    "error": "Die Übersicht konnte nicht geladen werden."
   },
   "perfil": {
     "kicker": "Profil",
@@ -1230,6 +1255,7 @@
     "reintentar": "Erneut versuchen",
     "vacia": "Heute keine Wiederholungen und keine neuen Lektionen in dieser Sprache.",
     "aHoy": "Zurück zu Heute",
+    "alMapa": "Zurück zur Übersicht",
     "repaso": "Wiederholung",
     "desconocida": "Diese Übung kann noch nicht angezeigt werden.",
     "modo": {
