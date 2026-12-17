@@ -1271,7 +1271,7 @@
       "resumen_one": "{{count}} actividad",
       "resumen_other": "{{count}} actividades",
       "tanteo": "Al empezar adivinaste {{antes}} de {{total}} artículos. En la prueba, {{despues}}.",
-      "reforzar": "Por reforzar: {{items}}.",
+      "reforzar": "Por reforzar: {{items}}",
       "manana_one": "Mañana te toca {{count}} repaso.",
       "manana_other": "Mañana te tocan {{count}} repasos.",
       "noGuardadas_one": "{{count}} respuesta no se guardó.",

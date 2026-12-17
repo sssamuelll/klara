@@ -1271,7 +1271,7 @@
       "resumen_one": "{{count}} activity",
       "resumen_other": "{{count}} activities",
       "tanteo": "At the start you guessed {{antes}} of {{total}} articles. In the test, {{despues}}.",
-      "reforzar": "Needs work: {{items}}.",
+      "reforzar": "Needs work: {{items}}",
       "manana_one": "Tomorrow: {{count}} review.",
       "manana_other": "Tomorrow: {{count}} reviews.",
       "noGuardadas_one": "{{count}} answer wasn't saved.",

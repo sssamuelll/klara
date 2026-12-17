@@ -1271,7 +1271,7 @@
       "resumen_one": "{{count}} activité",
       "resumen_other": "{{count}} activités",
       "tanteo": "Au début, tu as deviné {{antes}} articles sur {{total}}. Au test, {{despues}}.",
-      "reforzar": "À renforcer : {{items}}.",
+      "reforzar": "À renforcer : {{items}}",
       "manana_one": "Demain : {{count}} révision.",
       "manana_other": "Demain : {{count}} révisions.",
       "noGuardadas_one": "{{count}} réponse n’a pas été enregistrée.",

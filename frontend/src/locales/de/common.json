@@ -1271,7 +1271,7 @@
       "resumen_one": "{{count}} Übung",
       "resumen_other": "{{count}} Übungen",
       "tanteo": "Am Anfang hast du {{antes}} von {{total}} Artikeln erraten. Im Test waren es {{despues}}.",
-      "reforzar": "Noch üben: {{items}}.",
+      "reforzar": "Noch üben: {{items}}",
       "manana_one": "Morgen: {{count}} Wiederholung.",
       "manana_other": "Morgen: {{count}} Wiederholungen.",
       "noGuardadas_one": "{{count}} Antwort wurde nicht gespeichert.",

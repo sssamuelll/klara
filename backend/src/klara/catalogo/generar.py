@@ -159,9 +159,7 @@ def _nota(s: Sustantivo) -> str | None:
     en_espanol = {"el": "m", "la": "f"}.get(s.es.split(" ")[0])
     if en_espanol is None or s.genero == "n" or s.genero == en_espanol:
         return None
-    return (
-        f"Cambia de género: «{s.es}» es {_GENERO[en_espanol]}; *{etiqueta(s)}*, {_GENERO[s.genero]}."
-    )
+    return f"Cambia de género: «{s.es}» es {_GENERO[en_espanol]}; *{etiqueta(s)}*, {_GENERO[s.genero]}."
 
 
 def articulo(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:

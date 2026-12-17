@@ -358,7 +358,10 @@ export default function Sesion(): JSX.Element {
                 {filas.map(([item, facetas]) => (
                   <li key={item}>
                     <div className="k-row k-row--quiet">
-                      <span className="k-row__title" lang={idioma}>{nombrar(item)}</span>
+                      {/* Las reglas se titulan en español; lo demás es la palabra o la frase del idioma. */}
+                      <span className="k-row__title" lang={/^de:(caso|patron):/.test(item) ? undefined : idioma}>
+                        {nombrar(item)}
+                      </span>
                       <span className="k-row__meta">
                         {(Object.entries(facetas) as [Faceta, Marca][])
                           .map(([f, m]) => `${t(`sesion.faceta.${f}`)} ${t(`sesion.marca.${m}`)}`)
@@ -370,7 +373,7 @@ export default function Sesion(): JSX.Element {
               </ul>
             )}
             {reforzar.length > 0 && (
-              <p className="k-note">{t("sesion.fin.reforzar", { items: reforzar.map(nombrar).join(", ") })}</p>
+              <p className="k-note">{t("sesion.fin.reforzar", { items: reforzar.map(nombrar).join(" · ") })}</p>
             )}
             {manana !== null && <p className="k-note">{t("sesion.fin.manana", { count: manana })}</p>}
             {cierreFallido && (

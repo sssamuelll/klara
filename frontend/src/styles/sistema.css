@@ -1695,9 +1695,13 @@ li:first-child > .k-row:not(.k-row--boxed),
    «No» seleccionado salió como un círculo negro vacío. El átomo 1 ya tenía
    escrita la misma lección para `:disabled`; aquí se resuelve con `:not()`
    porque el orden no basta: la especificidad manda. */
-.k-chip:not(.k-chip--static, [data-selected="true"]):hover {
-  border-color: var(--ink);
-  color: var(--ink);
+/* Y solo donde hay cursor: en un teléfono el `:hover` se queda pegado tras el toque y la opción fallada perdía el borde de
+   su veredicto. La que ya tiene tono tampoco lo pierde bajo un cursor. */
+@media (hover: hover) {
+  .k-chip:not(.k-chip--static, [data-selected="true"], [data-tone]):hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
 }
 
 .k-chip[data-selected="true"] {
@@ -3454,6 +3458,8 @@ ul.k-error { list-style: none; }
   padding: var(--space-1);
 }
 .k-frase > .k-wrap { margin-top: var(--space-3); }
+/* El voladizo del control en mono (44px compensados a 20) saldría de la caja y la haría desplazable. */
+.k-frase .k-btn--text { margin-block: 0; }
 .k-frase > .k-rbtn { display: grid; margin: 0 auto var(--space-3); }
 
 .k-frase__de {
