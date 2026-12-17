@@ -32,6 +32,7 @@ from klara.services.sesion import (
     componer,
     contar_vencidas,
     contenido,
+    etiquetas,
     idiomas_de_estudio,
     items_vistos,
     lecciones_hechas,
@@ -60,6 +61,7 @@ def _sesion_out(cat: Catalogo, plan: Plan, ahora: datetime) -> SesionOut:
         actividades=[
             ActividadOut(**a) for a in contenido(cat, plan, semilla=int(ahora.timestamp()))
         ],
+        etiquetas=etiquetas(cat, plan),
     )
 
 

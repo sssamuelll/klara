@@ -111,6 +111,8 @@
 
 /* La nube centrada: las opciones de una pregunta (dinámicas, spec 2026-10-09). */
 .k-wrap--centro { justify-content: center; }
+/* Y en tres columnas: los artículos (der · die · das, y debajo den · dem). Cada uno sale siempre en el mismo sitio. */
+.k-wrap--tres { display: grid; grid-template-columns: repeat(3, 1fr); }
 
 /* La fila de acciones que cierra una PÁGINA. Hasta la migración 11 todas las
    nubes de botones vivían dentro de algo que ya traía relleno —el dock de la
@@ -1693,9 +1695,13 @@ li:first-child > .k-row:not(.k-row--boxed),
    «No» seleccionado salió como un círculo negro vacío. El átomo 1 ya tenía
    escrita la misma lección para `:disabled`; aquí se resuelve con `:not()`
    porque el orden no basta: la especificidad manda. */
-.k-chip:not(.k-chip--static, [data-selected="true"]):hover {
-  border-color: var(--ink);
-  color: var(--ink);
+/* Y solo donde hay cursor: en un teléfono el `:hover` se queda pegado tras el toque y la opción fallada perdía el borde de
+   su veredicto. La que ya tiene tono tampoco lo pierde bajo un cursor. */
+@media (hover: hover) {
+  .k-chip:not(.k-chip--static, [data-selected="true"], [data-tone]):hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
 }
 
 .k-chip[data-selected="true"] {
@@ -1760,6 +1766,29 @@ input.k-chip { cursor: text; }
   line-height: var(--lh-tight);
 }
 .k-chip--glifo [lang] { font-family: var(--font-serif); }
+
+/* El chip cuyo rótulo es una palabra del idioma que se estudia —las opciones de un hueco, las fichas de una frase—: en
+   serif, a tamaño de lectura y con esquinas de ficha, como las del tablero (átomo 22). El veredicto va en las esquinas
+   por lo mismo que allí: si ensanchara el chip, la nube se reacomodaría justo cuando hay que mirarla. */
+.k-chip--palabra {
+  position: relative;
+  padding-block: var(--space-2);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  font-size: var(--t-read);
+  line-height: var(--lh-snug);
+  touch-action: manipulation;
+}
+.k-chip--palabra [lang] { font-family: var(--font-serif); }
+.k-chip--palabra .k-chip__dot { position: absolute; top: 6px; left: 6px; }
+.k-chip--palabra .k-chip__mark { position: absolute; top: var(--space-1); right: 5px; font-size: var(--t-mono); }
+.k-chip--palabra[data-tone="bad"] { border-color: var(--accent); color: var(--accent-ink); }
+/* El sitio que deja una ficha puesta en la frase: las demás no se mueven bajo el dedo. */
+.k-chip--ida {
+  border-style: dashed;
+  color: transparent;
+  pointer-events: none;
+}
 
 /* La cruz va en currentColor atenuada: así funciona igual en reposo y en seleccionado. */
 .k-chip__x {
@@ -3160,6 +3189,13 @@ ul.k-error { list-style: none; }
   color: var(--ink);
 }
 
+/* Una palabra entera en lugar de un carácter: baja a lo que deja un compuesto en dos líneas a 320px de ancho. */
+.k-glifo--palabra {
+  font-size: clamp(28px, 9vw, 40px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- 21-trazo ---------- */
 /* ============================================================
    21 · TRAZO — .k-trazo
@@ -3404,6 +3440,192 @@ ul.k-error { list-style: none; }
   .k-tablero__ficha { transition: none; }
   .k-tablero__ficha[data-state="mal"] { animation: none; }
 }
+
+/* ---------- 23-frase ---------- */
+/* ============================================================
+   23 · FRASE — .k-frase
+   Pieza nueva (plan 2026-12-17): la frase alemana de una actividad, con su
+   hueco, su traducción, la línea donde se arma y la corrección. Mide lo que
+   mide su contenido, centrada en la sesión; si no cabe en un teléfono bajo se
+   desplaza ella, y el cascarón no (§7.3).
+   ============================================================ */
+.k-frase {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Sitio para el anillo de foco de las fichas de la orilla, que si no lo corta el desborde. */
+  margin-inline: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+}
+.k-frase > .k-wrap { margin-top: var(--space-3); }
+/* El voladizo del control en mono (44px compensados a 20) saldría de la caja y la haría desplazable. */
+.k-frase .k-btn--text { margin-block: 0; }
+.k-frase > .k-rbtn { display: grid; margin: 0 auto var(--space-3); }
+
+.k-frase__de {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-read-lg);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  /* Gramática 8: el compuesto parte palabra. */
+  overflow-wrap: anywhere;
+}
+
+/* El sitio de la palabra que falta: vacío y lleno miden lo mismo de alto, así responder no mueve la línea. */
+.k-frase__hueco {
+  display: inline-block;
+  min-width: 2.2em;
+  line-height: 1.15;
+  border-bottom: 2px solid var(--ink);
+}
+.k-frase__hueco b { font-weight: 600; }
+.k-frase__hueco s,
+.k-frase__linea s {
+  color: var(--ink-3);
+  text-decoration-thickness: 1px;
+}
+.k-frase__hueco s { margin-right: 0.3em; }
+/* El artículo toma el color de su género en cualquier caso: el «den» de un masculino es azul como su «der». */
+.k-frase__hueco[data-gender="der"] b { color: var(--art-der); }
+.k-frase__hueco[data-gender="die"] b { color: var(--art-die); }
+.k-frase__hueco[data-gender="das"] b { color: var(--art-das); }
+
+/* La traducción, siempre a la vista: en `--ink-2`, porque `--ink-3` sobre el papel oscuro no llega al mínimo. */
+.k-frase__es {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;                 /* el cuerpo de la nota al margen (átomo 13) */
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink-2);
+}
+
+/* Lo que hay que decir en alemán, cuando la pregunta es la frase en español. */
+.k-frase__pide {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-read);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+/* La línea donde se arma la frase: dos renglones de fichas (46px cada una) desde el principio, para que poner la
+   primera no empuje el banco. Respondida, en el mismo sitio va la frase y, si falló, encima lo que se armó, tachado. */
+.k-frase__linea {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  min-height: calc(2 * 46px + 2 * var(--space-2));
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+.k-frase__linea[data-state] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-serif);
+  font-size: var(--t-read);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+}
+.k-frase__linea s { font-size: var(--t-body); }
+
+/* El banco y la corrección comparten sitio: al responder uno se va, llega la otra y nada cambia de alto. */
+.k-frase__pie { display: grid; margin-top: var(--space-3); }
+.k-frase__pie > * { grid-area: 1 / 1; min-width: 0; }
+.k-frase__pie > [data-ida="true"] { visibility: hidden; }
+.k-frase__acciones {
+  margin-top: var(--space-3);
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* La corrección, debajo de las opciones. Reserva cuatro renglones de nota: la pregunta está centrada en la sesión y, sin
+   la reserva, saltaría al responder. El aire de arriba lo pone ella, como la zona de estado del tablero. */
+.k-frase__correccion {
+  padding-top: var(--space-3);
+  min-height: calc(var(--space-3) + 4 * 1.45 * 15px);
+}
+.k-frase__correccion > .k-note { margin: 0; color: var(--ink-2); }
+/* Lo alemán dentro de una nota en cursiva, recto, como el japonés (átomo 21). */
+.k-note em[lang="de"] { font-style: normal; color: var(--ink); }
+
+/* ---------- 24-regla ---------- */
+/* ============================================================
+   24 · REGLA — .k-regla
+   Pieza nueva (plan 2026-12-17): una regla de gramática en una pantalla:
+   qué hace, su tabla y dos o tres ejemplos que se pueden oír. Va dentro de
+   una `.k-frase`, que es la que se desplaza si la regla es larga.
+   ============================================================ */
+.k-regla__titulo {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--t-read-lg);
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.k-regla__explica {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--ink-2);
+}
+.k-regla__explica em[lang] { color: var(--ink); }
+.k-regla__tabla {
+  width: 100%;
+  margin-top: var(--space-4);
+  border-collapse: collapse;
+  font-family: var(--font-serif);
+  font-size: var(--t-body);
+  line-height: 1.3;
+  color: var(--ink);
+}
+.k-regla__tabla td {
+  padding: 7px var(--space-2) 7px 0;
+  border-top: 1px solid var(--rule);
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+.k-regla__tabla tr:last-child td { border-bottom: 1px solid var(--rule); }
+.k-regla__tabla td:first-child { color: var(--ink-2); }
+.k-regla__tabla em { font-style: normal; color: var(--ink); }
+.k-regla__ejemplos {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.k-regla__ejemplo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+.k-regla__ejemplo > .k-rbtn { flex: 0 0 auto; }
+.k-regla__de,
+.k-regla__es {
+  display: block;
+  font-family: var(--font-serif);
+  overflow-wrap: anywhere;
+}
+.k-regla__de { font-size: var(--t-body); line-height: 1.3; color: var(--ink); }
+.k-regla__es { font-size: 15px; font-style: italic; line-height: 1.35; color: var(--ink-2); }
 
 /* ---------- 99-compresion ---------- */
 /* ============================================================

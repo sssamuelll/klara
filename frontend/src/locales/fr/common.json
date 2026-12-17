@@ -341,7 +341,7 @@
       "start": "Commencer à prononcer",
       "later": "Plus tard",
       "from": "de « {{title}} »",
-      "fromMany": "de plusieurs histoires"
+      "fromMany": "de ce que tu as déjà étudié"
     },
     "loading": {
       "wait": "Préparation de ta pratique…",
@@ -1166,9 +1166,11 @@
   },
   "dinamica": {
     "oirOtraVez": "Réécouter",
+    "oir": "Écouter {{texto}}",
     "eleccion": {
       "comoSuena": "Comment ça se prononce ?",
       "cualOyes": "Lequel as-tu entendu ?",
+      "queSignifica": "Qu'est-ce que ça veut dire ?",
       "correcta": "bonne réponse",
       "tuRespuesta": "ta réponse"
     },
@@ -1192,6 +1194,34 @@
       "tiempo": "Temps restant",
       "sinTiempo": "Le temps est écoulé.",
       "noEs": "<1>{{izq}}</1> n'est pas {{der}}"
+    },
+    "articulo": {
+      "adivina": "Quel est son article ?",
+      "falta": "Quel article manque ?",
+      "genero": {
+        "m": "<1>{{palabra}}</1> est masculin : <3>{{base}}</3>.",
+        "f": "<1>{{palabra}}</1> est féminin : <3>{{base}}</3>.",
+        "n": "<1>{{palabra}}</1> est neutre : <3>{{base}}</3>."
+      },
+      "caso": {
+        "nominativo": "Ici, c'est le nominatif : <3>{{frase}}</3>.",
+        "acusativo": "<1>{{rige}}</1> demande l'accusatif : <3>{{frase}}</3>.",
+        "dativo": "<1>{{rige}}</1> demande le datif : <3>{{frase}}</3>."
+      }
+    },
+    "hueco": {
+      "completa": "Complète la phrase",
+      "vacio": "blanc"
+    },
+    "ordenar": {
+      "arma": "Construis la phrase",
+      "oido": "Construis ce que tu entends",
+      "tuFrase": "Ta phrase",
+      "fichas": "Mots",
+      "quitar": "Retirer {{palabra}}",
+      "pista": "Un indice",
+      "comprobar": "Vérifier",
+      "asi": "On le dit ainsi :"
     }
   },
   "sesion": {
@@ -1204,6 +1234,7 @@
     "desconocida": "Cette activité ne peut pas encore s’afficher.",
     "modo": {
       "presentar": "Nouveau",
+      "tantear": "Devine",
       "practicar": "Entraînement",
       "comprobar": "Test",
       "repaso": "Révision"
@@ -1212,6 +1243,10 @@
     "seguir": "Continuer",
     "bien": "Bien",
     "mira": "Regarde la correction",
+    "tanteo": {
+      "si": "Bien deviné",
+      "no": "Maintenant tu le sais"
+    },
     "noPuedo": {
       "escuchar": "Je ne peux pas écouter maintenant",
       "hablar": "Je ne peux pas parler maintenant",
@@ -1223,6 +1258,7 @@
       "escribir": "écrire",
       "genero": "genre",
       "aplicar": "appliquer",
+      "armar": "construire",
       "pronunciar": "prononcer"
     },
     "marca": {
@@ -1234,7 +1270,8 @@
       "hecho": "Terminé",
       "resumen_one": "{{count}} activité",
       "resumen_other": "{{count}} activités",
-      "reforzar": "À renforcer : {{items}}.",
+      "tanteo": "Au début, tu as deviné {{antes}} articles sur {{total}}. Au test, {{despues}}.",
+      "reforzar": "À renforcer : {{items}}",
       "manana_one": "Demain : {{count}} révision.",
       "manana_other": "Demain : {{count}} révisions.",
       "noGuardadas_one": "{{count}} réponse n’a pas été enregistrée.",

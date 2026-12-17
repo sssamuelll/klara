@@ -136,3 +136,42 @@ async def test_la_corrida_de_otro_es_invalida(db_session, catalogo_mini):
     run_ajena = await _corrida(db_session, otro)
     with pytest.raises(EvidenciaInvalida):
         await registrar(db_session, catalogo_mini, u.id, [_ev(run_ajena)], AHORA)
+
+
+async def test_el_tanteo_se_registra_con_su_modo_y_no_mueve_fsrs(db_session, catalogo_mini_de):
+    u = await crear_usuario(db_session)
+    run = await _corrida(db_session, u)
+    ev = _ev(
+        run,
+        dinamica="articulo",
+        modo="tantear",
+        item="de:sustantivo:Tisch",
+        faceta="genero",
+        acierto=False,
+    )
+    assert await registrar(db_session, catalogo_mini_de, u.id, [ev], AHORA) == 1
+    [fila] = await _registro(db_session)
+    assert (fila.modo, fila.nota, fila.acierto) == ("tantear", None, False)
+    assert await _facetas(db_session) == []
+
+
+async def test_un_articulo_deja_el_genero_y_el_caso(db_session, catalogo_mini_de):
+    u = await crear_usuario(db_session)
+    run = await _corrida(db_session, u)
+    genero = _ev(run, dinamica="articulo", item="de:sustantivo:Frau", faceta="genero")
+    caso = _ev(run, dinamica="articulo", item="de:caso:dativo", faceta="aplicar", acierto=False)
+    assert await registrar(db_session, catalogo_mini_de, u.id, [genero, caso], AHORA) == 2
+    facetas = {f.item_key: f for f in await _facetas(db_session)}
+    assert facetas["de:sustantivo:Frau"].repetitions == 1
+    assert facetas["de:caso:dativo"].repetitions == 0
+
+
+@pytest.mark.parametrize("acierto", [True, False])
+async def test_una_faceta_no_vuelve_el_mismo_dia(db_session, catalogo_mini, acierto):
+    # Una sesión al día: un paso de 10 minutos traería la lección entera de vuelta mañana.
+    u = await crear_usuario(db_session)
+    run = await _corrida(db_session, u)
+    await registrar(db_session, catalogo_mini, u.id, [_ev(run, acierto=acierto)], AHORA)
+    [f] = await _facetas(db_session)
+    assert f.interval_days >= 1
+    assert f.state == CardState.REVIEWING

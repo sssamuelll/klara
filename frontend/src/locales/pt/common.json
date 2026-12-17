@@ -341,7 +341,7 @@
       "start": "Começar a pronunciar",
       "later": "Mais tarde",
       "from": "de «{{title}}»",
-      "fromMany": "de várias histórias"
+      "fromMany": "do que você já estudou"
     },
     "loading": {
       "wait": "A preparar a tua prática…",
@@ -1166,9 +1166,11 @@
   },
   "dinamica": {
     "oirOtraVez": "Ouvir de novo",
+    "oir": "Ouvir {{texto}}",
     "eleccion": {
       "comoSuena": "Como soa?",
       "cualOyes": "Qual ouviste?",
+      "queSignifica": "O que significa?",
       "correcta": "correta",
       "tuRespuesta": "a tua resposta"
     },
@@ -1192,6 +1194,34 @@
       "tiempo": "Tempo restante",
       "sinTiempo": "O tempo acabou.",
       "noEs": "<1>{{izq}}</1> não é {{der}}"
+    },
+    "articulo": {
+      "adivina": "Que artigo leva?",
+      "falta": "Que artigo falta?",
+      "genero": {
+        "m": "<1>{{palabra}}</1> é masculino: <3>{{base}}</3>.",
+        "f": "<1>{{palabra}}</1> é feminino: <3>{{base}}</3>.",
+        "n": "<1>{{palabra}}</1> é neutro: <3>{{base}}</3>."
+      },
+      "caso": {
+        "nominativo": "Aqui está no nominativo: <3>{{frase}}</3>.",
+        "acusativo": "<1>{{rige}}</1> pede acusativo: <3>{{frase}}</3>.",
+        "dativo": "<1>{{rige}}</1> pede dativo: <3>{{frase}}</3>."
+      }
+    },
+    "hueco": {
+      "completa": "Completa a frase",
+      "vacio": "espaço em branco"
+    },
+    "ordenar": {
+      "arma": "Constrói a frase",
+      "oido": "Constrói o que ouves",
+      "tuFrase": "A tua frase",
+      "fichas": "Palavras",
+      "quitar": "Tirar {{palabra}}",
+      "pista": "Uma pista",
+      "comprobar": "Verificar",
+      "asi": "Diz-se assim:"
     }
   },
   "sesion": {
@@ -1204,6 +1234,7 @@
     "desconocida": "Esta atividade ainda não pode ser mostrada.",
     "modo": {
       "presentar": "Novo",
+      "tantear": "Adivinha",
       "practicar": "Prática",
       "comprobar": "Teste",
       "repaso": "Revisão"
@@ -1212,6 +1243,10 @@
     "seguir": "Continuar",
     "bien": "Certo",
     "mira": "Vê a correção",
+    "tanteo": {
+      "si": "Adivinhaste",
+      "no": "Agora já sabes"
+    },
     "noPuedo": {
       "escuchar": "Agora não posso ouvir",
       "hablar": "Agora não posso falar",
@@ -1223,6 +1258,7 @@
       "escribir": "escrever",
       "genero": "género",
       "aplicar": "aplicar",
+      "armar": "construir",
       "pronunciar": "pronunciar"
     },
     "marca": {
@@ -1234,7 +1270,8 @@
       "hecho": "Feito",
       "resumen_one": "{{count}} atividade",
       "resumen_other": "{{count}} atividades",
-      "reforzar": "Para reforçar: {{items}}.",
+      "tanteo": "No início adivinhaste {{antes}} de {{total}} artigos. No teste, {{despues}}.",
+      "reforzar": "Para reforçar: {{items}}",
       "manana_one": "Amanhã: {{count}} revisão.",
       "manana_other": "Amanhã: {{count}} revisões.",
       "noGuardadas_one": "{{count}} resposta não foi guardada.",

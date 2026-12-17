@@ -273,7 +273,7 @@ La evidencia de caso va al ítem del caso correcto de ese hueco (`de:caso:acusat
 ## 4. Una sesión de principio a fin
 
 1. **Componer la sesión.** `GET /api/v1/sesiones/{idioma}` no cambia nada; solo lee. Devuelve:
-   - hasta 25 repasos (`CAP_REPASOS`): facetas vencidas de ese idioma, en orden de `next_review_at`, sin dos facetas del mismo ítem seguidas y todas en `comprobar`;
+   - hasta 40 repasos (`CAP_REPASOS`): facetas vencidas de ese idioma, en orden de `next_review_at`, sin dos facetas del mismo ítem seguidas y todas en `comprobar`;
    - la siguiente lección del mapa, ya expandida, si queda alguna.
 
    Cada actividad viene con su contenido generado, incluidos los trazos y las URLs de audio. Hoy usa la misma función para estimar los minutos, así que los que promete son los de la sesión.
@@ -352,8 +352,10 @@ interface Linea {
 
 - **Escala.** Arriba va la escala del idioma, con «estás aquí» (`k-bar--milestones`). La posición es `(i + p) / (n − 1)`, donde:
   - `i` es el índice del nivel de la unidad actual;
-  - `p` es la fracción de lecciones hechas de esa unidad;
+  - `p` es la fracción de lecciones hechas entre todas las de ese nivel (no solo las de la unidad: el A1 de alemán tiene seis unidades, y por unidad la marca daría la vuelta seis veces);
   - `n` es el largo de la escala.
+
+  Con el mapa terminado, el nivel es el de la última unidad, y la posición nunca pasa de 1.
 - **Unidades.** Cada unidad muestra su título, su nivel y sus «puedo…» (`k-note`). Sus lecciones van en filas `k-row`:
   - hecha (✓): se puede tocar, y se repite en práctica;
   - actual («Hoy»): abre la línea;
@@ -477,7 +479,7 @@ Para el japonés, bajo `:lang(ja)` las pilas `--font-serif`, `--font-sans` y `--
   - acusativo: für, ohne, durch, gegen, um; haben, sehen, kaufen, bestellen, trinken, brauchen, suchen;
   - dativo: mit, bei, von, zu, aus, nach, seit; helfen, danken, gehören, gefallen, antworten.
 
-  Quedan fuera las preposiciones de dos casos (in, an, auf…), el artículo indefinido y el plural.
+  La lista creció con el contenido: la que manda es la de `casos.json`. Quedan fuera las preposiciones de dos casos (in, an, auf…), el artículo indefinido y el plural.
 - **El audio** usa el TTS en vivo, con la caché que ya existe.
 
 ### 6.3 Inglés: sonidos que el español no tiene

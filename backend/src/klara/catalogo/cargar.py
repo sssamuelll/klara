@@ -16,11 +16,18 @@ from klara.catalogo.facetas import faceta_valida, partes, tipo_de
 from klara.catalogo.modelo import (
     Actividad,
     Catalogo,
+    Frase,
+    FraseConArticulo,
+    InventarioCasos,
+    InventarioFrases,
     InventarioKana,
+    InventarioPatrones,
+    InventarioSustantivos,
     Item,
     Leccion,
     LeccionCompleta,
     Mapa,
+    fichas,
 )
 from klara.catalogo.plantillas import PLANTILLAS
 
@@ -65,8 +72,73 @@ def _inventario_ja(dir_: Path, errores: list[str]) -> dict[str, Item]:
     return items
 
 
-# Un cargador de inventario por idioma. Los planes 2 y 3 agregan «de» y «en».
-INVENTARIOS: dict[str, Callable[[Path, list[str]], dict[str, Item]]] = {"ja": _inventario_ja}
+def _validar_regente(
+    f: FraseConArticulo, regentes: dict[str, tuple[str, ...]], errores: list[str]
+) -> None:
+    if f.caso == "nominativo":
+        if f.rige is not None:
+            errores.append(f"de/sustantivos.json: «{f.de}» en nominativo no lleva regente")
+    elif f.rige not in regentes.get(f.caso, ()):
+        errores.append(f"de/sustantivos.json: «{f.de}»: {f.rige!r} no rige {f.caso}")
+
+
+def _validar_frase(f: Frase, errores: list[str]) -> None:
+    def palabras(texto: str) -> list[str]:
+        return sorted(p.lower() for p in fichas(texto))
+
+    propias = palabras(f.de)
+    if len(propias) < 3:
+        errores.append(
+            f"de/frases.json: {f.id}: con menos de tres palabras no hay nada que ordenar"
+        )
+    for otra in f.tambien:
+        if palabras(otra) != propias:
+            errores.append(f"de/frases.json: {f.id}: «{otra}» no usa las mismas palabras")
+    for extra in f.extras:
+        if extra.lower() in propias:
+            errores.append(f"de/frases.json: {f.id}: la ficha extra «{extra}» ya está en la frase")
+
+
+def _inventario_de(dir_: Path, errores: list[str]) -> dict[str, Item]:
+    sustantivos = _leer(dir_ / "sustantivos.json", InventarioSustantivos, errores)
+    casos = _leer(dir_ / "casos.json", InventarioCasos, errores)
+    patrones = _leer(dir_ / "patrones.json", InventarioPatrones, errores)
+    frases = _leer(dir_ / "frases.json", InventarioFrases, errores)
+    items: dict[str, Item] = {}
+
+    def sumar(archivo: str, tipo: str, id_: str, item: Item) -> None:
+        clave = f"de:{tipo}:{id_}"
+        if clave in items:
+            errores.append(f"de/{archivo}.json: {id_} repetido")
+        items[clave] = item
+
+    for c in casos.casos if casos else ():
+        sumar("casos", "caso", c.id, c)
+    regentes = {c.id: c.regentes for c in casos.casos} if casos else {}
+    for s in sustantivos.sustantivos if sustantivos else ():
+        sumar("sustantivos", "sustantivo", s.palabra, s)
+        for f in s.frases:
+            _validar_regente(f, regentes, errores)
+        if not any(f.caso == "nominativo" for f in s.frases):
+            errores.append(f"de/sustantivos.json: {s.palabra} no tiene frase en nominativo")
+    for p in patrones.patrones if patrones else ():
+        sumar("patrones", "patron", p.id, p)
+        for h in p.huecos:
+            if h.respuesta in h.otras or len(set(h.otras)) != len(h.otras):
+                errores.append(
+                    f"de/patrones.json: {p.id}: «{h.de}» repite una opción («{h.respuesta}»)"
+                )
+    for f in frases.frases if frases else ():
+        sumar("frases", "frase", f.id, f)
+        _validar_frase(f, errores)
+    return items
+
+
+# Un cargador de inventario por idioma. El plan 3 agrega «en».
+INVENTARIOS: dict[str, Callable[[Path, list[str]], dict[str, Item]]] = {
+    "de": _inventario_de,
+    "ja": _inventario_ja,
+}
 
 
 def _validar_actividad(
@@ -87,7 +159,7 @@ def _validar_actividad(
             errores.append(f"{donde}: {a.dinamica} no ejercita {tipo_de(item)} × {a.faceta}")
 
 
-def _expandir(leccion: Leccion, donde: str, errores: list[str]) -> Leccion:
+def _expandir(leccion: Leccion, donde: str, items: dict[str, Item], errores: list[str]) -> Leccion:
     if leccion.plantilla is None:
         if not leccion.actividades:
             errores.append(f"{donde}: sin plantilla ni actividades")
@@ -99,16 +171,19 @@ def _expandir(leccion: Leccion, donde: str, errores: list[str]) -> Leccion:
     if not leccion.items:
         errores.append(f"{donde}: la plantilla {leccion.plantilla} necesita items")
         return leccion
+    if raros := [i for i in (*leccion.items, *leccion.mezcla) if i not in items]:
+        errores += [f"{donde}: el ítem {i!r} no existe" for i in raros]
+        return leccion
     return leccion.model_copy(
-        update={"actividades": plantilla(leccion.items) + leccion.actividades}
+        update={"actividades": plantilla(leccion.items, leccion.mezcla) + leccion.actividades}
     )
 
 
 def _comprueba_lo_que_practica(leccion: Leccion, donde: str, errores: list[str]) -> None:
-    def pares(modo: str) -> set[tuple[str, str]]:
-        return {(i, a.faceta) for a in leccion.actividades if a.modo == modo for i in a.items}
+    def pares(*modos: str) -> set[tuple[str, str]]:
+        return {(i, a.faceta) for a in leccion.actividades if a.modo in modos for i in a.items}
 
-    for item, faceta in sorted(pares("practicar") - pares("comprobar")):
+    for item, faceta in sorted(pares("tantear", "practicar") - pares("comprobar")):
         errores.append(f"{donde}: practica {item} × {faceta} y no lo comprueba")
 
 
@@ -148,7 +223,7 @@ def cargar_catalogo(raiz: Path = RAIZ_MAPAS) -> Catalogo:
                 if leccion.id in ids:
                     errores.append(f"{donde}: id de lección repetido")
                 ids.add(leccion.id)
-                expandida = _expandir(leccion, donde, errores)
+                expandida = _expandir(leccion, donde, items, errores)
                 for n, a in enumerate(expandida.actividades):
                     _validar_actividad(a, f"{donde}#{n}", items, errores)
                     for item in a.items:

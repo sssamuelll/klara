@@ -341,7 +341,7 @@
       "start": "Mit dem Aussprechen beginnen",
       "later": "Später",
       "from": "aus „{{title}}“",
-      "fromMany": "aus mehreren Geschichten"
+      "fromMany": "aus dem, was du schon gelernt hast"
     },
     "loading": {
       "wait": "Deine Übung wird vorbereitet…",
@@ -1166,9 +1166,11 @@
   },
   "dinamica": {
     "oirOtraVez": "Nochmal hören",
+    "oir": "{{texto}} anhören",
     "eleccion": {
       "comoSuena": "Wie klingt es?",
       "cualOyes": "Welches hast du gehört?",
+      "queSignifica": "Was bedeutet das?",
       "correcta": "richtig",
       "tuRespuesta": "deine Antwort"
     },
@@ -1192,6 +1194,34 @@
       "tiempo": "Verbleibende Zeit",
       "sinTiempo": "Die Zeit ist um.",
       "noEs": "<1>{{izq}}</1> ist nicht {{der}}"
+    },
+    "articulo": {
+      "adivina": "Welcher Artikel gehört dazu?",
+      "falta": "Welcher Artikel fehlt?",
+      "genero": {
+        "m": "<1>{{palabra}}</1> ist maskulin: <3>{{base}}</3>.",
+        "f": "<1>{{palabra}}</1> ist feminin: <3>{{base}}</3>.",
+        "n": "<1>{{palabra}}</1> ist neutral: <3>{{base}}</3>."
+      },
+      "caso": {
+        "nominativo": "Hier steht der Nominativ: <3>{{frase}}</3>.",
+        "acusativo": "Nach <1>{{rige}}</1> steht der Akkusativ: <3>{{frase}}</3>.",
+        "dativo": "Nach <1>{{rige}}</1> steht der Dativ: <3>{{frase}}</3>."
+      }
+    },
+    "hueco": {
+      "completa": "Ergänze den Satz",
+      "vacio": "Lücke"
+    },
+    "ordenar": {
+      "arma": "Bilde den Satz",
+      "oido": "Bilde, was du hörst",
+      "tuFrase": "Dein Satz",
+      "fichas": "Wörter",
+      "quitar": "{{palabra}} entfernen",
+      "pista": "Ein Hinweis",
+      "comprobar": "Prüfen",
+      "asi": "So sagt man es:"
     }
   },
   "sesion": {
@@ -1204,6 +1234,7 @@
     "desconocida": "Diese Übung kann noch nicht angezeigt werden.",
     "modo": {
       "presentar": "Neu",
+      "tantear": "Raten",
       "practicar": "Übung",
       "comprobar": "Test",
       "repaso": "Wiederholung"
@@ -1212,6 +1243,10 @@
     "seguir": "Weiter",
     "bien": "Gut",
     "mira": "Sieh dir die Korrektur an",
+    "tanteo": {
+      "si": "Richtig geraten",
+      "no": "Jetzt weißt du es"
+    },
     "noPuedo": {
       "escuchar": "Ich kann gerade nicht hören",
       "hablar": "Ich kann gerade nicht sprechen",
@@ -1223,6 +1258,7 @@
       "escribir": "schreiben",
       "genero": "Genus",
       "aplicar": "anwenden",
+      "armar": "bilden",
       "pronunciar": "aussprechen"
     },
     "marca": {
@@ -1234,7 +1270,8 @@
       "hecho": "Fertig",
       "resumen_one": "{{count}} Übung",
       "resumen_other": "{{count}} Übungen",
-      "reforzar": "Noch üben: {{items}}.",
+      "tanteo": "Am Anfang hast du {{antes}} von {{total}} Artikeln erraten. Im Test waren es {{despues}}.",
+      "reforzar": "Noch üben: {{items}}",
       "manana_one": "Morgen: {{count}} Wiederholung.",
       "manana_other": "Morgen: {{count}} Wiederholungen.",
       "noGuardadas_one": "{{count}} Antwort wurde nicht gespeichert.",

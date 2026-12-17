@@ -1,0 +1,931 @@
+{
+  "patrones": [
+    {
+      "id": "endungen",
+      "titulo": "La terminación dice el género",
+      "explica": "Muchos artículos no hay que aprendérselos: los dice el final de la palabra. Y los días de la semana, los meses y las estaciones son siempre *der*.",
+      "tabla": [
+        ["*-ung*, *-heit*, *-keit*, *-tion*", "*die*", "*die Wohnung*"],
+        ["*-chen*", "*das*", "*das Brötchen*"],
+        ["días, meses, estaciones", "*der*", "*der Montag*"]
+      ],
+      "ejemplos": [
+        {"de": "Die Information ist wichtig.", "es": "La información es importante."},
+        {"de": "Das Brötchen ist frisch.", "es": "El pancito está fresco."},
+        {"de": "Der Sommer ist kurz.", "es": "El verano es corto."}
+      ],
+      "huecos": [
+        {"de": "___ Meinung von Ana ist interessant.", "es": "La opinión de Ana es interesante.", "respuesta": "die", "otras": ["der", "das"], "porque": "Termina en *-ung*: *die Meinung*."},
+        {"de": "___ Gesundheit kommt zuerst.", "es": "La salud es lo primero.", "respuesta": "die", "otras": ["der", "das"], "porque": "Termina en *-heit*: *die Gesundheit*."},
+        {"de": "___ Mädchen lernt Deutsch.", "es": "La niña aprende alemán.", "respuesta": "das", "otras": ["die", "der"], "porque": "*-chen* siempre es neutro, aunque hable de una niña."},
+        {"de": "___ Lektion ist leicht.", "es": "La lección es fácil.", "respuesta": "die", "otras": ["der", "das"], "porque": "Termina en *-tion*: *die Lektion*."},
+        {"de": "___ Montag ist stressig.", "es": "El lunes es estresante.", "respuesta": "der", "otras": ["die", "das"], "porque": "Los días de la semana son masculinos."},
+        {"de": "___ Winter ist lang.", "es": "El invierno es largo.", "respuesta": "der", "otras": ["die", "das"], "porque": "Las estaciones del año son masculinas."},
+        {"de": "___ Brötchen kostet fünfzig Cent.", "es": "El pancito cuesta cincuenta centavos.", "respuesta": "das", "otras": ["die", "der"], "porque": "*-chen* siempre es neutro: *das Brötchen*."},
+        {"de": "___ Prüfung ist morgen.", "es": "El examen es mañana.", "respuesta": "die", "otras": ["der", "das"], "porque": "Termina en *-ung*: *die Prüfung*."},
+        {"de": "___ Krankheit ist nicht schlimm.", "es": "La enfermedad no es grave.", "respuesta": "die", "otras": ["der", "das"], "porque": "Termina en *-heit*: *die Krankheit*."},
+        {"de": "___ Freitag ist mein Lieblingstag.", "es": "El viernes es mi día favorito.", "respuesta": "der", "otras": ["die", "das"], "porque": "Los días de la semana son masculinos."}
+      ]
+    },
+    {
+      "id": "sein",
+      "titulo": "sein: ser y estar",
+      "explica": "Un solo verbo para «ser» y «estar». Es irregular, así que se aprende entero.",
+      "tabla": [
+        ["*ich*", "*bin*", "soy, estoy"],
+        ["*du*", "*bist*", "eres, estás"],
+        ["*er, sie, es*", "*ist*", "es, está"],
+        ["*wir*", "*sind*", "somos, estamos"],
+        ["*ihr*", "*seid*", "ustedes son, están"],
+        ["*sie, Sie*", "*sind*", "ellos son; usted es"]
+      ],
+      "ejemplos": [
+        {"de": "Ich bin Ana.", "es": "Soy Ana."},
+        {"de": "Wir sind müde.", "es": "Estamos cansados."}
+      ],
+      "huecos": [
+        {"de": "Ich ___ müde.", "es": "Estoy cansado.", "respuesta": "bin", "otras": ["bist", "ist"], "porque": "Con *ich*, *bin*."},
+        {"de": "Du ___ sehr nett.", "es": "Eres muy amable.", "respuesta": "bist", "otras": ["bin", "ist"], "porque": "Con *du*, *bist*."},
+        {"de": "Er ___ mein Bruder.", "es": "Él es mi hermano.", "respuesta": "ist", "otras": ["bist", "sind"], "porque": "Con *er*, *sie* y *es*, *ist*."},
+        {"de": "Ana ___ krank.", "es": "Ana está enferma.", "respuesta": "ist", "otras": ["sind", "bin"], "porque": "Ana es *sie*, ella: *ist*."},
+        {"de": "Wir ___ aus Mexiko.", "es": "Somos de México.", "respuesta": "sind", "otras": ["seid", "ist"], "porque": "Con *wir*, *sind*."},
+        {"de": "Ihr ___ zu spät.", "es": "Ustedes llegan tarde.", "respuesta": "seid", "otras": ["sind", "bist"], "porque": "*ihr* es «ustedes» con gente de confianza: *ihr seid*."},
+        {"de": "Die Kinder ___ in der Schule.", "es": "Los niños están en la escuela.", "respuesta": "sind", "otras": ["ist", "seid"], "porque": "Los niños son *sie*, ellos: *sind*."},
+        {"de": "___ Sie Frau Weber?", "es": "¿Es usted la señora Weber?", "respuesta": "sind", "otras": ["ist", "seid"], "porque": "Con *Sie*, «usted», el verbo va como en plural: *Sie sind*."}
+      ]
+    },
+    {
+      "id": "haben",
+      "titulo": "haben: tener",
+      "explica": "Casi regular: solo *du hast* y *er hat* pierden la *b*. También se usa para tener hambre, sed, suerte o razón.",
+      "tabla": [
+        ["*ich*", "*habe*", "tengo"],
+        ["*du*", "*hast*", "tienes"],
+        ["*er, sie, es*", "*hat*", "tiene"],
+        ["*wir*", "*haben*", "tenemos"],
+        ["*ihr*", "*habt*", "ustedes tienen"],
+        ["*sie, Sie*", "*haben*", "ellos tienen; usted tiene"]
+      ],
+      "ejemplos": [
+        {"de": "Ich habe Hunger.", "es": "Tengo hambre."},
+        {"de": "Sie hat zwei Kinder.", "es": "Ella tiene dos hijos."}
+      ],
+      "huecos": [
+        {"de": "Ich ___ viel Zeit.", "es": "Tengo mucho tiempo.", "respuesta": "habe", "otras": ["hast", "hat"], "porque": "Con *ich*, *habe*."},
+        {"de": "Du ___ recht.", "es": "Tienes razón.", "respuesta": "hast", "otras": ["hat", "habe"], "porque": "Con *du*, *hast*, sin *b*."},
+        {"de": "Er ___ Durst.", "es": "Él tiene sed.", "respuesta": "hat", "otras": ["hast", "habe"], "porque": "Con *er*, *hat*, sin *b*."},
+        {"de": "Wir ___ ein Auto.", "es": "Tenemos un carro.", "respuesta": "haben", "otras": ["habt", "hat"], "porque": "Con *wir*, *haben*."},
+        {"de": "Ihr ___ Glück.", "es": "Ustedes tienen suerte.", "respuesta": "habt", "otras": ["haben", "hat"], "porque": "Con *ihr*, *habt*."},
+        {"de": "Die Wohnung ___ einen Balkon.", "es": "El apartamento tiene un balcón.", "respuesta": "hat", "otras": ["haben", "habt"], "porque": "*die Wohnung* es una sola cosa: *hat*."},
+        {"de": "___ du Geschwister?", "es": "¿Tienes hermanos?", "respuesta": "hast", "otras": ["hat", "habt"], "porque": "Con *du*, *hast*."},
+        {"de": "___ Sie einen Termin?", "es": "¿Tiene usted una cita?", "respuesta": "haben", "otras": ["hat", "habt"], "porque": "Con *Sie*, «usted», el verbo va como en plural: *haben Sie*."}
+      ]
+    },
+    {
+      "id": "praesens",
+      "titulo": "El presente: -e, -st, -t, -en",
+      "explica": "Quita *-en* del infinitivo y pon la terminación: *lernen*, *ich lerne*, *du lernst*. Si la raíz acaba en *-t* o *-d*, entra una *e*: *du arbeitest*.",
+      "tabla": [
+        ["*ich*", "*lerne*"],
+        ["*du*", "*lernst*"],
+        ["*er, sie, es*", "*lernt*"],
+        ["*wir*", "*lernen*"],
+        ["*ihr*", "*lernt*"],
+        ["*sie, Sie*", "*lernen*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich lerne Deutsch.", "es": "Aprendo alemán."},
+        {"de": "Sie arbeitet in Köln.", "es": "Ella trabaja en Colonia."}
+      ],
+      "huecos": [
+        {"de": "Ich ___ jeden Tag.", "es": "Aprendo todos los días.", "respuesta": "lerne", "otras": ["lernst", "lernt"], "porque": "Con *ich*, *-e*."},
+        {"de": "Du ___ sehr gut.", "es": "Cocinas muy bien.", "respuesta": "kochst", "otras": ["kocht", "koche"], "porque": "Con *du*, *-st*."},
+        {"de": "Paul ___ in Hamburg.", "es": "Paul vive en Hamburgo.", "respuesta": "wohnt", "otras": ["wohnst", "wohnen"], "porque": "Paul es *er*: *-t*."},
+        {"de": "Wir ___ heute Fußball.", "es": "Hoy jugamos fútbol.", "respuesta": "spielen", "otras": ["spielt", "spielst"], "porque": "Con *wir*, como el infinitivo."},
+        {"de": "Ihr ___ viel.", "es": "Ustedes preguntan mucho.", "respuesta": "fragt", "otras": ["fragen", "fragst"], "porque": "Con *ihr*, *-t*."},
+        {"de": "Maria ___ bei der Post.", "es": "María trabaja en el correo.", "respuesta": "arbeitet", "otras": ["arbeitest", "arbeiten"], "porque": "La raíz *arbeit-* acaba en *-t*: entra una *e*."},
+        {"de": "Die Kinder ___ im Park.", "es": "Los niños juegan en el parque.", "respuesta": "spielen", "otras": ["spielt", "spielst"], "porque": "Los niños son *sie*, ellos: como el infinitivo."},
+        {"de": "Was ___ du?", "es": "¿Qué haces?", "respuesta": "machst", "otras": ["macht", "mache"], "porque": "Con *du*, *-st*."},
+        {"de": "___ Sie auch Deutsch?", "es": "¿Usted también aprende alemán?", "respuesta": "lernen", "otras": ["lernt", "lernst"], "porque": "Con *Sie*, «usted», como el infinitivo."}
+      ]
+    },
+    {
+      "id": "w-fragen",
+      "titulo": "Preguntar con W-",
+      "explica": "La palabra de pregunta va primero y el verbo, segundo: *Wo wohnst du?* Ojo si sabes inglés: *wer* no es «where», es «quién»; y *wo* no es «who», es «dónde».",
+      "tabla": [
+        ["*wer*", "quién", "*wann*", "cuándo"],
+        ["*wo*", "dónde", "*warum*", "por qué"],
+        ["*woher*", "de dónde", "*wie*", "cómo"],
+        ["*wohin*", "adónde", "*was*", "qué"]
+      ],
+      "ejemplos": [
+        {"de": "Wo arbeitest du?", "es": "¿Dónde trabajas?"},
+        {"de": "Wann beginnt der Kurs?", "es": "¿Cuándo empieza el curso?"}
+      ],
+      "huecos": [
+        {"de": "___ wohnst du?", "es": "¿Dónde vives?", "respuesta": "wo", "otras": ["wer", "wann"], "porque": "*wo* es «dónde»; *wer*, «quién»."},
+        {"de": "___ kommt heute?", "es": "¿Quién viene hoy?", "respuesta": "wer", "otras": ["wo", "wie"], "porque": "*wer* es «quién»; *wo*, «dónde»."},
+        {"de": "___ kommen Sie?", "es": "¿De dónde es usted?", "respuesta": "woher", "otras": ["wohin", "wer"], "porque": "*woher* es «de dónde»; *wohin*, «adónde»."},
+        {"de": "___ fährst du morgen?", "es": "¿Adónde vas mañana?", "respuesta": "wohin", "otras": ["woher", "wer"], "porque": "*wohin* es «adónde»; *woher*, «de dónde»."},
+        {"de": "___ kommt der Zug?", "es": "¿Cuándo llega el tren?", "respuesta": "wann", "otras": ["wer", "wohin"], "porque": "*wann* es «cuándo»."},
+        {"de": "___ bist du so müde?", "es": "¿Por qué estás tan cansado?", "respuesta": "warum", "otras": ["wann", "wohin"], "porque": "*warum* es «por qué»."},
+        {"de": "___ heißt die Straße?", "es": "¿Cómo se llama la calle?", "respuesta": "wie", "otras": ["was", "wo"], "porque": "Igual que en español se pregunta «cómo»: *wie*."},
+        {"de": "___ machst du heute Abend?", "es": "¿Qué haces esta noche?", "respuesta": "was", "otras": ["wie", "wo"], "porque": "*was* es «qué»."}
+      ]
+    },
+    {
+      "id": "ja-nein-fragen",
+      "titulo": "Preguntar de sí o no",
+      "explica": "El verbo va primero: *Du kommst* pasa a *Kommst du?* Si la pregunta lleva «no» y la respuesta es que sí, se dice *doch*.",
+      "tabla": [
+        ["*Du wohnst hier.*", "*Wohnst du hier?*"],
+        ["*Er hat Zeit.*", "*Hat er Zeit?*"],
+        ["*Kommst du nicht?*", "*Doch!*"]
+      ],
+      "ejemplos": [
+        {"de": "Sprichst du Englisch?", "es": "¿Hablas inglés?"},
+        {"de": "Hast du kein Geld? Doch!", "es": "¿No tienes dinero? ¡Sí!"}
+      ],
+      "huecos": [
+        {"de": "Kommst du nicht? ___, ich komme gleich.", "es": "¿No vienes? Sí, ya voy.", "respuesta": "doch", "otras": ["ja", "nein"], "porque": "La pregunta lleva «no» y la respuesta es que sí: *doch*."},
+        {"de": "Hast du kein Auto? ___, ein kleines.", "es": "¿No tienes carro? Sí, uno pequeño.", "respuesta": "doch", "otras": ["ja", "nein"], "porque": "La pregunta lleva «no» y la respuesta es que sí: *doch*."},
+        {"de": "Hast du Zeit? ___, ich habe Zeit.", "es": "¿Tienes tiempo? Sí, tengo tiempo.", "respuesta": "ja", "otras": ["doch", "nein"], "porque": "La pregunta no lleva «no»: basta *ja*."},
+        {"de": "Wohnst du nicht hier? ___, ich wohne in Bonn.", "es": "¿No vives aquí? No, vivo en Bonn.", "respuesta": "nein", "otras": ["doch", "ja"], "porque": "La respuesta es que no: *nein*."},
+        {"de": "Ist der Platz frei? ___, er ist besetzt.", "es": "¿Está libre el puesto? No, está ocupado.", "respuesta": "nein", "otras": ["ja", "doch"], "porque": "La respuesta es que no: *nein*."},
+        {"de": "___ ihr Kinder?", "es": "¿Ustedes tienen hijos?", "respuesta": "habt", "otras": ["haben", "hat"], "porque": "El verbo va primero y con *ihr* es *habt*."},
+        {"de": "___ du morgen?", "es": "¿Trabajas mañana?", "respuesta": "arbeitest", "otras": ["arbeitet", "arbeite"], "porque": "El verbo va primero y con *du* es *arbeitest*."},
+        {"de": "___ der Zug pünktlich?", "es": "¿El tren llega a tiempo?", "respuesta": "ist", "otras": ["sind", "bist"], "porque": "El verbo va primero y el tren es *er*: *ist*."}
+      ]
+    },
+    {
+      "id": "ein-eine",
+      "titulo": "ein y eine",
+      "explica": "*ein* va con los masculinos y los neutros; *eine*, con los femeninos. Para saber cuál toca, hay que saber el género: por eso cada palabra se aprende con su artículo.",
+      "tabla": [
+        ["*der Apfel*", "*ein Apfel*"],
+        ["*die Banane*", "*eine Banane*"],
+        ["*das Brot*", "*ein Brot*"]
+      ],
+      "ejemplos": [
+        {"de": "Das ist eine Banane.", "es": "Esto es un cambur."},
+        {"de": "Hier ist ein Platz frei.", "es": "Aquí hay un puesto libre."}
+      ],
+      "huecos": [
+        {"de": "Das ist ___ Apfel.", "es": "Esto es una manzana.", "respuesta": "ein", "otras": ["eine", "einen"], "porque": "*der Apfel* es masculino: *ein Apfel*."},
+        {"de": "Das ist ___ schöne Wohnung.", "es": "Es un apartamento bonito.", "respuesta": "eine", "otras": ["ein", "einen"], "porque": "*die Wohnung* es femenino: *eine Wohnung*."},
+        {"de": "Da kommt ___ Bus.", "es": "Ahí viene un autobús.", "respuesta": "ein", "otras": ["eine", "einen"], "porque": "*der Bus* es el sujeto: *ein Bus*."},
+        {"de": "___ Tee kostet zwei Euro.", "es": "Un té cuesta dos euros.", "respuesta": "ein", "otras": ["eine", "einen"], "porque": "*der Tee* es el sujeto: *ein Tee*."},
+        {"de": "Hier ist ___ Tasche.", "es": "Aquí hay un bolso.", "respuesta": "eine", "otras": ["ein", "einen"], "porque": "*die Tasche* es femenino: *eine Tasche*."},
+        {"de": "___ Frau wartet draußen.", "es": "Una mujer espera afuera.", "respuesta": "eine", "otras": ["ein", "einen"], "porque": "*die Frau* es femenino: *eine Frau*."},
+        {"de": "Ist das ___ Ei?", "es": "¿Eso es un huevo?", "respuesta": "ein", "otras": ["eine", "einen"], "porque": "*das Ei* es neutro: *ein Ei*."},
+        {"de": "Da ist noch ___ Zimmer frei.", "es": "Todavía hay un cuarto libre.", "respuesta": "ein", "otras": ["eine", "einen"], "porque": "*das Zimmer* es neutro: *ein Zimmer*."}
+      ]
+    },
+    {
+      "id": "einen",
+      "titulo": "ein pasa a einen",
+      "explica": "Igual que *der* pasa a *den*: si es masculino y es el objeto, *ein* pasa a *einen*. El femenino y el neutro no cambian.",
+      "tabla": [
+        ["masculino", "*ein Salat*", "*einen Salat*"],
+        ["femenino", "*eine Suppe*", "*eine Suppe*"],
+        ["neutro", "*ein Ei*", "*ein Ei*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich nehme einen Salat.", "es": "Voy a pedir una ensalada."},
+        {"de": "Wir haben eine Tochter.", "es": "Tenemos una hija."}
+      ],
+      "huecos": [
+        {"de": "Hast du ___ Stift?", "es": "¿Tienes un bolígrafo?", "respuesta": "einen", "otras": ["ein", "eine"], "porque": "*der Stift* es el objeto: *einen Stift*."},
+        {"de": "Sie kauft ___ Tasche.", "es": "Ella compra un bolso.", "respuesta": "eine", "otras": ["einen", "ein"], "porque": "*die Tasche* es femenino: no cambia."},
+        {"de": "Ich suche ___ Parkplatz.", "es": "Busco un estacionamiento.", "respuesta": "einen", "otras": ["ein", "eine"], "porque": "*der Parkplatz* es el objeto: *einen Parkplatz*."},
+        {"de": "Wir essen ___ Eis.", "es": "Nos comemos un helado.", "respuesta": "ein", "otras": ["einen", "eine"], "porque": "*das Eis* es neutro: no cambia."},
+        {"de": "Er hat ___ Hund.", "es": "Él tiene un perro.", "respuesta": "einen", "otras": ["ein", "eine"], "porque": "*der Hund* es el objeto: *einen Hund*."},
+        {"de": "Das ist ___ Salat.", "es": "Esto es una ensalada.", "respuesta": "ein", "otras": ["einen", "eine"], "porque": "Con *ist*, de *sein*, no hay objeto: *der Salat* sigue siendo *ein Salat*."},
+        {"de": "Ich schreibe ___ Nachricht.", "es": "Escribo un mensaje.", "respuesta": "eine", "otras": ["einen", "ein"], "porque": "*die Nachricht* es femenino: no cambia."},
+        {"de": "Kennst du hier ___ Arzt?", "es": "¿Conoces a un médico aquí?", "respuesta": "einen", "otras": ["ein", "eine"], "porque": "*der Arzt* es el objeto: *einen Arzt*."}
+      ]
+    },
+    {
+      "id": "kein",
+      "titulo": "kein o nicht",
+      "explica": "Para negar un sustantivo sin artículo o con *ein* se usa *kein*, y cambia igual que *ein*. Para lo demás, *nicht*.",
+      "tabla": [
+        ["*Ich habe Zeit.*", "*Ich habe keine Zeit.*"],
+        ["*Ich habe einen Hund.*", "*Ich habe keinen Hund.*"],
+        ["*Ich komme.*", "*Ich komme nicht.*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich esse kein Fleisch.", "es": "No como carne."},
+        {"de": "Das Zimmer ist nicht groß.", "es": "El cuarto no es grande."}
+      ],
+      "huecos": [
+        {"de": "Ich habe ___ Hunger.", "es": "No tengo hambre.", "respuesta": "keinen", "otras": ["kein", "nicht"], "porque": "*der Hunger* es el objeto: *keinen Hunger*."},
+        {"de": "Sie trinkt ___ Milch.", "es": "Ella no toma leche.", "respuesta": "keine", "otras": ["kein", "nicht"], "porque": "*die Milch* es femenino: *keine Milch*."},
+        {"de": "Er schläft ___.", "es": "Él no está durmiendo.", "respuesta": "nicht", "otras": ["kein", "keinen"], "porque": "Se niega el verbo, no un sustantivo: *nicht*."},
+        {"de": "Ich esse heute ___ Brot.", "es": "Hoy no como pan.", "respuesta": "kein", "otras": ["keine", "nicht"], "porque": "*das Brot* es neutro: *kein Brot*."},
+        {"de": "Ich arbeite heute ___.", "es": "Hoy no trabajo.", "respuesta": "nicht", "otras": ["kein", "keine"], "porque": "Se niega el verbo, no un sustantivo: *nicht*."},
+        {"de": "Wir haben ___ Tisch frei.", "es": "No tenemos ninguna mesa libre.", "respuesta": "keinen", "otras": ["kein", "nicht"], "porque": "*der Tisch* es el objeto: *keinen Tisch*."},
+        {"de": "Hast du ___ Geld?", "es": "¿No tienes dinero?", "respuesta": "kein", "otras": ["keine", "nicht"], "porque": "*das Geld* es neutro: *kein Geld*."},
+        {"de": "Der Kaffee ist ___ heiß.", "es": "El café no está caliente.", "respuesta": "nicht", "otras": ["kein", "keiner"], "porque": "*heiß* no es un sustantivo: *nicht*."}
+      ]
+    },
+    {
+      "id": "moechten",
+      "titulo": "möchten: querer",
+      "explica": "*Ich möchte* es «quiero» o «quisiera», y suena amable. Si lleva otro verbo, ese va al final y en infinitivo: *Ich möchte bestellen*.",
+      "tabla": [
+        ["*ich*", "*möchte*"],
+        ["*du*", "*möchtest*"],
+        ["*er, sie, es*", "*möchte*"],
+        ["*wir*", "*möchten*"],
+        ["*ihr*", "*möchtet*"],
+        ["*sie, Sie*", "*möchten*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich möchte bestellen.", "es": "Quisiera pedir."},
+        {"de": "Was möchten Sie trinken?", "es": "¿Qué quiere tomar?"}
+      ],
+      "huecos": [
+        {"de": "Ich ___ einen Salat.", "es": "Quisiera una ensalada.", "respuesta": "möchte", "otras": ["möchtest", "möchten"], "porque": "Con *ich*, *möchte*."},
+        {"de": "Was ___ du essen?", "es": "¿Qué quieres comer?", "respuesta": "möchtest", "otras": ["möchte", "möchtet"], "porque": "Con *du*, *möchtest*."},
+        {"de": "Wir ___ bezahlen.", "es": "Queremos pagar.", "respuesta": "möchten", "otras": ["möchtet", "möchte"], "porque": "Con *wir*, *möchten*."},
+        {"de": "Maria ___ nur Wasser.", "es": "María solo quiere agua.", "respuesta": "möchte", "otras": ["möchtet", "möchten"], "porque": "María es *sie*, ella: *möchte*, sin *-t*."},
+        {"de": "___ ihr hier sitzen?", "es": "¿Ustedes quieren sentarse aquí?", "respuesta": "möchtet", "otras": ["möchten", "möchtest"], "porque": "Con *ihr*, *möchtet*."},
+        {"de": "___ Sie noch etwas?", "es": "¿Desea algo más?", "respuesta": "möchten", "otras": ["möchte", "möchtet"], "porque": "Con *Sie*, «usted»: *möchten Sie*."},
+        {"de": "Ich möchte den Fisch ___.", "es": "Quisiera pedir el pescado.", "respuesta": "bestellen", "otras": ["bestelle", "bestellt"], "porque": "El segundo verbo va al final y en infinitivo."},
+        {"de": "Er möchte nicht ___.", "es": "Él no quiere esperar.", "respuesta": "warten", "otras": ["wartet", "warte"], "porque": "El segundo verbo va al final y en infinitivo."}
+      ]
+    },
+    {
+      "id": "plural",
+      "titulo": "El plural",
+      "explica": "No hay una sola terminación: cada palabra tiene la suya y se aprende con ella. El artículo sí es fácil: como sujeto, en plural es *die* para los tres géneros.",
+      "tabla": [
+        ["*der Apfel*", "*die Äpfel*"],
+        ["*das Ei*", "*die Eier*"],
+        ["*die Flasche*", "*die Flaschen*"],
+        ["*der Tag*", "*die Tage*"],
+        ["*das Auto*", "*die Autos*"],
+        ["*das Zimmer*", "*die Zimmer*"]
+      ],
+      "ejemplos": [
+        {"de": "Zwei Flaschen Wasser, bitte.", "es": "Dos botellas de agua, por favor."},
+        {"de": "Die Eier sind frisch.", "es": "Los huevos están frescos."}
+      ],
+      "huecos": [
+        {"de": "Ich nehme zwei ___.", "es": "Me llevo dos manzanas.", "respuesta": "Äpfel", "otras": ["Apfel", "Äpfeln"], "porque": "*der Apfel*, *die Äpfel*: solo cambia la vocal."},
+        {"de": "Drei ___, bitte.", "es": "Tres huevos, por favor.", "respuesta": "Eier", "otras": ["Ei", "Eis"], "porque": "*das Ei*, *die Eier*."},
+        {"de": "Wir haben zwei ___.", "es": "Tenemos dos hijos.", "respuesta": "Kinder", "otras": ["Kind", "Kindern"], "porque": "*das Kind*, *die Kinder*."},
+        {"de": "Die Wohnung hat drei ___.", "es": "El apartamento tiene tres cuartos.", "respuesta": "Zimmer", "otras": ["Zimmern", "Zimmers"], "porque": "*das Zimmer* no cambia en plural: *die Zimmer*."},
+        {"de": "Eine Woche hat sieben ___.", "es": "Una semana tiene siete días.", "respuesta": "Tage", "otras": ["Tag", "Tagen"], "porque": "*der Tag*, *die Tage*."},
+        {"de": "___ Äpfel sind süß.", "es": "Las manzanas son dulces.", "respuesta": "die", "otras": ["der", "das"], "porque": "Como sujeto, en plural el artículo es *die* para los tres géneros."},
+        {"de": "___ Autos sind teuer.", "es": "Los carros son caros.", "respuesta": "die", "otras": ["das", "den"], "porque": "Como sujeto, en plural el artículo es *die* para los tres géneros."},
+        {"de": "Ana liest viele ___.", "es": "Ana lee muchos libros.", "respuesta": "Bücher", "otras": ["Buch", "Büchern"], "porque": "*das Buch*, *die Bücher*."}
+      ]
+    },
+    {
+      "id": "uhrzeit",
+      "titulo": "La hora",
+      "explica": "*halb acht* no son las ocho y media: es media hora antes de las ocho, o sea, las 7:30. Con cuartos y minutos, *nach* suma y *vor* resta.",
+      "tabla": [
+        ["7:00", "*sieben Uhr*"],
+        ["7:15", "*Viertel nach sieben*"],
+        ["7:30", "*halb acht*"],
+        ["7:45", "*Viertel vor acht*"],
+        ["7:50", "*zehn vor acht*"]
+      ],
+      "ejemplos": [
+        {"de": "Es ist halb neun.", "es": "Son las ocho y media."},
+        {"de": "Es ist fünf nach drei.", "es": "Son las tres y cinco."}
+      ],
+      "huecos": [
+        {"de": "Es ist ___ acht.", "es": "Son las siete y media.", "respuesta": "halb", "otras": ["nach", "vor"], "porque": "*halb acht* es media hora antes de las ocho."},
+        {"de": "Es ist halb ___.", "es": "Son las dos y media.", "respuesta": "drei", "otras": ["zwei", "vier"], "porque": "Media hora antes de las tres: *halb drei*."},
+        {"de": "Es ist Viertel ___ sechs.", "es": "Son las seis y cuarto.", "respuesta": "nach", "otras": ["vor", "halb"], "porque": "*nach* suma: un cuarto después de las seis."},
+        {"de": "Es ist Viertel ___ neun.", "es": "Falta un cuarto para las nueve.", "respuesta": "vor", "otras": ["nach", "halb"], "porque": "*vor* resta: un cuarto antes de las nueve."},
+        {"de": "Es ist zehn ___ eins.", "es": "Es la una y diez.", "respuesta": "nach", "otras": ["vor", "halb"], "porque": "*nach* suma: diez minutos después de la una."},
+        {"de": "Es ist fünf ___ zwölf.", "es": "Faltan cinco para las doce.", "respuesta": "vor", "otras": ["nach", "halb"], "porque": "*vor* resta: cinco minutos antes de las doce."},
+        {"de": "Der Film beginnt um halb ___.", "es": "La película empieza a las seis y media.", "respuesta": "sieben", "otras": ["sechs", "acht"], "porque": "Media hora antes de las siete: *halb sieben*."},
+        {"de": "Es ist ___ Uhr.", "es": "Es la una.", "respuesta": "ein", "otras": ["eins", "eine"], "porque": "Delante de *Uhr* se dice *ein*; solo, *eins*: *Es ist eins*."}
+      ]
+    },
+    {
+      "id": "zeitangaben",
+      "titulo": "am, um, im",
+      "explica": "El día va con *am*; la hora, con *um*; el mes y la estación, con *im*. De una hora a otra, *von* y *bis*. La noche es la excepción: *in der Nacht*.",
+      "tabla": [
+        ["día", "*am Montag*, *am Abend*"],
+        ["hora", "*um neun*"],
+        ["mes, estación", "*im Mai*, *im Sommer*"],
+        ["de … a …", "*von neun bis fünf*"]
+      ],
+      "ejemplos": [
+        {"de": "Der Termin ist am Dienstag um zehn.", "es": "La cita es el martes a las diez."},
+        {"de": "Im August habe ich frei.", "es": "En agosto estoy libre."}
+      ],
+      "huecos": [
+        {"de": "Ich komme ___ Samstag.", "es": "Vengo el sábado.", "respuesta": "am", "otras": ["um", "im"], "porque": "Un día: *am*."},
+        {"de": "Wir essen ___ acht.", "es": "Comemos a las ocho.", "respuesta": "um", "otras": ["am", "im"], "porque": "Una hora: *um*."},
+        {"de": "___ Winter ist es kalt.", "es": "En invierno hace frío.", "respuesta": "im", "otras": ["am", "um"], "porque": "Una estación: *im*."},
+        {"de": "Ana hat ___ März Urlaub.", "es": "Ana tiene vacaciones en marzo.", "respuesta": "im", "otras": ["am", "um"], "porque": "Un mes: *im*."},
+        {"de": "Was machst du ___ Wochenende?", "es": "¿Qué haces el fin de semana?", "respuesta": "am", "otras": ["im", "um"], "porque": "*am Wochenende* se dice igual que con un día: *am*."},
+        {"de": "___ Abend lese ich.", "es": "En la noche leo.", "respuesta": "am", "otras": ["im", "um"], "porque": "Una parte del día: *am*."},
+        {"de": "Ich arbeite ___ neun bis fünf.", "es": "Trabajo de nueve a cinco.", "respuesta": "von", "otras": ["um", "am"], "porque": "De una hora a otra: *von neun bis fünf*."},
+        {"de": "___ der Nacht ist es ruhig.", "es": "En la noche todo está tranquilo.", "respuesta": "in", "otras": ["am", "um"], "porque": "La noche es la excepción: *in der Nacht*."}
+      ]
+    },
+    {
+      "id": "koennen-muessen",
+      "titulo": "können y müssen",
+      "explica": "*können* es «poder» y también «saber hacer»; *müssen*, «tener que». Con *ich* y con *er* son iguales: *ich kann*, *er kann*. El otro verbo se va al final.",
+      "tabla": [
+        ["*ich*", "*kann*", "*muss*"],
+        ["*du*", "*kannst*", "*musst*"],
+        ["*er, sie, es*", "*kann*", "*muss*"],
+        ["*wir*", "*können*", "*müssen*"],
+        ["*ihr*", "*könnt*", "*müsst*"],
+        ["*sie, Sie*", "*können*", "*müssen*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich kann gut schwimmen.", "es": "Sé nadar bien."},
+        {"de": "Du musst hier warten.", "es": "Tienes que esperar aquí."}
+      ],
+      "huecos": [
+        {"de": "Ich ___ das nicht lesen.", "es": "No puedo leer eso.", "respuesta": "kann", "otras": ["kannst", "können"], "porque": "Con *ich*, *kann*."},
+        {"de": "Er ___ morgen arbeiten.", "es": "Él tiene que trabajar mañana.", "respuesta": "muss", "otras": ["musst", "müssen"], "porque": "Con *er*, *muss*, igual que con *ich*."},
+        {"de": "___ Sie das wiederholen?", "es": "¿Puede repetir eso?", "respuesta": "können", "otras": ["kann", "könnt"], "porque": "Con *Sie*, «usted»: *können Sie*."},
+        {"de": "Wir ___ jetzt gehen.", "es": "Tenemos que irnos ahora.", "respuesta": "müssen", "otras": ["müsst", "muss"], "porque": "Con *wir*, *müssen*."},
+        {"de": "Du ___ hier unterschreiben.", "es": "Tienes que firmar aquí.", "respuesta": "musst", "otras": ["muss", "müsst"], "porque": "Con *du*, *musst*."},
+        {"de": "Ana ___ sehr gut kochen.", "es": "Ana sabe cocinar muy bien.", "respuesta": "kann", "otras": ["könnt", "können"], "porque": "Ana es *sie*, ella: *kann*."},
+        {"de": "Ich muss heute lange ___.", "es": "Hoy tengo que trabajar hasta tarde.", "respuesta": "arbeiten", "otras": ["arbeite", "arbeitet"], "porque": "El segundo verbo va al final y en infinitivo."},
+        {"de": "Ich kann dich nicht ___.", "es": "No te puedo oír.", "respuesta": "hören", "otras": ["höre", "hörst"], "porque": "El segundo verbo va al final y en infinitivo."}
+      ]
+    },
+    {
+      "id": "trennbar",
+      "titulo": "Verbos que se parten",
+      "explica": "*anrufen*, *aufstehen*, *einkaufen*: en presente, la primera parte se va al final. Con *können* o *müssen*, el verbo queda entero.",
+      "tabla": [
+        ["*anrufen*", "*ich rufe an*", "llamar"],
+        ["*aufstehen*", "*ich stehe auf*", "levantarse"],
+        ["*einkaufen*", "*ich kaufe ein*", "hacer las compras"],
+        ["*zumachen*", "*ich mache zu*", "cerrar"],
+        ["*ankommen*", "*ich komme an*", "llegar"]
+      ],
+      "ejemplos": [
+        {"de": "Ich stehe um sieben auf.", "es": "Me levanto a las siete."},
+        {"de": "Ich muss noch einkaufen.", "es": "Todavía tengo que hacer las compras."}
+      ],
+      "huecos": [
+        {"de": "Rufst du heute deine Mutter ___?", "es": "¿Llamas hoy a tu mamá?", "respuesta": "an", "otras": ["auf", "ein"], "porque": "*anrufen*: la parte *an* va al final."},
+        {"de": "Am Sonntag stehe ich spät ___.", "es": "El domingo me levanto tarde.", "respuesta": "auf", "otras": ["an", "ein"], "porque": "*aufstehen*: la parte *auf* va al final."},
+        {"de": "Wir kaufen am Samstag ___.", "es": "Hacemos las compras el sábado.", "respuesta": "ein", "otras": ["an", "auf"], "porque": "*einkaufen*: la parte *ein* va al final."},
+        {"de": "Ich mache das Fenster ___.", "es": "Cierro la ventana.", "respuesta": "zu", "otras": ["ein", "an"], "porque": "*zumachen*: la parte *zu* va al final."},
+        {"de": "Der Zug kommt um neun ___.", "es": "El tren llega a las nueve.", "respuesta": "an", "otras": ["auf", "ein"], "porque": "*ankommen*: la parte *an* va al final."},
+        {"de": "Ich muss morgen früh ___.", "es": "Mañana tengo que levantarme temprano.", "respuesta": "aufstehen", "otras": ["stehe auf", "aufstehe"], "porque": "Con *müssen*, el verbo queda entero al final."},
+        {"de": "Kannst du mich später ___?", "es": "¿Puedes llamarme más tarde?", "respuesta": "anrufen", "otras": ["rufst an", "anrufst"], "porque": "Con *können*, el verbo queda entero al final."},
+        {"de": "Wann ___ du auf?", "es": "¿A qué hora te levantas?", "respuesta": "stehst", "otras": ["aufstehst", "steht"], "porque": "Solo la parte *auf* se va al final; el resto se conjuga: *du stehst*."}
+      ]
+    },
+    {
+      "id": "verb-zwei",
+      "titulo": "El verbo va segundo",
+      "explica": "En una frase afirmativa, empieces por donde empieces, el verbo va en segundo lugar. Si empiezas por *heute* o *morgen*, el sujeto pasa detrás del verbo.",
+      "tabla": [
+        ["*Ich habe heute Zeit.*", "primero, quién"],
+        ["*Heute habe ich Zeit.*", "primero, cuándo"],
+        ["*Morgen um acht kommt er.*", "*morgen um acht* cuenta como uno solo"]
+      ],
+      "ejemplos": [
+        {"de": "Morgen gehe ich zum Arzt.", "es": "Mañana voy al médico."},
+        {"de": "Am Abend koche ich.", "es": "En la noche cocino."}
+      ],
+      "huecos": [
+        {"de": "Heute ___ keinen Hunger.", "es": "Hoy no tengo hambre.", "respuesta": "habe ich", "otras": ["ich habe", "habe"], "porque": "Empiezas por *heute*: el verbo va segundo y *ich*, detrás."},
+        {"de": "Morgen ___ nach Berlin.", "es": "Mañana vamos a Berlín.", "respuesta": "fahren wir", "otras": ["wir fahren", "fahren"], "porque": "Empiezas por *morgen*: el verbo va segundo y *wir*, detrás."},
+        {"de": "Jetzt ___ Deutsch.", "es": "Ahora aprendo alemán.", "respuesta": "lerne ich", "otras": ["ich lerne", "lerne"], "porque": "Empiezas por *jetzt*: el verbo va segundo y *ich*, detrás."},
+        {"de": "Am Montag ___ um acht.", "es": "El lunes el curso empieza a las ocho.", "respuesta": "beginnt der Kurs", "otras": ["der Kurs beginnt", "beginnt"], "porque": "Empiezas por el día: el verbo va segundo."},
+        {"de": "Im Winter ___ oft krank.", "es": "En invierno me enfermo mucho.", "respuesta": "bin ich", "otras": ["ich bin", "bin"], "porque": "Empiezas por la estación: el verbo va segundo."},
+        {"de": "Zuerst ___ einen Kaffee.", "es": "Primero me tomo un café.", "respuesta": "trinke ich", "otras": ["ich trinke", "trinke"], "porque": "Empiezas por *zuerst*: el verbo va segundo."},
+        {"de": "Um sieben ___ auf.", "es": "Ella se levanta a las siete.", "respuesta": "steht sie", "otras": ["sie steht", "steht"], "porque": "Empiezas por la hora: el verbo va segundo."},
+        {"de": "Vielleicht ___ später.", "es": "Quizás él viene más tarde.", "respuesta": "kommt er", "otras": ["er kommt", "kommt"], "porque": "Empiezas por *vielleicht*: el verbo va segundo."}
+      ]
+    },
+    {
+      "id": "wo",
+      "titulo": "Dónde: in, an, auf",
+      "explica": "Para decir dónde está algo: *in* es «dentro de», *an* es «junto a» y *auf* es «sobre» una superficie, como la mesa o la calle. Los tres van con dativo. Con *dem* se juntan: *in dem* se dice *im*, y *an dem*, *am*.",
+      "tabla": [
+        ["*der Park*", "*im Park*"],
+        ["*die Stadt*", "*in der Stadt*"],
+        ["*das Kino*", "*im Kino*"],
+        ["*das Fenster*", "*am Fenster*"],
+        ["*der Tisch*", "*auf dem Tisch*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich bin im Zug.", "es": "Estoy en el tren."},
+        {"de": "Das Handy liegt auf dem Tisch.", "es": "El celular está en la mesa."}
+      ],
+      "huecos": [
+        {"de": "Wir sind ___ Park.", "es": "Estamos en el parque.", "respuesta": "im", "otras": ["in der", "in"], "porque": "*der Park*: *in dem* se junta en *im*."},
+        {"de": "Sie arbeitet ___ Schule.", "es": "Ella trabaja en la escuela.", "respuesta": "in der", "otras": ["im", "in"], "porque": "*die Schule*: *in der Schule*."},
+        {"de": "Das Auto steht ___ Straße.", "es": "El carro está en la calle.", "respuesta": "auf der", "otras": ["auf dem", "auf"], "porque": "*die Straße*: *auf der Straße*."},
+        {"de": "Die Schlüssel liegen ___ Tisch.", "es": "Las llaves están en la mesa.", "respuesta": "auf dem", "otras": ["auf der", "auf"], "porque": "*der Tisch*: *auf dem Tisch*."},
+        {"de": "Ana wohnt ___ Berlin.", "es": "Ana vive en Berlín.", "respuesta": "in", "otras": ["im", "in der"], "porque": "Las ciudades van sin artículo: *in Berlin*."},
+        {"de": "Ich warte ___ Ecke.", "es": "Espero en la esquina.", "respuesta": "an der", "otras": ["am", "an"], "porque": "*die Ecke*: *an der Ecke*."},
+        {"de": "Das Kind schläft ___ Bett.", "es": "El niño duerme en la cama.", "respuesta": "im", "otras": ["in der", "in"], "porque": "*das Bett*: *in dem* se junta en *im*."},
+        {"de": "Ich bin heute ___ Büro.", "es": "Hoy estoy en la oficina.", "respuesta": "im", "otras": ["in der", "in"], "porque": "*das Büro*: *in dem* se junta en *im*."}
+      ]
+    },
+    {
+      "id": "wohin",
+      "titulo": "Adónde: nach o zu",
+      "explica": "*nach* va con ciudades, con países sin artículo y en *nach Hause*. *zu* va con personas y lugares, y se junta con el artículo: *zum* con palabras *der* o *das*, *zur* con palabras *die*.",
+      "tabla": [
+        ["*nach*", "*nach Berlin*, *nach Hause*"],
+        ["*zum*", "*zum Arzt*, *zum Bahnhof*"],
+        ["*zur*", "*zur Arbeit*, *zur Post*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich fahre zur Arbeit.", "es": "Voy al trabajo."},
+        {"de": "Wir fliegen nach Spanien.", "es": "Volamos a España."}
+      ],
+      "huecos": [
+        {"de": "Kommst du heute spät ___ Hause?", "es": "¿Llegas tarde a casa hoy?", "respuesta": "nach", "otras": ["zu", "zum"], "porque": "«A casa» es *nach Hause*; «en casa», *zu Hause*."},
+        {"de": "Er fährt morgen ___ Hamburg.", "es": "Él va mañana a Hamburgo.", "respuesta": "nach", "otras": ["zu", "zum"], "porque": "Una ciudad: *nach*."},
+        {"de": "Ich muss ___ Arzt.", "es": "Tengo que ir al médico.", "respuesta": "zum", "otras": ["zur", "nach"], "porque": "*der Arzt*: *zu dem* se junta en *zum*."},
+        {"de": "Sie geht ___ Post.", "es": "Ella va al correo.", "respuesta": "zur", "otras": ["zum", "nach"], "porque": "*die Post*: *zu der* se junta en *zur*."},
+        {"de": "Wie komme ich ___ Apotheke?", "es": "¿Cómo llego a la farmacia?", "respuesta": "zur", "otras": ["zum", "nach"], "porque": "*die Apotheke*: *zu der* se junta en *zur*."},
+        {"de": "Im Sommer fahren wir ___ Italien.", "es": "En verano vamos a Italia.", "respuesta": "nach", "otras": ["zu", "zur"], "porque": "Un país: *nach*."},
+        {"de": "Ich bin heute ___ Hause.", "es": "Hoy estoy en casa.", "respuesta": "zu", "otras": ["nach", "zum"], "porque": "«En casa» es *zu Hause*; «a casa», *nach Hause*."},
+        {"de": "Wir gehen heute ___ Supermarkt.", "es": "Hoy vamos al supermercado.", "respuesta": "zum", "otras": ["zur", "nach"], "porque": "*der Supermarkt*: *zu dem* se junta en *zum*."}
+      ]
+    },
+    {
+      "id": "es-gibt",
+      "titulo": "es gibt: hay",
+      "explica": "«Hay» es *es gibt*, igual para uno que para muchos. Lo que hay va en acusativo: *Es gibt einen Park*.",
+      "tabla": [
+        ["*Es gibt einen Park.*", "Hay un parque."],
+        ["*Es gibt viele Parks.*", "Hay muchos parques."],
+        ["*Es gibt kein Brot.*", "No hay pan."],
+        ["*Gibt es Brot?*", "¿Hay pan?"]
+      ],
+      "ejemplos": [
+        {"de": "Hier gibt es eine Apotheke.", "es": "Aquí hay una farmacia."},
+        {"de": "Gibt es noch Karten?", "es": "¿Todavía hay entradas?"}
+      ],
+      "huecos": [
+        {"de": "Hier gibt es ___ Supermarkt.", "es": "Aquí hay un supermercado.", "respuesta": "einen", "otras": ["ein", "eine"], "porque": "*der Supermarkt* va en acusativo: *einen*."},
+        {"de": "In der Stadt gibt es ___ Museum.", "es": "En la ciudad hay un museo.", "respuesta": "ein", "otras": ["einen", "eine"], "porque": "*das Museum* es neutro: no cambia."},
+        {"de": "___ es hier WLAN?", "es": "¿Aquí hay wifi?", "respuesta": "gibt", "otras": ["geben", "ist"], "porque": "*es gibt*, en pregunta: *gibt es*."},
+        {"de": "Es ___ hier viele Cafés.", "es": "Aquí hay muchos cafés.", "respuesta": "gibt", "otras": ["geben", "ist"], "porque": "*es gibt* no cambia: *gibt* también con muchos."},
+        {"de": "Es gibt heute ___ Suppe.", "es": "Hoy no hay sopa.", "respuesta": "keine", "otras": ["kein", "nicht"], "porque": "*die Suppe* es femenino: *keine Suppe*."},
+        {"de": "Gibt es hier ___ Bank?", "es": "¿Hay un banco por aquí?", "respuesta": "eine", "otras": ["einen", "ein"], "porque": "*die Bank* es femenino: no cambia."},
+        {"de": "Es gibt leider ___ Aufzug.", "es": "Lamentablemente, no hay ascensor.", "respuesta": "keinen", "otras": ["kein", "nicht"], "porque": "*der Aufzug* va en acusativo: *keinen*."},
+        {"de": "Um neun gibt ___ Frühstück.", "es": "A las nueve hay desayuno.", "respuesta": "es", "otras": ["das", "er"], "porque": "La expresión completa es *es gibt*: el *es* no se quita."}
+      ]
+    },
+    {
+      "id": "imperativ",
+      "titulo": "El imperativo",
+      "explica": "Con *du*, la raíz sola: *Geh!* Si la raíz acaba en *-t* o *-d*, lleva una *-e*: *Warte!* Algunos verbos cambian la *e* por *i*: *Nimm!* Con *ihr*, como en presente, pero sin *ihr*: *Geht!* Con *Sie*, el verbo y *Sie*: *Gehen Sie!*",
+      "tabla": [
+        ["*du*", "*Geh!*", "*Warte!*", "*Nimm!*"],
+        ["*ihr*", "*Geht!*", "*Wartet!*", "*Nehmt!*"],
+        ["*Sie*", "*Gehen Sie!*", "*Warten Sie!*", "*Nehmen Sie!*"]
+      ],
+      "ejemplos": [
+        {"de": "Gehen Sie hier links!", "es": "¡Vaya aquí a la izquierda!"},
+        {"de": "Warte bitte!", "es": "¡Espera, por favor!"}
+      ],
+      "huecos": [
+        {"de": "___ Sie bitte hier!", "es": "¡Quédese aquí, por favor!", "respuesta": "bleiben", "otras": ["bleibt", "bleib"], "porque": "A alguien de usted: *Bleiben Sie!*"},
+        {"de": "___ mal, Paul!", "es": "¡Oye, Paul!", "respuesta": "hör", "otras": ["hört", "hören"], "porque": "A alguien que tuteas: la raíz sola, *hör*."},
+        {"de": "___ den Bus, Ana!", "es": "¡Toma el autobús, Ana!", "respuesta": "nimm", "otras": ["nehmt", "nehmen"], "porque": "Con *du*, *nehmen* cambia la vocal: *nimm*."},
+        {"de": "___ Sie bitte einen Moment!", "es": "¡Espere un momento, por favor!", "respuesta": "warten", "otras": ["wartet", "warte"], "porque": "A alguien de usted: *Warten Sie!*"},
+        {"de": "___ langsam, Maria!", "es": "¡Maneja despacio, María!", "respuesta": "fahr", "otras": ["fahrt", "fahren"], "porque": "A alguien que tuteas: la raíz sola, *fahr*."},
+        {"de": "___ gut, Kinder!", "es": "¡Duerman bien, niños!", "respuesta": "schlaft", "otras": ["schlaf", "schlafen"], "porque": "A varios que tuteas: la forma de *ihr*, *schlaft*."},
+        {"de": "___ bitte leise, Kinder!", "es": "¡Hablen bajito, niños!", "respuesta": "sprecht", "otras": ["sprich", "sprechen"], "porque": "A varios que tuteas: la forma de *ihr*, *sprecht*."},
+        {"de": "___ die Tür zu, Paul!", "es": "¡Cierra la puerta, Paul!", "respuesta": "mach", "otras": ["macht", "machen"], "porque": "A alguien que tuteas: la raíz sola, *mach*."}
+      ]
+    },
+    {
+      "id": "wo-wohin",
+      "titulo": "Dónde o adónde",
+      "explica": "*in*, *an* y *auf* cambian de caso. Si vas hacia el lugar, acusativo: *in die Stadt*. Si ya estás ahí, dativo: *in der Stadt*.",
+      "tabla": [
+        ["", "adónde", "dónde"],
+        ["*die Stadt*", "*in die Stadt*", "*in der Stadt*"],
+        ["*der Park*", "*in den Park*", "*im Park*"],
+        ["*das Kino*", "*ins Kino*", "*im Kino*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich gehe ins Kino.", "es": "Voy al cine."},
+        {"de": "Ich bin im Kino.", "es": "Estoy en el cine."}
+      ],
+      "huecos": [
+        {"de": "Wir gehen heute ___ Kino.", "es": "Hoy vamos al cine.", "respuesta": "ins", "otras": ["im", "in der"], "porque": "Vas hacia allá, acusativo: *in das* se junta en *ins*."},
+        {"de": "Er sitzt noch ___ Kino.", "es": "Él todavía está sentado en el cine.", "respuesta": "im", "otras": ["ins", "in die"], "porque": "Ya está ahí, dativo: *in dem* se junta en *im*."},
+        {"de": "Ich fahre ___ Stadt.", "es": "Voy a la ciudad.", "respuesta": "in die", "otras": ["in der", "im"], "porque": "Vas hacia allá, acusativo: *in die Stadt*."},
+        {"de": "Sie arbeitet ___ Stadt.", "es": "Ella trabaja en la ciudad.", "respuesta": "in der", "otras": ["in die", "ins"], "porque": "Ya está ahí, dativo: *in der Stadt*."},
+        {"de": "Die Kinder gehen ___ Park.", "es": "Los niños van al parque.", "respuesta": "in den", "otras": ["im", "in die"], "porque": "Van hacia allá, acusativo: *in den Park*."},
+        {"de": "Wir essen heute ___ Park.", "es": "Hoy comemos en el parque.", "respuesta": "im", "otras": ["in den", "ins"], "porque": "Ya están ahí, dativo: *in dem* se junta en *im*."},
+        {"de": "Ich lege das Buch ___ Tisch.", "es": "Pongo el libro en la mesa.", "respuesta": "auf den", "otras": ["auf dem", "auf der"], "porque": "Lo mueves hasta ahí, acusativo: *auf den Tisch*."},
+        {"de": "Das Buch liegt ___ Tisch.", "es": "El libro está en la mesa.", "respuesta": "auf dem", "otras": ["auf den", "auf die"], "porque": "Ya está ahí, dativo: *auf dem Tisch*."}
+      ]
+    },
+    {
+      "id": "possessiv",
+      "titulo": "mein, dein, sein, ihr",
+      "explica": "Cambian igual que *ein*: *mein Bruder*, *meine Schwester*. Y «su» se parte en dos: si es de él, *sein*; si es de ella, *ihr*.",
+      "tabla": [
+        ["*ich*", "*mein*", "*meine*"],
+        ["*du*", "*dein*", "*deine*"],
+        ["*er*", "*sein*", "*seine*"],
+        ["*sie*", "*ihr*", "*ihre*"],
+        ["*wir*", "*unser*", "*unsere*"],
+        ["*Sie*", "*Ihr*", "*Ihre*"]
+      ],
+      "ejemplos": [
+        {"de": "Das ist meine Tochter.", "es": "Esta es mi hija."},
+        {"de": "Paul sucht seinen Schlüssel.", "es": "Paul busca su llave."}
+      ],
+      "huecos": [
+        {"de": "Das ist ___ Bruder.", "es": "Este es mi hermano.", "respuesta": "mein", "otras": ["meine", "meinen"], "porque": "*der Bruder* es masculino y aquí no es el objeto, así que no cambia: *mein Bruder*, no *meinen*."},
+        {"de": "Wie heißt ___ Hund?", "es": "¿Cómo se llama tu perro?", "respuesta": "dein", "otras": ["deine", "deinen"], "porque": "*der Hund* es el sujeto: *dein Hund*."},
+        {"de": "Paul mag ___ Arbeit.", "es": "A Paul le gusta su trabajo.", "respuesta": "seine", "otras": ["ihre", "sein"], "porque": "Es de Paul, de él: *sein-*. Y *die Arbeit* lleva *-e*."},
+        {"de": "Ana sucht ___ Handy.", "es": "Ana busca su celular.", "respuesta": "ihr", "otras": ["sein", "ihre"], "porque": "Es de Ana, de ella: *ihr*. Y *das Handy* no lleva *-e*."},
+        {"de": "Ich rufe ___ Mutter an.", "es": "Llamo a mi mamá.", "respuesta": "meine", "otras": ["mein", "meinen"], "porque": "*die Mutter* es femenino: *meine Mutter*."},
+        {"de": "Siehst du ___ Vater oft?", "es": "¿Ves mucho a tu papá?", "respuesta": "deinen", "otras": ["dein", "deine"], "porque": "*der Vater* es el objeto: *deinen Vater*."},
+        {"de": "Wir mögen ___ Stadt.", "es": "Nos gusta nuestra ciudad.", "respuesta": "unsere", "otras": ["unser", "unseren"], "porque": "*die Stadt* es femenino: *unsere Stadt*."},
+        {"de": "Ist das ___ Tasche, Frau Weber?", "es": "¿Este es su bolso, señora Weber?", "respuesta": "Ihre", "otras": ["Ihr", "seine"], "porque": "De usted es *Ihr*, con mayúscula. Y *die Tasche* lleva *-e*."}
+      ]
+    },
+    {
+      "id": "vokalwechsel",
+      "titulo": "Cambia la vocal con du y er",
+      "explica": "Algunos verbos cambian la vocal, pero solo con *du* y con *er, sie, es*. La *e* pasa a *i* o a *ie*; la *a*, a *ä*.",
+      "tabla": [
+        ["*essen*", "*du isst*", "*er isst*"],
+        ["*lesen*", "*du liest*", "*er liest*"],
+        ["*sprechen*", "*du sprichst*", "*er spricht*"],
+        ["*helfen*", "*du hilfst*", "*er hilft*"],
+        ["*fahren*", "*du fährst*", "*er fährt*"],
+        ["*schlafen*", "*du schläfst*", "*er schläft*"]
+      ],
+      "ejemplos": [
+        {"de": "Er isst kein Fleisch.", "es": "Él no come carne."},
+        {"de": "Du sprichst gut Deutsch.", "es": "Hablas bien alemán."}
+      ],
+      "huecos": [
+        {"de": "Paul ___ jeden Tag Zeitung.", "es": "Paul lee el periódico todos los días.", "respuesta": "liest", "otras": ["lest", "lese"], "porque": "Con *er* la *e* pasa a *ie*: *er liest*."},
+        {"de": "Du ___ sehr schnell.", "es": "Manejas muy rápido.", "respuesta": "fährst", "otras": ["fahrst", "fährt"], "porque": "Con *du* la *a* pasa a *ä*: *du fährst*."},
+        {"de": "Das Kind ___ noch.", "es": "El niño todavía duerme.", "respuesta": "schläft", "otras": ["schlaft", "schlafen"], "porque": "*das Kind* se reemplaza por *es*; con *es*, la *a* pasa a *ä*: *es schläft*."},
+        {"de": "Was ___ du zum Frühstück?", "es": "¿Qué comes en el desayuno?", "respuesta": "isst", "otras": ["esst", "essen"], "porque": "Con *du* la *e* pasa a *i*: *du isst*."},
+        {"de": "Wir ___ heute Abend Fisch.", "es": "Esta noche comemos pescado.", "respuesta": "essen", "otras": ["isst", "esst"], "porque": "Con *wir* la vocal no cambia: *wir essen*."},
+        {"de": "Ana ___ drei Sprachen.", "es": "Ana habla tres idiomas.", "respuesta": "spricht", "otras": ["sprecht", "spreche"], "porque": "Ana es *sie*, ella: la *e* pasa a *i*, *sie spricht*."},
+        {"de": "Der Bus ___ alle zehn Minuten.", "es": "El autobús pasa cada diez minutos.", "respuesta": "fährt", "otras": ["fahrt", "fahren"], "porque": "El autobús es *er*: la *a* pasa a *ä*, *er fährt*."},
+        {"de": "___ du mir kurz?", "es": "¿Me ayudas un momento?", "respuesta": "hilfst", "otras": ["helfst", "hilft"], "porque": "Con *du* la *e* pasa a *i*: *du hilfst*."}
+      ]
+    },
+    {
+      "id": "zeit-ort",
+      "titulo": "Cuándo va antes que dónde",
+      "explica": "En español dices «voy al trabajo a las ocho». En alemán es al revés: primero cuándo y después dónde. *immer*, *oft* y *nie* suelen ir justo detrás del verbo.",
+      "tabla": [
+        ["*Ich gehe*", "*um acht*", "*zur Arbeit*"],
+        ["*Wir fahren*", "*morgen*", "*nach Köln*"],
+        ["*Sie geht*", "*oft*", "*ins Kino*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich fahre morgen nach Köln.", "es": "Mañana voy a Colonia."},
+        {"de": "Er geht nie ins Museum.", "es": "Él nunca va al museo."}
+      ],
+      "huecos": [
+        {"de": "Ich gehe ___.", "es": "Voy al trabajo a las ocho.", "respuesta": "um acht zur Arbeit", "otras": ["zur Arbeit um acht", "um acht nach Arbeit"], "porque": "Primero cuándo, *um acht*; después dónde, *zur Arbeit*. Al trabajo se va con *zu*, no con *nach*."},
+        {"de": "Wir fahren ___.", "es": "Vamos a Berlín mañana.", "respuesta": "morgen nach Berlin", "otras": ["nach Berlin morgen", "morgen zu Berlin"], "porque": "Primero cuándo, *morgen*; después dónde, *nach Berlin*: con ciudades va *nach*."},
+        {"de": "Sie geht ___.", "es": "Ella va al cine el viernes.", "respuesta": "am Freitag ins Kino", "otras": ["ins Kino am Freitag", "am Freitag im Kino"], "porque": "Primero cuándo, *am Freitag*; después dónde, *ins Kino*: vas hacia allá, así que *ins* y no *im*."},
+        {"de": "Ich bin ___.", "es": "En la noche estoy en casa.", "respuesta": "am Abend zu Hause", "otras": ["zu Hause am Abend", "am Abend nach Hause"], "porque": "Primero cuándo, *am Abend*; después dónde, *zu Hause*: «en casa» es *zu Hause*; *nach Hause* es «a casa»."},
+        {"de": "Ich trinke ___ Kaffee.", "es": "Nunca tomo café.", "respuesta": "nie", "otras": ["oft", "immer"], "porque": "*nie* es «nunca», y no hace falta *nicht*."},
+        {"de": "Er kommt ___ zu spät.", "es": "Él siempre llega tarde.", "respuesta": "immer", "otras": ["nie", "oft"], "porque": "*immer* es «siempre»."},
+        {"de": "Wir gehen ___ ins Restaurant.", "es": "A veces vamos al restaurante.", "respuesta": "manchmal", "otras": ["immer", "nie"], "porque": "*manchmal* es «a veces»."},
+        {"de": "Sie joggt ___ im Park.", "es": "Ella trota a menudo en el parque.", "respuesta": "oft", "otras": ["nie", "manchmal"], "porque": "*oft* es «a menudo»."}
+      ]
+    },
+    {
+      "id": "akkusativpronomen",
+      "titulo": "mich, dich, ihn",
+      "explica": "Los pronombres también cambian en acusativo. Y las cosas se nombran según su género alemán: *der Schlüssel* es *ihn*; *die Tasche*, *sie*; *das Buch*, *es*.",
+      "tabla": [
+        ["*ich*", "*mich*"],
+        ["*du*", "*dich*"],
+        ["*er*", "*ihn*"],
+        ["*wir*", "*uns*"],
+        ["*ihr*", "*euch*"],
+        ["*sie, es, Sie*", "no cambian"]
+      ],
+      "ejemplos": [
+        {"de": "Ich verstehe dich nicht.", "es": "No te entiendo."},
+        {"de": "Wo ist der Brief? Ich suche ihn.", "es": "¿Dónde está la carta? La busco."}
+      ],
+      "huecos": [
+        {"de": "Rufst du ___ an?", "es": "¿Me llamas?", "respuesta": "mich", "otras": ["mir", "ich"], "porque": "*anrufen* pide acusativo: *mich*."},
+        {"de": "Ich liebe ___.", "es": "Te amo.", "respuesta": "dich", "otras": ["dir", "du"], "porque": "*lieben* pide acusativo: *dich*."},
+        {"de": "Der Schlüssel ist weg. Ich suche ___.", "es": "La llave no aparece. La busco.", "respuesta": "ihn", "otras": ["sie", "es"], "porque": "*der Schlüssel* es masculino: *ihn*, aunque en español sea «la llave»."},
+        {"de": "Die Tasche ist schön. Ich kaufe ___.", "es": "El bolso es bonito. Lo compro.", "respuesta": "sie", "otras": ["ihn", "es"], "porque": "*die Tasche* es femenino: *sie*, aunque en español sea «el bolso»."},
+        {"de": "Das Buch ist gut. Ich lese ___ gern.", "es": "El libro es bueno. Me gusta leerlo.", "respuesta": "es", "otras": ["ihn", "sie"], "porque": "*das Buch* es neutro: *es*."},
+        {"de": "Paul ist nett. Ich kenne ___ gut.", "es": "Paul es amable. Lo conozco bien.", "respuesta": "ihn", "otras": ["er", "ihm"], "porque": "Paul es *er*, y en acusativo, *ihn*."},
+        {"de": "Mama holt ___ ab.", "es": "Mamá nos busca.", "respuesta": "uns", "otras": ["wir", "unser"], "porque": "«Nos» es *uns*, el acusativo de *wir*. *unser* es «nuestro»."},
+        {"de": "Ich verstehe ___ nicht, Frau Weber.", "es": "No la entiendo, señora Weber.", "respuesta": "Sie", "otras": ["Ihnen", "dich"], "porque": "«Usted» no cambia en acusativo: *Sie*."}
+      ]
+    },
+    {
+      "id": "dativpronomen",
+      "titulo": "mir, dir, ihm, ihr",
+      "explica": "Son «a mí», «a ti», «a él», «a ella». Los piden *helfen*, *danken*, *gefallen*, *gehören* y *mit*. *Das gefällt mir* se arma como «eso me gusta».",
+      "tabla": [
+        ["*ich*", "*mir*"],
+        ["*du*", "*dir*"],
+        ["*er, es*", "*ihm*"],
+        ["*sie*", "*ihr*"],
+        ["*wir*", "*uns*"],
+        ["*ihr*", "*euch*"],
+        ["*Sie*", "*Ihnen*"]
+      ],
+      "ejemplos": [
+        {"de": "Die Stadt gefällt mir.", "es": "La ciudad me gusta."},
+        {"de": "Kommst du mit mir ins Kino?", "es": "¿Vienes conmigo al cine?"}
+      ],
+      "huecos": [
+        {"de": "Kannst du ___ helfen?", "es": "¿Me puedes ayudar?", "respuesta": "mir", "otras": ["mich", "ich"], "porque": "*helfen* pide dativo: *mir*."},
+        {"de": "Wie geht es ___, Frau Weber?", "es": "¿Cómo está usted, señora Weber?", "respuesta": "Ihnen", "otras": ["Sie", "dir"], "porque": "«A usted», en dativo, es *Ihnen*."},
+        {"de": "Das Auto gehört ___.", "es": "El carro es de él.", "respuesta": "ihm", "otras": ["ihn", "er"], "porque": "*gehören* pide dativo: *ihm*."},
+        {"de": "Ich danke ___ sehr.", "es": "Te lo agradezco mucho.", "respuesta": "dir", "otras": ["dich", "du"], "porque": "*danken* pide dativo: *dir*."},
+        {"de": "Der Film gefällt ___.", "es": "A ella le gusta la película.", "respuesta": "ihr", "otras": ["sie", "ihm"], "porque": "*gefallen* pide dativo, y «a ella» es *ihr*."},
+        {"de": "Wir gehen mit ___ ins Kino.", "es": "Vamos al cine con él.", "respuesta": "ihm", "otras": ["ihn", "er"], "porque": "*mit* pide dativo: *ihm*."},
+        {"de": "Das Essen schmeckt ___.", "es": "Nos gusta la comida.", "respuesta": "uns", "otras": ["wir", "unser"], "porque": "*schmecken* pide dativo: *uns*."},
+        {"de": "Ich sehe ___ morgen.", "es": "Te veo mañana.", "respuesta": "dich", "otras": ["dir", "du"], "porque": "*sehen* pide acusativo, no dativo: *dich*."}
+      ]
+    },
+    {
+      "id": "war-hatte",
+      "titulo": "war y hatte",
+      "explica": "El pasado de *sein* es *war*; el de *haben*, *hatte*. Un solo pasado sirve para «era», «fue», «estaba» y «estuvo». Con *ich* y con *er* son iguales.",
+      "tabla": [
+        ["*ich*", "*war*", "*hatte*"],
+        ["*du*", "*warst*", "*hattest*"],
+        ["*er, sie, es*", "*war*", "*hatte*"],
+        ["*wir*", "*waren*", "*hatten*"],
+        ["*ihr*", "*wart*", "*hattet*"],
+        ["*sie, Sie*", "*waren*", "*hatten*"]
+      ],
+      "ejemplos": [
+        {"de": "Gestern war ich krank.", "es": "Ayer estuve enfermo."},
+        {"de": "Wir hatten viel Spaß.", "es": "Nos divertimos mucho."}
+      ],
+      "huecos": [
+        {"de": "Ich ___ gestern zu Hause.", "es": "Ayer estuve en casa.", "respuesta": "war", "otras": ["warst", "hatte"], "porque": "«Estuve» es de *sein*: *ich war*."},
+        {"de": "Wir ___ kein Geld.", "es": "No teníamos dinero.", "respuesta": "hatten", "otras": ["waren", "hattet"], "porque": "«Teníamos» es de *haben*: *wir hatten*."},
+        {"de": "Wo ___ du am Samstag?", "es": "¿Dónde estuviste el sábado?", "respuesta": "warst", "otras": ["war", "hattest"], "porque": "«Estuviste» es de *sein*: *du warst*."},
+        {"de": "Das Essen ___ sehr gut.", "es": "La comida estuvo muy buena.", "respuesta": "war", "otras": ["hatte", "waren"], "porque": "«Estuvo» es de *sein*: *es war*."},
+        {"de": "Er ___ gestern Geburtstag.", "es": "Ayer él cumplió años.", "respuesta": "hatte", "otras": ["war", "hattest"], "porque": "En alemán el cumpleaños se tiene: *Geburtstag haben*."},
+        {"de": "Die Kinder ___ sehr müde.", "es": "Los niños estaban muy cansados.", "respuesta": "waren", "otras": ["war", "hatten"], "porque": "«Estaban» es de *sein*: *sie waren*."},
+        {"de": "___ ihr Glück mit dem Wetter?", "es": "¿Ustedes tuvieron suerte con el clima?", "respuesta": "hattet", "otras": ["hatten", "wart"], "porque": "«Tuvieron» es de *haben*, y con *ihr*: *hattet*."},
+        {"de": "Ich ___ als Kind einen Hund.", "es": "De niño tenía un perro.", "respuesta": "hatte", "otras": ["war", "hattest"], "porque": "«Tenía» es de *haben*: *ich hatte*."}
+      ]
+    },
+    {
+      "id": "perfekt",
+      "titulo": "El pasado de conversación",
+      "explica": "En una frase afirmativa, *haben* va en segundo lugar y el participio, al final. Los verbos regulares lo hacen con *ge-* y *-t*: *machen*, *gemacht*. Dice tanto «hice» como «he hecho».",
+      "tabla": [
+        ["*machen*", "*gemacht*"],
+        ["*lernen*", "*gelernt*"],
+        ["*kaufen*", "*gekauft*"],
+        ["*hören*", "*gehört*"],
+        ["*arbeiten*", "*gearbeitet*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich habe gestern gearbeitet.", "es": "Ayer trabajé."},
+        {"de": "Was hast du gemacht?", "es": "¿Qué hiciste?"}
+      ],
+      "huecos": [
+        {"de": "Ich habe heute Deutsch ___.", "es": "Hoy estudié alemán.", "respuesta": "gelernt", "otras": ["lernen", "gelernen"], "porque": "*lernen* es regular: *ge-* y *-t*, *gelernt*."},
+        {"de": "Wir haben Musik ___.", "es": "Oímos música.", "respuesta": "gehört", "otras": ["hören", "gehören"], "porque": "*hören* es regular: *ge-* y *-t*, *gehört*."},
+        {"de": "Sie hat eine Suppe ___.", "es": "Ella cocinó una sopa.", "respuesta": "gekocht", "otras": ["gekochen", "kocht"], "porque": "*kochen* es regular: *ge-* y *-t*, *gekocht*."},
+        {"de": "Was ___ ihr gestern gemacht?", "es": "¿Qué hicieron ustedes ayer?", "respuesta": "habt", "otras": ["haben", "hat"], "porque": "Con *ihr*, *haben* es *habt*."},
+        {"de": "Er hat viel ___.", "es": "Él trabajó mucho.", "respuesta": "gearbeitet", "otras": ["gearbeit", "arbeitet"], "porque": "La raíz *arbeit-* acaba en *-t*: entra una *e*, *gearbeitet*."},
+        {"de": "Ich ___ ein Fahrrad gekauft.", "es": "Compré una bicicleta.", "respuesta": "habe", "otras": ["hat", "hast"], "porque": "Con *ich*, *haben* es *habe*."},
+        {"de": "Die Kinder haben Fußball ___.", "es": "Los niños jugaron fútbol.", "respuesta": "gespielt", "otras": ["gespielen", "spielt"], "porque": "*spielen* es regular: *ge-* y *-t*, *gespielt*."},
+        {"de": "Wo hast du früher ___?", "es": "¿Dónde vivías antes?", "respuesta": "gewohnt", "otras": ["gewohnen", "wohnst"], "porque": "*wohnen* es regular: *ge-* y *-t*, *gewohnt*."}
+      ]
+    },
+    {
+      "id": "starke-verben",
+      "titulo": "Participios irregulares",
+      "explica": "Los participios de muchos de los verbos más usados terminan en *-en* y suelen cambiar la vocal. Ninguna regla los adivina: se aprenden de uno en uno, empezando por estos.",
+      "tabla": [
+        ["*essen*", "*gegessen*"],
+        ["*trinken*", "*getrunken*"],
+        ["*lesen*", "*gelesen*"],
+        ["*sehen*", "*gesehen*"],
+        ["*schreiben*", "*geschrieben*"],
+        ["*finden*", "*gefunden*"],
+        ["*nehmen*", "*genommen*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich habe nichts gegessen.", "es": "No comí nada."},
+        {"de": "Wir haben einen Film gesehen.", "es": "Vimos una película."}
+      ],
+      "huecos": [
+        {"de": "Hast du heute Kaffee ___?", "es": "¿Tomaste café hoy?", "respuesta": "getrunken", "otras": ["getrinkt", "getrinken"], "porque": "*trinken* es irregular: *getrunken*."},
+        {"de": "Ich habe deine Nachricht ___.", "es": "Leí tu mensaje.", "respuesta": "gelesen", "otras": ["geliest", "gelest"], "porque": "*lesen* es irregular: *gelesen*."},
+        {"de": "Sie hat mir einen Brief ___.", "es": "Ella me escribió una carta.", "respuesta": "geschrieben", "otras": ["geschreibt", "geschreiben"], "porque": "*schreiben* es irregular: *geschrieben*."},
+        {"de": "Wir haben nichts ___.", "es": "No encontramos nada.", "respuesta": "gefunden", "otras": ["gefindet", "gefinden"], "porque": "*finden* es irregular: *gefunden*."},
+        {"de": "Wer hat meinen Apfel ___?", "es": "¿Quién se comió mi manzana?", "respuesta": "gegessen", "otras": ["geesst", "geessen"], "porque": "*essen* es irregular y lleva una *g* de más: *gegessen*."},
+        {"de": "Er hat den Bus ___.", "es": "Él tomó el autobús.", "respuesta": "genommen", "otras": ["genehmt", "genehmen"], "porque": "*nehmen* es irregular: *genommen*."},
+        {"de": "Ich habe dich gestern ___.", "es": "Ayer te vi.", "respuesta": "gesehen", "otras": ["gesieht", "geseht"], "porque": "*sehen* es irregular: *gesehen*."},
+        {"de": "Habt ihr ein Hotel ___?", "es": "¿Ustedes encontraron un hotel?", "respuesta": "gefunden", "otras": ["gefunde", "findet"], "porque": "*finden* es irregular: *gefunden*."}
+      ]
+    },
+    {
+      "id": "perfekt-sein",
+      "titulo": "Con sein, no con haben",
+      "explica": "Si vas de un lugar a otro o cambias de estado, el pasado se hace con *sein*: *ich bin gegangen*. También *bleiben*, aunque no te muevas.",
+      "tabla": [
+        ["*gehen*", "*ich bin gegangen*"],
+        ["*fahren*", "*ich bin gefahren*"],
+        ["*fliegen*", "*ich bin geflogen*"],
+        ["*kommen*", "*ich bin gekommen*"],
+        ["*aufstehen*", "*ich bin aufgestanden*"],
+        ["*bleiben*", "*ich bin geblieben*"]
+      ],
+      "ejemplos": [
+        {"de": "Wir sind nach Rom geflogen.", "es": "Volamos a Roma."},
+        {"de": "Ich bin zu Hause geblieben.", "es": "Me quedé en casa."}
+      ],
+      "huecos": [
+        {"de": "Ich ___ ins Kino gegangen.", "es": "Fui al cine.", "respuesta": "bin", "otras": ["habe", "ist"], "porque": "Vas de un lugar a otro: *sein*."},
+        {"de": "Er ___ um sechs aufgestanden.", "es": "Él se levantó a las seis.", "respuesta": "ist", "otras": ["hat", "bist"], "porque": "Cambia de estado, de acostado a levantado: *sein*."},
+        {"de": "Wir ___ einen Film gesehen.", "es": "Vimos una película.", "respuesta": "haben", "otras": ["sind", "hat"], "porque": "Ver no es ir de un lugar a otro: *haben*."},
+        {"de": "Sie ___ mit dem Zug gekommen.", "es": "Ella vino en tren.", "respuesta": "ist", "otras": ["hat", "bist"], "porque": "Viene de un lugar a otro: *sein*."},
+        {"de": "Wie lange ___ du geblieben?", "es": "¿Cuánto tiempo te quedaste?", "respuesta": "bist", "otras": ["hast", "ist"], "porque": "*bleiben* va con *sein*, aunque no te muevas."},
+        {"de": "Ich ___ viel gearbeitet.", "es": "Trabajé mucho.", "respuesta": "habe", "otras": ["bin", "hat"], "porque": "Trabajar no es ir de un lugar a otro: *haben*."},
+        {"de": "Ich bin gestern nach Köln ___.", "es": "Ayer fui a Colonia.", "respuesta": "gefahren", "otras": ["gefahrt", "fahren"], "porque": "*fahren* es irregular: *gefahren*."},
+        {"de": "Der Bus ist nicht ___.", "es": "El autobús no vino.", "respuesta": "gekommen", "otras": ["gekommt", "kommen"], "porque": "*kommen* es irregular: *gekommen*."}
+      ]
+    },
+    {
+      "id": "ohne-ge",
+      "titulo": "Cuándo no se pone ge-",
+      "explica": "Los verbos con *be-*, *ver-* o *er-* y los que terminan en *-ieren* no llevan *ge-*. En los que se parten en dos, el *ge* queda en medio: *angerufen*.",
+      "tabla": [
+        ["*bezahlen*", "*bezahlt*"],
+        ["*vergessen*", "*vergessen*"],
+        ["*verstehen*", "*verstanden*"],
+        ["*bekommen*", "*bekommen*"],
+        ["*telefonieren*", "*telefoniert*"],
+        ["*anrufen*", "*angerufen*"],
+        ["*einkaufen*", "*eingekauft*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich habe das nicht verstanden.", "es": "No entendí eso."},
+        {"de": "Hast du schon eingekauft?", "es": "¿Ya hiciste las compras?"}
+      ],
+      "huecos": [
+        {"de": "Hast du die Rechnung ___?", "es": "¿Pagaste la cuenta?", "respuesta": "bezahlt", "otras": ["gebezahlt", "bezahlen"], "porque": "Con *be-* no hay *ge-*: *bezahlt*."},
+        {"de": "Er hat mich gestern ___.", "es": "Él me llamó ayer.", "respuesta": "angerufen", "otras": ["geanrufen", "anrufen"], "porque": "*an* y *rufen* se parten, y el *ge* queda en medio: *angerufen*."},
+        {"de": "Wir haben heute schon ___.", "es": "Hoy ya hicimos las compras.", "respuesta": "eingekauft", "otras": ["geeinkauft", "einkaufen"], "porque": "*ein* y *kaufen* se parten, y el *ge* queda en medio: *eingekauft*."},
+        {"de": "Sie hat lange ___.", "es": "Ella habló mucho rato por teléfono.", "respuesta": "telefoniert", "otras": ["getelefoniert", "telefonieren"], "porque": "Termina en *-ieren*: sin *ge-*, *telefoniert*."},
+        {"de": "Ich habe den Brief nicht ___.", "es": "No recibí la carta.", "respuesta": "bekommen", "otras": ["gebekommen", "bekommt"], "porque": "Con *be-* no hay *ge-*: *bekommen*."},
+        {"de": "Ich habe meinen Schlüssel ___.", "es": "Se me olvidó la llave.", "respuesta": "vergessen", "otras": ["gevergessen", "vergesse"], "porque": "Con *ver-* no hay *ge-*: *vergessen*."},
+        {"de": "Hast du mich ___?", "es": "¿Me entendiste?", "respuesta": "verstanden", "otras": ["geverstanden", "verstehen"], "porque": "Con *ver-* no hay *ge-*: *verstanden*."},
+        {"de": "Was hast du ___?", "es": "¿Qué estudiaste en la universidad?", "respuesta": "studiert", "otras": ["gestudiert", "studieren"], "porque": "Termina en *-ieren*: sin *ge-*, *studiert*."}
+      ]
+    },
+    {
+      "id": "und-aber",
+      "titulo": "und, aber, oder, denn",
+      "explica": "No mueven nada: detrás de ellas viene una oración normal, con el verbo en segundo lugar. *denn* es «porque».",
+      "tabla": [
+        ["*und*", "y"],
+        ["*aber*", "pero"],
+        ["*oder*", "o"],
+        ["*denn*", "porque"]
+      ],
+      "ejemplos": [
+        {"de": "Ich bin müde, aber ich komme mit.", "es": "Estoy cansado, pero voy contigo."},
+        {"de": "Sie lernt Deutsch, denn sie arbeitet in Köln.", "es": "Ella aprende alemán porque trabaja en Colonia."}
+      ],
+      "huecos": [
+        {"de": "Ich arbeite viel, ___ ich bin glücklich.", "es": "Trabajo mucho, pero soy feliz.", "respuesta": "aber", "otras": ["denn", "oder"], "porque": "*aber* es «pero»."},
+        {"de": "Kommst du mit, ___ bleibst du hier?", "es": "¿Vienes o te quedas aquí?", "respuesta": "oder", "otras": ["und", "denn"], "porque": "*oder* es «o»."},
+        {"de": "Er kommt nicht, ___ er ist krank.", "es": "Él no viene porque está enfermo.", "respuesta": "denn", "otras": ["aber", "oder"], "porque": "*denn* es «porque», y no mueve el verbo."},
+        {"de": "Paul kocht, ___ ich spüle das Geschirr.", "es": "Paul cocina y yo lavo los platos.", "respuesta": "und", "otras": ["denn", "oder"], "porque": "*und* es «y»."},
+        {"de": "Ich bleibe zu Hause, denn ___ müde.", "es": "Me quedo en casa porque estoy cansado.", "respuesta": "ich bin", "otras": ["bin ich", "bin"], "porque": "Detrás de *denn* el orden no cambia: *ich bin*."},
+        {"de": "Es regnet, aber ___ spazieren.", "es": "Llueve, pero salimos a caminar.", "respuesta": "wir gehen", "otras": ["gehen wir", "gehen"], "porque": "Detrás de *aber* el orden no cambia: *wir gehen*."},
+        {"de": "Ich mag die Arbeit, ___ der Weg ist lang.", "es": "El trabajo me gusta, pero el camino es largo.", "respuesta": "aber", "otras": ["denn", "oder"], "porque": "*aber* es «pero»."},
+        {"de": "Heute arbeite ich, ___ morgen habe ich frei.", "es": "Hoy trabajo y mañana estoy libre.", "respuesta": "und", "otras": ["denn", "oder"], "porque": "*und* es «y»."}
+      ]
+    },
+    {
+      "id": "weil",
+      "titulo": "weil: porque",
+      "explica": "*weil* también es «porque», pero manda el verbo al final: *weil ich krank bin*. Con *denn* el verbo no se mueve.",
+      "tabla": [
+        ["*denn*", "*denn ich bin krank*"],
+        ["*weil*", "*weil ich krank bin*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich lerne Deutsch, weil ich hier arbeite.", "es": "Aprendo alemán porque trabajo aquí."},
+        {"de": "Er kommt nicht, weil er keine Zeit hat.", "es": "Él no viene porque no tiene tiempo."}
+      ],
+      "huecos": [
+        {"de": "Ich bleibe zu Hause, weil ___.", "es": "Me quedo en casa porque estoy cansado.", "respuesta": "ich müde bin", "otras": ["ich bin müde", "bin ich müde"], "porque": "Con *weil* el verbo va al final: *bin*."},
+        {"de": "Sie lernt viel, weil ___.", "es": "Ella estudia mucho porque tiene un examen.", "respuesta": "sie eine Prüfung hat", "otras": ["sie hat eine Prüfung", "hat sie eine Prüfung"], "porque": "Con *weil* el verbo va al final: *hat*."},
+        {"de": "Ich esse nichts, weil ___.", "es": "No como nada porque no tengo hambre.", "respuesta": "ich keinen Hunger habe", "otras": ["ich habe keinen Hunger", "habe ich keinen Hunger"], "porque": "Con *weil* el verbo va al final: *habe*."},
+        {"de": "Er ist glücklich, ___ er heute frei hat.", "es": "Él está feliz porque hoy tiene el día libre.", "respuesta": "weil", "otras": ["denn", "aber"], "porque": "El verbo, *hat*, está al final: *weil*."},
+        {"de": "Ich komme später, ___ ich muss noch arbeiten.", "es": "Llego más tarde porque todavía tengo que trabajar.", "respuesta": "denn", "otras": ["weil", "oder"], "porque": "El verbo, *muss*, va segundo: *denn*."},
+        {"de": "Ana ruft an, weil ___.", "es": "Ana llama porque necesita ayuda.", "respuesta": "sie Hilfe braucht", "otras": ["sie braucht Hilfe", "braucht sie Hilfe"], "porque": "Con *weil* el verbo va al final: *braucht*."},
+        {"de": "Ich fahre langsam, weil ___.", "es": "Manejo despacio porque la calle está mojada.", "respuesta": "die Straße nass ist", "otras": ["die Straße ist nass", "ist die Straße nass"], "porque": "Con *weil* el verbo va al final: *ist*."},
+        {"de": "Wir sind müde, ___ wir viel gearbeitet haben.", "es": "Estamos cansados porque trabajamos mucho.", "respuesta": "weil", "otras": ["denn", "oder"], "porque": "El verbo, *haben*, está al final: *weil*."}
+      ]
+    },
+    {
+      "id": "wollen-sollen",
+      "titulo": "wollen, sollen, dürfen",
+      "explica": "*wollen* es querer. *sollen*, deber algo porque otro lo dice. *dürfen*, tener permiso; con *nicht*, está prohibido. El otro verbo se va al final.",
+      "tabla": [
+        ["*ich, er*", "*will*", "*soll*", "*darf*"],
+        ["*du*", "*willst*", "*sollst*", "*darfst*"],
+        ["*wir, Sie*", "*wollen*", "*sollen*", "*dürfen*"],
+        ["*ihr*", "*wollt*", "*sollt*", "*dürft*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich will Deutsch lernen.", "es": "Quiero aprender alemán."},
+        {"de": "Hier darf man nicht rauchen.", "es": "Aquí no se puede fumar."}
+      ],
+      "huecos": [
+        {"de": "Ich ___ mehr Geld verdienen.", "es": "Quiero ganar más dinero.", "respuesta": "will", "otras": ["soll", "darf"], "porque": "*wollen* es querer: *ich will*."},
+        {"de": "Hier ___ man nicht parken.", "es": "Aquí está prohibido estacionar.", "respuesta": "darf", "otras": ["soll", "will"], "porque": "Sin permiso: *darf nicht*."},
+        {"de": "Der Arzt sagt, ich ___ viel schlafen.", "es": "El médico dice que debo dormir mucho.", "respuesta": "soll", "otras": ["darf", "will"], "porque": "Lo dice otro: *sollen*."},
+        {"de": "Was ___ ihr am Samstag machen?", "es": "¿Qué quieren hacer ustedes el sábado?", "respuesta": "wollt", "otras": ["wollen", "will"], "porque": "Con *ihr*, *wollt*."},
+        {"de": "___ ich hier sitzen?", "es": "¿Me puedo sentar aquí?", "respuesta": "darf", "otras": ["dürfen", "will"], "porque": "Pides permiso: *darf ich*."},
+        {"de": "Du ___ die Chefin anrufen.", "es": "Te piden que llames a la jefa.", "respuesta": "sollst", "otras": ["darfst", "willst"], "porque": "Lo pide otra persona: *du sollst*."},
+        {"de": "Er ___ nicht mitkommen.", "es": "Él no quiere venir.", "respuesta": "will", "otras": ["wollt", "soll"], "porque": "Con *er*, *will*, sin *-t*."},
+        {"de": "Wir ___ im Büro nicht rauchen.", "es": "En la oficina tenemos prohibido fumar.", "respuesta": "dürfen", "otras": ["wollen", "dürft"], "porque": "Sin permiso: *wir dürfen nicht*."}
+      ]
+    },
+    {
+      "id": "seit",
+      "titulo": "seit, vor, ab, bis",
+      "explica": "Lo que empezó antes y sigue hoy va con *seit* y en presente: *Ich lerne seit einem Jahr*. Lo que ya pasó va con *vor*, que es «hace». Las dos piden dativo: *einem Jahr*, *zwei Jahren*.",
+      "tabla": [
+        ["*seit einem Jahr*", "desde hace un año"],
+        ["*vor einem Jahr*", "hace un año"],
+        ["*ab Montag*", "a partir del lunes"],
+        ["*bis Montag*", "hasta el lunes"]
+      ],
+      "ejemplos": [
+        {"de": "Ich wohne seit zwei Jahren hier.", "es": "Vivo aquí desde hace dos años."},
+        {"de": "Vor einem Jahr war ich in Wien.", "es": "Hace un año estuve en Viena."}
+      ],
+      "huecos": [
+        {"de": "Ich arbeite ___ drei Jahren hier.", "es": "Trabajo aquí desde hace tres años.", "respuesta": "seit", "otras": ["vor", "ab"], "porque": "Empezó antes y sigue hoy: *seit*."},
+        {"de": "___ zwei Jahren war ich in Rom.", "es": "Hace dos años estuve en Roma.", "respuesta": "vor", "otras": ["seit", "bis"], "porque": "Ya pasó: *vor* es «hace»."},
+        {"de": "Ich habe ___ Montag Urlaub.", "es": "A partir del lunes tengo vacaciones.", "respuesta": "ab", "otras": ["bis", "vor"], "porque": "*ab* es «a partir de»."},
+        {"de": "Der Supermarkt ist ___ acht offen.", "es": "El supermercado está abierto hasta las ocho.", "respuesta": "bis", "otras": ["ab", "seit"], "porque": "*bis* es «hasta»."},
+        {"de": "Seit wann ___ du hier?", "es": "¿Desde cuándo vives aquí?", "respuesta": "wohnst", "otras": ["gewohnt", "wohnen"], "porque": "Sigue hoy: va en presente, *du wohnst*."},
+        {"de": "Ich ___ seit einer Woche krank.", "es": "Llevo una semana enfermo.", "respuesta": "bin", "otras": ["war", "habe"], "porque": "Sigue hoy: va en presente, *ich bin*."},
+        {"de": "___ einer Stunde war er noch hier.", "es": "Hace una hora él todavía estaba aquí.", "respuesta": "vor", "otras": ["seit", "ab"], "porque": "Ya pasó: *vor* es «hace»."},
+        {"de": "___ morgen lerne ich jeden Tag.", "es": "A partir de mañana estudio todos los días.", "respuesta": "ab", "otras": ["seit", "vor"], "porque": "*ab* es «a partir de»."}
+      ]
+    },
+    {
+      "id": "gern-lieber",
+      "titulo": "gern, lieber, am liebsten",
+      "explica": "«Me gusta hacer algo» se dice con el verbo y *gern*: *Ich lese gern*. «Prefiero», con *lieber*. «Lo que más me gusta», con *am liebsten*.",
+      "tabla": [
+        ["*Ich koche gern.*", "Me gusta cocinar."],
+        ["*Ich koche lieber.*", "Prefiero cocinar."],
+        ["*Am liebsten koche ich.*", "Lo que más me gusta es cocinar."]
+      ],
+      "ejemplos": [
+        {"de": "Ich trinke lieber Tee.", "es": "Prefiero tomar té."},
+        {"de": "Am liebsten esse ich Fisch.", "es": "Lo que más me gusta comer es pescado."}
+      ],
+      "huecos": [
+        {"de": "Ich lese ___.", "es": "Me gusta leer.", "respuesta": "gern", "otras": ["lieber", "liebe"], "porque": "«Me gusta» hacer algo: el verbo y *gern*."},
+        {"de": "Ich trinke ___ Tee als Kaffee.", "es": "Prefiero el té al café.", "respuesta": "lieber", "otras": ["gern", "am liebsten"], "porque": "Comparas dos cosas con *als* («que»): *lieber*."},
+        {"de": "___ reise ich im Sommer.", "es": "Lo que más me gusta es viajar en verano.", "respuesta": "am liebsten", "otras": ["lieber", "gern"], "porque": "«Lo que más me gusta»: *am liebsten*."},
+        {"de": "Was machst du ___, lesen oder kochen?", "es": "¿Qué prefieres, leer o cocinar?", "respuesta": "lieber", "otras": ["gern", "immer"], "porque": "Eliges entre dos: *lieber*."},
+        {"de": "Die Kinder spielen ___ draußen.", "es": "A los niños les gusta jugar afuera.", "respuesta": "gern", "otras": ["lieber", "am liebsten"], "porque": "«Les gusta» hacer algo: el verbo y *gern*."},
+        {"de": "Ich ___ lieber zu Hause.", "es": "Prefiero quedarme en casa.", "respuesta": "bleibe", "otras": ["mag", "bleiben"], "porque": "*lieber* acompaña al verbo conjugado: *ich bleibe lieber*."},
+        {"de": "Ich esse nicht ___ Fisch.", "es": "No me gusta comer pescado.", "respuesta": "gern", "otras": ["lieber", "am liebsten"], "porque": "«No me gusta» hacer algo: *nicht gern*."},
+        {"de": "Kochst du ___?", "es": "¿Te gusta cocinar?", "respuesta": "gern", "otras": ["lieber", "am liebsten"], "porque": "«Te gusta» hacer algo: el verbo y *gern*."}
+      ]
+    }
+  ]
+}

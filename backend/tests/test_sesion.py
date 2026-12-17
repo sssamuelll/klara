@@ -15,6 +15,7 @@ from klara.services.sesion import (
     componer,
     contar_vencidas,
     contenido,
+    etiquetas,
     huerfanas,
     idiomas_de_estudio,
     minutos,
@@ -301,3 +302,32 @@ def test_orden_de_mapas_sigue_idiomas_orden(catalogo_mini):
     ja = catalogo_mini.mapas["ja"]
     cat = replace(catalogo_mini, mapas={k: ja for k in ("zz", "en", "ja", "aa", "de")})
     assert orden_de_mapas(cat) == ["de", "ja", "en", "aa", "zz"]
+
+
+def test_una_leccion_de_aleman_entera(catalogo_mini_de):
+    for leccion in catalogo_mini_de.lecciones_de("de"):
+        plan = Plan(
+            idioma="de",
+            repasos=(),
+            leccion=leccion,
+            vistos=frozenset(i for i in catalogo_mini_de.items if i.startswith("de:")),
+        )
+        acts = contenido(catalogo_mini_de, plan, semilla=1)
+        assert len(acts) == len(leccion.leccion.actividades)
+        assert minutos(plan) >= 1
+
+
+def test_repetir_una_leccion_de_aleman_no_mueve_fsrs(catalogo_mini_de):
+    plan = plan_para_repetir(catalogo_mini_de.lecciones["de/artikel/eins"], frozenset())
+    assert "comprobar" not in {a.modo for a in plan.actividades}
+    assert contenido(catalogo_mini_de, plan, semilla=1)
+
+
+def test_etiquetas_de_la_sesion(catalogo_mini_de):
+    plan = Plan(idioma="de", repasos=(), leccion=catalogo_mini_de.lecciones["de/artikel/drei"])
+    assert etiquetas(catalogo_mini_de, plan) == {
+        "de:patron:sein": "sein: ser y estar",
+        "de:frase:heute-arbeite-ich": "Heute arbeite ich nicht.",
+        "de:sustantivo:Tisch": "der Tisch",
+        "de:caso:acusativo": "Akkusativ: der → den",
+    }

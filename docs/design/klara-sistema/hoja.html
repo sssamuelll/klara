@@ -1466,6 +1466,10 @@
         </div>
       </div>
     </figure>
+    <figure class="hoja-estado" data-estado="palabra">
+      <figcaption>Una palabra entera <code>.k-glifo--palabra</code></figcaption>
+      <div class="hoja-estado__muestra"><p class="k-glifo k-glifo--palabra" lang="de">Krankenversicherung</p></div>
+    </figure>
   </div>
 </section>
 
@@ -1569,6 +1573,40 @@
         <button type="button" class="k-tablero__ficha" aria-pressed="false"><span lang="de">Bundesausbildungsförderungsgesetz</span></button><button type="button" class="k-tablero__ficha" aria-pressed="false"><span>das</span></button>
         <button type="button" class="k-tablero__ficha" data-state="hecha" aria-pressed="false" disabled><span lang="de">Bundesausbildungsförderungsgesetz</span><span class="k-chip__mark" aria-hidden="true">✓</span><span class="k-sr"> emparejada</span></button><button type="button" class="k-tablero__ficha" data-state="hecha" aria-pressed="false" disabled><span>das</span><span class="k-chip__mark" aria-hidden="true">✓</span><span class="k-sr"> emparejada</span></button>
       </div></div>
+    </figure>
+  </div>
+</section>
+
+<section class="hoja-card" id="frase" data-atom="frase">
+  <div class="hoja-card__cabeza"><span class="hoja-card__n">23</span><h2 class="hoja-card__titulo">Frase <code>.k-frase</code></h2></div>
+  <p class="hoja-card__reemplaza"><b>nuevo</b> — las dinámicas de frases: <code>articulo</code>, <code>hueco</code> y <code>ordenar</code> (plan 2026-12-17)</p>
+  <div class="hoja-card__estados">
+    <figure class="hoja-estado" data-estado="hueco">
+      <figcaption>Con el hueco vacío y las opciones en tres columnas (<code>.k-wrap--tres</code>, <code>.k-chip--palabra</code>)</figcaption>
+      <div class="hoja-estado__muestra"><div class="k-frase"><p class="k-frase__de" lang="de">Ich trinke <span class="k-frase__hueco" role="img" aria-label="hueco">&nbsp;</span> Kaffee ohne Zucker.</p><p class="k-frase__es">Tomo el café sin azúcar.</p><p class="k-cap k-cap--center">¿Qué artículo falta?</p><div class="k-wrap k-wrap--tres"><button type="button" class="k-chip k-chip--palabra"><span lang="de">der</span></button><button type="button" class="k-chip k-chip--palabra"><span lang="de">die</span></button><button type="button" class="k-chip k-chip--palabra"><span lang="de">das</span></button><button type="button" class="k-chip k-chip--palabra"><span lang="de">den</span></button></div></div></div>
+    </figure>
+    <figure class="hoja-estado" data-estado="fallado">
+      <figcaption>Respondida con fallo: lo que se puso, tachado; lo que iba, en el color de su género; y la corrección por partes (átomo 13)</figcaption>
+      <div class="hoja-estado__muestra"><div class="k-frase"><p class="k-frase__de" lang="de">Ich trinke <span class="k-frase__hueco" data-gender="der"><s>der</s><b>den</b></span> Kaffee ohne Zucker.</p><p class="k-frase__es">Tomo el café sin azúcar.</p><p class="k-cap k-cap--center">¿Qué artículo falta?</p><div class="k-wrap k-wrap--tres"><button type="button" class="k-chip k-chip--palabra" data-tone="bad"><span class="k-chip__dot" aria-hidden="true"></span><span lang="de">der</span><span class="k-chip__mark" aria-hidden="true">✗</span><span class="k-sr"> tu respuesta</span></button><button type="button" class="k-chip k-chip--palabra" disabled><span lang="de">die</span></button><button type="button" class="k-chip k-chip--palabra" disabled><span lang="de">das</span></button><button type="button" class="k-chip k-chip--palabra" data-tone="good" data-selected="true"><span class="k-chip__dot" aria-hidden="true"></span><span lang="de">den</span><span class="k-chip__mark" aria-hidden="true">✓</span><span class="k-sr"> correcta</span></button></div><div class="k-frase__correccion" role="status"><div class="k-note" data-state="fix"><p class="k-note__body"><span aria-hidden="true">✓</span> <em lang="de">Kaffee</em> es masculino: <em lang="de">der Kaffee</em>.</p><p class="k-note__body"><span aria-hidden="true">✗</span> <em lang="de">trinken</em> pide acusativo: <em lang="de">den Kaffee</em>.</p></div></div></div></div>
+    </figure>
+    <figure class="hoja-estado" data-estado="armando">
+      <figcaption>Armando: la línea reserva dos renglones y las fichas puestas dejan su sitio en el banco (<code>.k-chip--ida</code>)</figcaption>
+      <div class="hoja-estado__muestra"><div class="k-frase"><p class="k-frase__pide">Quisiera un café, por favor.</p><p class="k-cap k-cap--center">Arma la frase</p><div class="k-frase__linea"><button type="button" class="k-chip k-chip--palabra"><span lang="de">ich</span></button><button type="button" class="k-chip k-chip--palabra"><span lang="de">hätte</span></button><button type="button" class="k-chip k-chip--palabra"><span lang="de">gern</span></button></div><div class="k-frase__pie"><div><div class="k-wrap k-wrap--centro"><button type="button" class="k-chip k-chip--palabra"><span lang="de">einen</span></button><button type="button" class="k-chip k-chip--palabra"><span lang="de">Kaffee</span></button><span class="k-chip k-chip--palabra k-chip--ida" aria-hidden="true"><span lang="de">ich</span></span><button type="button" class="k-chip k-chip--palabra"><span lang="de">eine</span></button><span class="k-chip k-chip--palabra k-chip--ida" aria-hidden="true"><span lang="de">gern</span></span><button type="button" class="k-chip k-chip--palabra"><span lang="de">bitte</span></button><span class="k-chip k-chip--palabra k-chip--ida" aria-hidden="true"><span lang="de">hätte</span></span></div><div class="k-wrap k-frase__acciones"><button type="button" class="k-btn k-btn--text">Una pista</button><button type="button" class="k-btn" disabled>Comprobar</button></div></div></div></div></div>
+    </figure>
+    <figure class="hoja-estado" data-estado="armada-mal">
+      <figcaption>Armada mal: lo que se armó, tachado, encima de la frase</figcaption>
+      <div class="hoja-estado__muestra"><div class="k-frase"><p class="k-frase__pide">Hoy no trabajo.</p><p class="k-cap k-cap--center">Arma la frase</p><p class="k-frase__linea" data-state="mal" role="status"><s lang="de">heute ich arbeite nicht</s><span lang="de">Heute arbeite ich nicht.</span></p><div class="k-frase__pie"><div class="k-frase__correccion"><p class="k-note" data-state="fix">El verbo va segundo: después de <em lang="de">heute</em> viene <em lang="de">arbeite</em>.</p></div></div></div></div>
+    </figure>
+  </div>
+</section>
+
+<section class="hoja-card" id="regla" data-atom="regla">
+  <div class="hoja-card__cabeza"><span class="hoja-card__n">24</span><h2 class="hoja-card__titulo">Regla <code>.k-regla</code></h2></div>
+  <p class="hoja-card__reemplaza"><b>nuevo</b> — la presentación de un caso o de una regla (plan 2026-12-17)</p>
+  <div class="hoja-card__estados">
+    <figure class="hoja-estado" data-estado="con-tabla">
+      <figcaption>Título, explicación, tabla y ejemplos que se oyen; dentro de una <code>.k-frase</code></figcaption>
+      <div class="hoja-estado__muestra"><div class="k-frase"><h2 class="k-regla__titulo">Acusativo: el objeto directo</h2><p class="k-regla__explica">Lo que recibe la acción va en acusativo. Solo cambia el masculino: <em lang="de">der</em> pasa a <em lang="de">den</em>.</p><table class="k-regla__tabla"><tbody><tr><td>masculino</td><td><em lang="de">der Kaffee</em></td><td><em lang="de">den Kaffee</em></td></tr><tr><td>femenino</td><td><em lang="de">die Karte</em></td><td><em lang="de">die Karte</em></td></tr><tr><td>neutro</td><td><em lang="de">das Brot</em></td><td><em lang="de">das Brot</em></td></tr></tbody></table><ul class="k-regla__ejemplos" role="list"><li class="k-regla__ejemplo"><button type="button" class="k-rbtn k-rbtn--sm" aria-label="Oír Ich trinke den Kaffee."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4Z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></button><span><span class="k-regla__de" lang="de">Ich trinke den Kaffee.</span><span class="k-regla__es">Me tomo el café.</span></span></li></ul></div></div>
     </figure>
   </div>
 </section>

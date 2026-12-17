@@ -1,0 +1,36 @@
+{
+  "casos": [
+    {
+      "id": "acusativo",
+      "titulo": "El acusativo: der pasa a den",
+      "explica": "Lo que tomas, compras, buscas o necesitas va en acusativo. Solo cambia el masculino: *der* pasa a *den*. También lo piden *für* y *ohne*. Y *fragen*, aunque en español digas «le pregunto».",
+      "tabla": [
+        ["masculino", "*der Kaffee*", "*den Kaffee*"],
+        ["femenino", "*die Milch*", "*die Milch*"],
+        ["neutro", "*das Wasser*", "*das Wasser*"]
+      ],
+      "ejemplos": [
+        {"de": "Ich trinke den Kaffee.", "es": "Me tomo el café."},
+        {"de": "Ich brauche den Schlüssel.", "es": "Necesito la llave."},
+        {"de": "Das Kind fragt den Vater.", "es": "El niño le pregunta al papá."}
+      ],
+      "regentes": ["trinken", "essen", "kaufen", "brauchen", "sehen", "suchen", "haben", "nehmen", "kennen", "fragen", "finden", "bezahlen", "putzen", "lesen", "planen", "öffnen", "besuchen", "lernen", "hören", "verstehen", "machen", "bekommen", "schneiden", "trennen", "erwarten", "lieben", "nutzen", "ändern", "bestehen", "eröffnen", "genießen", "bringen", "feiern", "zeigen", "zumachen", "ausmachen", "anmachen", "entschuldigen", "spülen", "mögen", "packen", "buchen", "schicken", "schreiben", "für", "ohne", "durch", "gegen", "um"]
+    },
+    {
+      "id": "dativo",
+      "titulo": "El dativo: dem y der",
+      "explica": "El dativo es el «con quién» y el «a quién». Lo piden siempre *mit*, *nach*, *aus*, *von*, *bei*, *seit* y *zu*, y verbos como *helfen* y *danken*. *der* y *das* pasan a *dem*; *die*, a *der*.",
+      "tabla": [
+        ["masculino", "*der Bus*", "*mit dem Bus*"],
+        ["femenino", "*die Arbeit*", "*nach der Arbeit*"],
+        ["neutro", "*das Auto*", "*mit dem Auto*"]
+      ],
+      "ejemplos": [
+        {"de": "Sie kommt mit dem Zug.", "es": "Ella viene en tren."},
+        {"de": "Er kommt aus dem Haus.", "es": "Él sale de la casa."},
+        {"de": "Ich helfe dem Vater.", "es": "Ayudo al papá."}
+      ],
+      "regentes": ["mit", "nach", "aus", "von", "bei", "seit", "zu", "helfen", "danken", "antworten", "gehören", "gefallen"]
+    }
+  ]
+}

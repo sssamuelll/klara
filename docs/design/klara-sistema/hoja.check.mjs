@@ -51,9 +51,11 @@ const ESTADOS = {
   "campo-texto": ["reposo", "foco", "error", "deshabilitado", "area", "manuscrito"],
   "recorrido": ["pendiente", "ahora", "hecha", "quieta", "fin", "compuesto-largo", "japones"],
   "estanteria": ["tema", "vencidas", "nuevo", "compuesto-largo"],
-  "glifo": ["latino", "japones", "nube-centrada"],
+  "glifo": ["latino", "japones", "nube-centrada", "palabra"],
   "lienzo-trazo": ["presentar", "practicar", "comprobar", "corregido"],
   "tablero": ["reposo", "elegida", "hecha", "mal", "corregido", "compuesto-largo"],
+  "frase": ["hueco", "fallado", "armando", "armada-mal"],
+  "regla": ["con-tabla"],
 };
 
 // document.fonts.ready resuelve antes de que el layout pida las caras; hay que

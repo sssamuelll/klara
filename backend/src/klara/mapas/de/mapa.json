@@ -1,0 +1,119 @@
+{
+  "idioma": "de",
+  "escala": ["A1", "A2", "B1"],
+  "unidades": [
+    {
+      "id": "der-die-das",
+      "titulo": "der, die, das",
+      "nivel": "A1",
+      "puedo": ["Digo quién soy y presento a mi familia.", "Pido en un café y pago la cuenta.", "Sé cuándo «der» cambia a «den» o a «dem»."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "familie", "titulo": "Die Familie", "bajada": "la familia y cómo presentarte", "plantilla": "aleman", "items": ["de:sustantivo:Frau", "de:sustantivo:Mann", "de:sustantivo:Kind", "de:sustantivo:Mutter", "de:sustantivo:Vater", "de:frase:wie-heisst-du", "de:frase:ich-heisse-ana", "de:frase:das-ist-meine-mutter", "de:frase:wie-geht-es-dir"]},
+        {"id": "cafe", "titulo": "Im Café", "bajada": "pedir, pagar y dar las gracias", "plantilla": "aleman", "items": ["de:sustantivo:Kaffee", "de:sustantivo:Milch", "de:sustantivo:Wasser", "de:sustantivo:Kuchen", "de:sustantivo:Rechnung", "de:frase:ich-haette-gern-einen-kaffee", "de:frase:einen-tee-ohne-zucker-bitte", "de:frase:die-rechnung-bitte", "de:frase:das-ist-alles-danke"]},
+        {"id": "zu-hause", "titulo": "Zu Hause", "bajada": "el apartamento y lo que hay dentro", "plantilla": "aleman", "items": ["de:sustantivo:Wohnung", "de:sustantivo:Zimmer", "de:sustantivo:Tisch", "de:sustantivo:Küche", "de:sustantivo:Schlüssel", "de:frase:wo-ist-der-schluessel", "de:frase:ich-suche-eine-wohnung", "de:frase:das-zimmer-ist-noch-frei", "de:frase:ich-wohne-in-der-stadt"]},
+        {"id": "endungen", "titulo": "Die Endung hilft", "bajada": "saber el género por la terminación", "plantilla": "aleman", "items": ["de:sustantivo:Stadt", "de:sustantivo:Tag", "de:sustantivo:Woche", "de:sustantivo:Jahr", "de:patron:endungen", "de:frase:schoenen-tag-noch", "de:frase:bis-naechste-woche", "de:frase:ich-habe-heute-zeit", "de:frase:die-stadt-ist-nicht-gross"]},
+        {"id": "akkusativ", "titulo": "Den Kaffee, bitte", "bajada": "el objeto directo: «der» cambia a «den»", "plantilla": "aleman", "items": ["de:caso:acusativo", "de:sustantivo:Termin", "de:sustantivo:Brief", "de:sustantivo:Handy", "de:sustantivo:Tasche", "de:frase:ich-habe-heute-einen-termin", "de:frase:hast-du-den-schluessel", "de:frase:ich-nehme-den-kuchen", "de:frase:ich-kenne-den-mann-nicht"], "mezcla": ["de:patron:endungen"]},
+        {"id": "dativ", "titulo": "Mit dem Bus", "bajada": "con «mit», «nach», «aus», «helfen» y «danken»", "plantilla": "aleman", "items": ["de:caso:dativo", "de:sustantivo:Bus", "de:sustantivo:Arbeit", "de:sustantivo:Auto", "de:sustantivo:Zug", "de:frase:ich-fahre-mit-dem-bus", "de:frase:nach-der-arbeit-koche-ich", "de:frase:ich-helfe-dem-kind", "de:frase:seit-gestern-bin-ich-krank"], "mezcla": ["de:caso:acusativo"]}
+      ]
+    },
+    {
+      "id": "ich-bin-neu-hier",
+      "titulo": "Ich bin neu hier",
+      "nivel": "A1",
+      "puedo": ["Digo de dónde soy, qué idiomas hablo y a qué me dedico.", "Hago preguntas con «wo», «wann» y «warum», y de sí o no.", "Conjugo el presente sin pensarlo."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "sein", "titulo": "Ich bin, du bist", "bajada": "«sein»: ser y estar", "plantilla": "aleman", "items": ["de:patron:sein", "de:sustantivo:Name", "de:sustantivo:Land", "de:sustantivo:Sprache", "de:sustantivo:Freund", "de:frase:ich-bin-neu-hier", "de:frase:ich-komme-aus-peru", "de:frase:freut-mich-sehr", "de:frase:wir-sind-zu-hause"], "mezcla": ["de:caso:dativo"]},
+        {"id": "haben", "titulo": "Hast du Zeit?", "bajada": "«haben»: tener", "plantilla": "aleman", "items": ["de:patron:haben", "de:sustantivo:Zeit", "de:sustantivo:Bruder", "de:sustantivo:Schwester", "de:sustantivo:Geld", "de:frase:hast-du-morgen-zeit", "de:frase:ich-habe-einen-bruder", "de:frase:wir-haben-keine-zeit", "de:frase:haben-sie-ein-zimmer-frei"], "mezcla": ["de:patron:sein", "de:patron:endungen"]},
+        {"id": "praesens", "titulo": "Ich lerne Deutsch", "bajada": "el presente de los verbos regulares", "plantilla": "aleman", "items": ["de:patron:praesens", "de:sustantivo:Schule", "de:sustantivo:Lehrer", "de:sustantivo:Buch", "de:sustantivo:Wort", "de:frase:ich-lerne-seit-mai-deutsch", "de:frase:ich-arbeite-von-zu-hause", "de:frase:wo-wohnst-du-jetzt", "de:frase:wir-sprechen-zu-hause-spanisch"], "mezcla": ["de:patron:haben", "de:caso:acusativo"]},
+        {"id": "w-fragen", "titulo": "Wer? Wo? Wann?", "bajada": "preguntar quién, dónde, cuándo y por qué", "plantilla": "aleman", "items": ["de:patron:w-fragen", "de:sustantivo:Frage", "de:sustantivo:Adresse", "de:sustantivo:Problem", "de:sustantivo:Weg", "de:frase:woher-kommst-du", "de:frase:was-machst-du-beruflich", "de:frase:wie-lange-dauert-das", "de:frase:warum-lernst-du-deutsch"], "mezcla": ["de:patron:praesens", "de:caso:dativo"]},
+        {"id": "ja-nein-fragen", "titulo": "Ja, nein, doch", "bajada": "preguntas de sí o no", "plantilla": "aleman", "items": ["de:patron:ja-nein-fragen", "de:sustantivo:Kurs", "de:sustantivo:Nummer", "de:sustantivo:Fahrrad", "de:sustantivo:Computer", "de:frase:sprechen-sie-englisch", "de:frase:ist-dieser-tisch-noch-frei", "de:frase:kannst-du-das-wiederholen", "de:frase:verstehst-du-mich-nicht"], "mezcla": ["de:patron:w-fragen", "de:patron:sein"]}
+      ]
+    },
+    {
+      "id": "einkaufen",
+      "titulo": "Einkaufen und bestellen",
+      "nivel": "A1",
+      "puedo": ["Hago las compras y pregunto precios.", "Pido en un restaurante con «ich möchte».", "Sé cuándo decir «ein», «einen» o «kein»."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "ein-eine", "titulo": "Ein Brot, eine Banane", "bajada": "«ein» y «eine»: un y una", "plantilla": "aleman", "items": ["de:patron:ein-eine", "de:sustantivo:Brot", "de:sustantivo:Apfel", "de:sustantivo:Banane", "de:sustantivo:Ei", "de:frase:ich-nehme-ein-brot", "de:frase:das-ist-eine-gute-idee", "de:frase:was-kostet-ein-kaffee", "de:frase:sonst-noch-etwas"], "mezcla": ["de:patron:ja-nein-fragen", "de:patron:haben"]},
+        {"id": "einen", "titulo": "Ich nehme einen Salat", "bajada": "«un» masculino como objeto: «einen»", "plantilla": "aleman", "items": ["de:patron:einen", "de:sustantivo:Supermarkt", "de:sustantivo:Käse", "de:sustantivo:Flasche", "de:sustantivo:Tüte", "de:frase:ich-moechte-einen-tee", "de:frase:brauchen-sie-eine-tuete", "de:frase:einen-moment-bitte", "de:frase:wo-finde-ich-die-milch"], "mezcla": ["de:patron:ein-eine", "de:patron:praesens"]},
+        {"id": "kein", "titulo": "Ich esse kein Fleisch", "bajada": "«kein» y «nicht»: decir que no", "plantilla": "aleman", "items": ["de:patron:kein", "de:sustantivo:Fleisch", "de:sustantivo:Fisch", "de:sustantivo:Gemüse", "de:sustantivo:Zucker", "de:frase:ich-trinke-keinen-alkohol", "de:frase:das-ist-kein-problem", "de:frase:ich-habe-heute-keine-zeit", "de:frase:ich-verstehe-das-nicht"], "mezcla": ["de:patron:einen", "de:patron:w-fragen"]},
+        {"id": "moechten", "titulo": "Ich möchte bestellen", "bajada": "«möchten»: quiero, quisiera", "plantilla": "aleman", "items": ["de:patron:moechten", "de:sustantivo:Restaurant", "de:sustantivo:Speisekarte", "de:sustantivo:Suppe", "de:sustantivo:Salat", "de:frase:wir-moechten-jetzt-bestellen", "de:frase:moechtest-du-etwas-trinken", "de:frase:ich-moechte-mit-karte-zahlen", "de:frase:das-stimmt-so-danke"], "mezcla": ["de:patron:kein", "de:patron:ja-nein-fragen"]},
+        {"id": "plural", "titulo": "Zwei Äpfel, drei Eier", "bajada": "el plural de las palabras", "plantilla": "aleman", "items": ["de:patron:plural", "de:sustantivo:Preis", "de:sustantivo:Kasse", "de:sustantivo:Hemd", "de:sustantivo:Jacke", "de:frase:was-kostet-das-zusammen", "de:frase:das-macht-zehn-euro", "de:frase:wie-viel-kosten-die-aepfel", "de:frase:haben-sie-das-in-blau"], "mezcla": ["de:patron:moechten", "de:patron:ein-eine"]}
+      ]
+    },
+    {
+      "id": "termine",
+      "titulo": "Termine und Ämter",
+      "nivel": "A1",
+      "puedo": ["Digo la hora y cuadro una cita.", "Cuento qué puedo y qué tengo que hacer.", "Pongo el verbo en su sitio, también los que se parten en dos."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "uhrzeit", "titulo": "Wie spät ist es?", "bajada": "la hora, y la trampa de «halb»", "plantilla": "aleman", "items": ["de:patron:uhrzeit", "de:sustantivo:Uhr", "de:sustantivo:Stunde", "de:sustantivo:Pause", "de:sustantivo:Abend", "de:frase:wie-spaet-ist-es", "de:frase:es-ist-schon-halb-zehn", "de:frase:um-acht-bin-ich-da", "de:frase:bis-spaeter-schoenen-abend"], "mezcla": ["de:patron:plural", "de:patron:einen"]},
+        {"id": "zeitangaben", "titulo": "Am Montag um neun", "bajada": "«am», «um», «im»: cuándo", "plantilla": "aleman", "items": ["de:patron:zeitangaben", "de:sustantivo:Wochenende", "de:sustantivo:Geburtstag", "de:sustantivo:Urlaub", "de:sustantivo:Einladung", "de:frase:ich-habe-am-dienstag-zeit", "de:frase:geht-es-auch-um-drei", "de:frase:am-montag-kann-ich-nicht", "de:frase:wann-passt-es-dir"], "mezcla": ["de:patron:uhrzeit", "de:patron:kein"]},
+        {"id": "koennen-muessen", "titulo": "Ich muss zum Amt", "bajada": "«können» y «müssen»: poder y tener que", "plantilla": "aleman", "items": ["de:patron:koennen-muessen", "de:sustantivo:Amt", "de:sustantivo:Formular", "de:sustantivo:Unterschrift", "de:sustantivo:Ausweis", "de:frase:koennen-sie-mir-bitte-helfen", "de:frase:ich-muss-morgen-zum-amt", "de:frase:ich-kann-heute-nicht-kommen", "de:frase:was-muss-ich-mitbringen"], "mezcla": ["de:patron:zeitangaben", "de:patron:moechten"]},
+        {"id": "trennbar", "titulo": "Ich rufe dich an", "bajada": "los verbos que se parten en dos", "plantilla": "aleman", "items": ["de:patron:trennbar", "de:sustantivo:Tür", "de:sustantivo:Fenster", "de:sustantivo:Licht", "de:sustantivo:Fernseher", "de:frase:ich-rufe-dich-spaeter-an", "de:frase:kommst-du-heute-abend-mit", "de:frase:wann-kommt-der-bus-an", "de:frase:mach-bitte-das-licht-aus"], "mezcla": ["de:patron:koennen-muessen", "de:patron:plural"]},
+        {"id": "verb-zwei", "titulo": "Heute habe ich keine Zeit", "bajada": "en la frase afirmativa, el verbo va segundo", "plantilla": "aleman", "items": ["de:patron:verb-zwei", "de:sustantivo:Arzt", "de:sustantivo:Praxis", "de:sustantivo:Rezept", "de:sustantivo:Apotheke", "de:frase:heute-bleibe-ich-zu-hause", "de:frase:seit-gestern-habe-ich-fieber", "de:frase:mir-tut-der-ruecken-weh", "de:frase:wann-kann-ich-vorbeikommen"], "mezcla": ["de:patron:trennbar", "de:patron:uhrzeit"]}
+      ]
+    },
+    {
+      "id": "unterwegs",
+      "titulo": "Unterwegs",
+      "nivel": "A1",
+      "puedo": ["Pregunto cómo llegar y entiendo la respuesta.", "Digo dónde estoy y adónde voy.", "Compro un pasaje y tomo el tren correcto."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "wo", "titulo": "Wo ist der Bahnhof?", "bajada": "«im», «in der», «am»: dónde", "plantilla": "aleman", "items": ["de:patron:wo", "de:sustantivo:Bahnhof", "de:sustantivo:Straße", "de:sustantivo:Haltestelle", "de:sustantivo:Platz", "de:frase:wo-ist-die-naechste-haltestelle", "de:frase:ich-bin-schon-im-zug", "de:frase:das-ist-ganz-in-der-naehe", "de:frase:wo-sind-hier-die-toiletten"], "mezcla": ["de:patron:verb-zwei", "de:patron:zeitangaben"]},
+        {"id": "wohin", "titulo": "Nach Hause, zum Arzt", "bajada": "«nach» y «zu»: adónde", "plantilla": "aleman", "items": ["de:patron:wohin", "de:sustantivo:Flughafen", "de:sustantivo:Post", "de:sustantivo:Bank", "de:sustantivo:Markt", "de:frase:ich-gehe-jetzt-nach-hause", "de:frase:wie-komme-ich-zum-bahnhof", "de:frase:faehrt-dieser-zug-nach-koeln", "de:frase:ich-muss-zur-arbeit"], "mezcla": ["de:patron:wo", "de:patron:koennen-muessen"]},
+        {"id": "es-gibt", "titulo": "Gibt es hier ein Café?", "bajada": "«es gibt»: hay", "plantilla": "aleman", "items": ["de:patron:es-gibt", "de:sustantivo:Park", "de:sustantivo:Kino", "de:sustantivo:Museum", "de:sustantivo:Brücke", "de:frase:gibt-es-hier-ein-caf", "de:frase:hier-gibt-es-alles", "de:frase:was-gibt-es-zu-essen", "de:frase:es-gibt-keinen-kaffee-mehr"], "mezcla": ["de:patron:wohin", "de:patron:trennbar"]},
+        {"id": "imperativ", "titulo": "Gehen Sie geradeaus", "bajada": "pedir, mandar y dar indicaciones", "plantilla": "aleman", "items": ["de:patron:imperativ", "de:sustantivo:Ampel", "de:sustantivo:Kreuzung", "de:sustantivo:Karte", "de:sustantivo:Eingang", "de:frase:gehen-sie-immer-geradeaus", "de:frase:nehmen-sie-die-zweite-strasse-links", "de:frase:bitte-warten-sie-hier", "de:frase:fahr-bitte-nicht-so-schnell"], "mezcla": ["de:patron:es-gibt", "de:patron:verb-zwei"]},
+        {"id": "wo-wohin", "titulo": "In die Stadt, in der Stadt", "bajada": "adónde vas y dónde estás", "plantilla": "aleman", "items": ["de:patron:wo-wohin", "de:sustantivo:Fahrkarte", "de:sustantivo:Gleis", "de:sustantivo:Verspätung", "de:sustantivo:Fahrer", "de:frase:eine-fahrkarte-nach-bonn-bitte", "de:frase:wo-muss-ich-umsteigen", "de:frase:wann-kommt-der-naechste-bus", "de:frase:ich-gehe-heute-ins-museum"], "mezcla": ["de:patron:imperativ", "de:patron:wo"]}
+      ]
+    },
+    {
+      "id": "alltag",
+      "titulo": "Mein Alltag",
+      "nivel": "A1",
+      "puedo": ["Cuento mi día, de la mañana a la noche.", "Hablo de mi familia y de mis cosas.", "No confundo «mich» con «mir»."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "possessiv", "titulo": "Meine Familie", "bajada": "«mein», «dein», «sein», «ihr»: de quién es", "plantilla": "aleman", "items": ["de:patron:possessiv", "de:sustantivo:Familie", "de:sustantivo:Sohn", "de:sustantivo:Tochter", "de:sustantivo:Hund", "de:sustantivo:Katze", "de:frase:meine-eltern-wohnen-in-peru", "de:frase:wie-alt-ist-dein-sohn", "de:frase:unser-hund-ist-schon-sehr-alt", "de:frase:ist-das-ihr-hund"], "mezcla": ["de:patron:wo-wohin", "de:patron:wohin"]},
+        {"id": "vokalwechsel", "titulo": "Er fährt, sie liest", "bajada": "los verbos que cambian la vocal", "plantilla": "aleman", "items": ["de:patron:vokalwechsel", "de:sustantivo:Frühstück", "de:sustantivo:Zeitung", "de:sustantivo:Film", "de:sustantivo:Bett", "de:frase:was-isst-du-gern", "de:frase:er-schlaeft-bis-zehn-uhr", "de:frase:sprichst-du-ein-bisschen-deutsch", "de:frase:wann-faehrt-der-letzte-bus"], "mezcla": ["de:patron:possessiv", "de:patron:es-gibt"]},
+        {"id": "zeit-ort", "titulo": "Ich gehe um acht zur Arbeit", "bajada": "primero cuándo, después dónde", "plantilla": "aleman", "items": ["de:patron:zeit-ort", "de:sustantivo:Wäsche", "de:sustantivo:Müll", "de:sustantivo:Kühlschrank", "de:sustantivo:Geschirr", "de:frase:ich-stehe-immer-frueh-auf", "de:frase:ich-gehe-um-elf-ins-bett", "de:frase:am-wochenende-schlafe-ich-lange", "de:frase:wie-oft-machst-du-sport"], "mezcla": ["de:patron:vokalwechsel", "de:patron:imperativ"]},
+        {"id": "akkusativpronomen", "titulo": "Ich verstehe dich", "bajada": "«mich», «dich», «ihn»: me, te, lo", "plantilla": "aleman", "items": ["de:patron:akkusativpronomen", "de:sustantivo:Nachricht", "de:sustantivo:Bild", "de:sustantivo:Anruf", "de:sustantivo:Gast", "de:frase:ich-hole-dich-am-bahnhof-ab", "de:frase:kennst-du-ihn-gut", "de:frase:wir-laden-euch-ein", "de:frase:ich-brauche-es-heute-noch"], "mezcla": ["de:patron:zeit-ort", "de:patron:wo-wohin"]},
+        {"id": "dativpronomen", "titulo": "Das gefällt mir", "bajada": "«mir», «dir», «ihm»: a mí, a ti, a él", "plantilla": "aleman", "items": ["de:patron:dativpronomen", "de:sustantivo:Geschenk", "de:sustantivo:Hilfe", "de:sustantivo:Blume", "de:sustantivo:Idee", "de:frase:das-gefaellt-mir-sehr", "de:frase:es-tut-mir-leid", "de:frase:kannst-du-mir-das-erklaeren", "de:frase:das-fahrrad-gehoert-mir"], "mezcla": ["de:patron:akkusativpronomen", "de:patron:possessiv"]}
+      ]
+    },
+    {
+      "id": "gestern",
+      "titulo": "Gestern",
+      "nivel": "A2",
+      "puedo": ["Cuento qué hice ayer y el fin de semana.", "Hablo de un viaje: adónde fui, cómo estuvo y qué comí.", "Digo «era», «estaba» y «tenía»."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "war-hatte", "titulo": "Es war schön", "bajada": "«war» y «hatte»: era, estaba, tenía", "plantilla": "aleman", "items": ["de:patron:war-hatte", "de:sustantivo:Wetter", "de:sustantivo:Regen", "de:sustantivo:Sonne", "de:sustantivo:Party", "de:frase:wie-war-dein-wochenende", "de:frase:es-war-sehr-schoen", "de:frase:ich-hatte-keine-zeit", "de:frase:am-samstag-waren-wir-im-kino"], "mezcla": ["de:patron:dativpronomen", "de:patron:vokalwechsel"]},
+        {"id": "perfekt", "titulo": "Ich habe gearbeitet", "bajada": "contar lo que hiciste", "plantilla": "aleman", "items": ["de:patron:perfekt", "de:sustantivo:Musik", "de:sustantivo:Spiel", "de:sustantivo:Konzert", "de:sustantivo:Ausflug", "de:frase:wir-haben-viel-gelacht", "de:frase:ich-habe-den-ganzen-tag-gearbeitet", "de:frase:wir-haben-zusammen-gekocht", "de:frase:das-habe-ich-nicht-gesagt"], "mezcla": ["de:patron:war-hatte", "de:patron:zeit-ort"]},
+        {"id": "starke-verben", "titulo": "Hast du schon gegessen?", "bajada": "participios que terminan en «-en»", "plantilla": "aleman", "items": ["de:patron:starke-verben", "de:sustantivo:Topf", "de:sustantivo:Löffel", "de:sustantivo:Gabel", "de:sustantivo:Messer", "de:sustantivo:Glas", "de:frase:hast-du-schon-gegessen", "de:frase:ich-habe-das-nicht-gesehen", "de:frase:ich-habe-meine-brille-gefunden", "de:frase:ich-habe-gut-geschlafen"], "mezcla": ["de:patron:perfekt", "de:patron:akkusativpronomen"]},
+        {"id": "perfekt-sein", "titulo": "Ich bin nach Rom geflogen", "bajada": "los verbos de movimiento van con «sein»", "plantilla": "aleman", "items": ["de:patron:perfekt-sein", "de:sustantivo:Reise", "de:sustantivo:Koffer", "de:sustantivo:Hotel", "de:sustantivo:Flugzeug", "de:frase:ich-bin-zu-fuss-gekommen", "de:frase:wann-bist-du-angekommen", "de:frase:wir-sind-frueh-aufgestanden", "de:frase:wie-war-die-reise"], "mezcla": ["de:patron:starke-verben", "de:patron:dativpronomen"]},
+        {"id": "ohne-ge", "titulo": "Das habe ich vergessen", "bajada": "participios sin «ge-»", "plantilla": "aleman", "items": ["de:patron:ohne-ge", "de:sustantivo:Vertrag", "de:sustantivo:Paket", "de:sustantivo:Passwort", "de:sustantivo:Antwort", "de:frase:das-habe-ich-total-vergessen", "de:frase:hast-du-mich-angerufen", "de:frase:ich-habe-kein-wort-verstanden", "de:frase:wir-haben-schon-bezahlt"], "mezcla": ["de:patron:perfekt-sein", "de:patron:war-hatte"]}
+      ]
+    },
+    {
+      "id": "arbeit",
+      "titulo": "Arbeit und Pläne",
+      "nivel": "A2",
+      "puedo": ["Cuento dónde trabajo, desde cuándo y qué hago.", "Digo por qué, con «weil» y con «denn».", "Hablo de lo que quiero, debo y puedo hacer."],
+      "sabes": {"vista": "lista"},
+      "lecciones": [
+        {"id": "und-aber", "titulo": "Und, aber, oder, denn", "bajada": "unir dos oraciones sin mover el verbo", "plantilla": "aleman", "items": ["de:patron:und-aber", "de:sustantivo:Büro", "de:sustantivo:Chef", "de:sustantivo:Firma", "de:sustantivo:Kollegin", "de:frase:ich-arbeite-gern-im-team", "de:frase:das-ist-viel-aber-es-geht", "de:frase:wann-hast-du-heute-feierabend", "de:frase:morgen-bin-ich-nicht-im-buero"], "mezcla": ["de:patron:ohne-ge", "de:patron:perfekt"]},
+        {"id": "weil", "titulo": "Weil ich hier arbeite", "bajada": "con «weil», el verbo se va al final", "plantilla": "aleman", "items": ["de:patron:weil", "de:sustantivo:Stelle", "de:sustantivo:Bewerbung", "de:sustantivo:Lebenslauf", "de:sustantivo:Gespräch", "de:frase:ich-suche-eine-neue-stelle", "de:frase:warum-moechten-sie-hier-arbeiten", "de:frase:weil-mir-die-arbeit-gefaellt", "de:frase:wir-melden-uns-bei-ihnen"], "mezcla": ["de:patron:und-aber", "de:patron:starke-verben"]},
+        {"id": "wollen-sollen", "titulo": "Was willst du machen?", "bajada": "querer, deber y tener permiso", "plantilla": "aleman", "items": ["de:patron:wollen-sollen", "de:sustantivo:Aufgabe", "de:sustantivo:Projekt", "de:sustantivo:Plan", "de:sustantivo:Fehler", "de:frase:was-willst-du-spaeter-machen", "de:frase:darf-ich-sie-etwas-fragen", "de:frase:soll-ich-dir-helfen", "de:frase:darf-ich-heute-frueher-gehen"], "mezcla": ["de:patron:weil", "de:patron:perfekt-sein"]},
+        {"id": "seit", "titulo": "Seit zwei Jahren", "bajada": "desde cuándo: «seit» con presente", "plantilla": "aleman", "items": ["de:patron:seit", "de:sustantivo:Erfahrung", "de:sustantivo:Ausbildung", "de:sustantivo:Beruf", "de:sustantivo:Studium", "de:frase:seit-wann-lernst-du-deutsch", "de:frase:ich-bin-seit-zwei-jahren-hier", "de:frase:ab-montag-arbeite-ich-wieder", "de:frase:ich-habe-vor-kurzem-angefangen"], "mezcla": ["de:patron:wollen-sollen", "de:patron:ohne-ge"]},
+        {"id": "gern-lieber", "titulo": "Ich lerne gern Deutsch", "bajada": "me gusta, prefiero, lo que más", "plantilla": "aleman", "items": ["de:patron:gern-lieber", "de:sustantivo:Team", "de:sustantivo:Besprechung", "de:sustantivo:Vorschlag", "de:sustantivo:Ergebnis", "de:frase:ich-arbeite-lieber-allein", "de:frase:was-machst-du-am-liebsten", "de:frase:herzlichen-glueckwunsch-zum-neuen-job", "de:frase:ich-moechte-gern-weiterlernen"], "mezcla": ["de:patron:seit", "de:patron:und-aber"]}
+      ]
+    }
+  ]
+}

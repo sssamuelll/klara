@@ -19,12 +19,15 @@ import { apiBase } from "../lib/apiBase";
 import { languageLabel } from "../lib/languages";
 import {
   AUTO_AVANCE_MS,
+  balanceTanteo,
   ENTRADA_MIN_MS,
+  esperaDe,
   etiquetaItem,
   inicialSesion,
   necesita,
   porReforzar,
   sesionReducer,
+  sigueSolo,
   type Marca,
 } from "../lib/sesion";
 import { speak, stop, unlockAudio } from "../lib/tts";
@@ -164,11 +167,12 @@ export default function Sesion(): JSX.Element {
   };
 
   // Si acertó todo, sigue solo.
+  const espera = sigueSolo(estado) ? esperaDe(estado.cola[estado.idx]) : null;
   useEffect(() => {
-    if (estado.fase !== "resultado" || !estado.todoBien) return;
-    const id = window.setTimeout(() => dispatch({ tipo: "seguir" }), AUTO_AVANCE_MS);
+    if (espera === null) return;
+    const id = window.setTimeout(() => dispatch({ tipo: "seguir" }), espera);
     return () => window.clearTimeout(id);
-  }, [estado.fase, estado.todoBien, estado.idx]);
+  }, [espera, estado.idx]);
 
   // Al salir de la pantalla, que no siga sonando nada ni se pida nada después.
   useEffect(() => {
@@ -329,6 +333,8 @@ export default function Sesion(): JSX.Element {
 
   if (estado.fase === "fin") {
     const reforzar = porReforzar(estado);
+    const tanteo = balanceTanteo(estado);
+    const nombrar = (item: string) => etiquetaItem(item, sesion?.etiquetas);
     const filas = Object.entries(estado.resumen);
     const hechas = estado.cola.length - estado.saltadas.length;
     return (
@@ -346,12 +352,16 @@ export default function Sesion(): JSX.Element {
               </h1>
               <p className="k-hero__dek">{t("sesion.fin.resumen", { count: hechas })}</p>
             </header>
+            {tanteo && <p className="k-note">{t("sesion.fin.tanteo", tanteo)}</p>}
             {filas.length > 0 && (
               <ul>
                 {filas.map(([item, facetas]) => (
                   <li key={item}>
                     <div className="k-row k-row--quiet">
-                      <span className="k-row__title" lang={idioma}>{etiquetaItem(item)}</span>
+                      {/* Las reglas se titulan en español; lo demás es la palabra o la frase del idioma. */}
+                      <span className="k-row__title" lang={/^de:(caso|patron):/.test(item) ? undefined : idioma}>
+                        {nombrar(item)}
+                      </span>
                       <span className="k-row__meta">
                         {(Object.entries(facetas) as [Faceta, Marca][])
                           .map(([f, m]) => `${t(`sesion.faceta.${f}`)} ${t(`sesion.marca.${m}`)}`)
@@ -363,7 +373,7 @@ export default function Sesion(): JSX.Element {
               </ul>
             )}
             {reforzar.length > 0 && (
-              <p className="k-note">{t("sesion.fin.reforzar", { items: reforzar.map(etiquetaItem).join(", ") })}</p>
+              <p className="k-note">{t("sesion.fin.reforzar", { items: reforzar.map(nombrar).join(" · ") })}</p>
             )}
             {manana !== null && <p className="k-note">{t("sesion.fin.manana", { count: manana })}</p>}
             {cierreFallido && (
@@ -402,6 +412,11 @@ export default function Sesion(): JSX.Element {
   const total = estado.cola.length;
   const titulo = `${nombre} · ${sesion?.leccion?.titulo ?? t("sesion.repaso")}`;
   const modo = actividad.repaso ? t("sesion.modo.repaso") : t(`sesion.modo.${actividad.modo}`);
+  // Adivinar mal antes de aprender no es un error que corregir: el dock no lo llama así.
+  const veredicto =
+    actividad.modo === "tantear"
+      ? t(estado.todoBien ? "sesion.tanteo.si" : "sesion.tanteo.no")
+      : t(estado.todoBien ? "sesion.bien" : "sesion.mira");
 
   return (
     <div className="k-app">
@@ -450,7 +465,7 @@ export default function Sesion(): JSX.Element {
       <div className="k-dock">
         <div className="k-dock__status">
           <p className="k-cap k-cap--center" role="status">
-            {estado.fase === "resultado" ? (estado.todoBien ? t("sesion.bien") : t("sesion.mira")) : ""}
+            {estado.fase === "resultado" ? veredicto : ""}
           </p>
         </div>
         <div className="k-wrap">
@@ -458,7 +473,7 @@ export default function Sesion(): JSX.Element {
             <button type="button" className="k-btn k-btn--lg k-btn--block" onClick={presentarListo}>
               {t("sesion.ahoraTu")} <span className="k-btn__arrow" aria-hidden="true">→</span>
             </button>
-          ) : estado.fase === "resultado" && !estado.todoBien ? (
+          ) : estado.fase === "resultado" && !sigueSolo(estado) ? (
             <button type="button" className="k-btn k-btn--lg k-btn--block" onClick={() => dispatch({ tipo: "seguir" })}>
               {t("sesion.seguir")} <span className="k-btn__arrow" aria-hidden="true">→</span>
             </button>

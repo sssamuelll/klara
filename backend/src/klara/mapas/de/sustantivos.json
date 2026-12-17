@@ -1,0 +1,1956 @@
+{
+  "sustantivos": [
+    {
+      "palabra": "Frau",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la mujer",
+      "nota": "*Frau* también es «señora» y «esposa»: *Frau Weber*, *meine Frau*.",
+      "frases": [
+        {"de": "___ Frau heißt Ana.", "es": "La mujer se llama Ana."},
+        {"de": "___ Frau wohnt hier.", "es": "La mujer vive aquí."},
+        {"de": "Ich kenne ___ Frau.", "es": "Conozco a la mujer.", "caso": "acusativo", "rige": "kennen"},
+        {"de": "Ich helfe ___ Frau.", "es": "Ayudo a la mujer.", "caso": "dativo", "rige": "helfen"}
+      ]
+    },
+    {
+      "palabra": "Mann",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el hombre",
+      "nota": "*Mann* también es «esposo»: *mein Mann*.",
+      "frases": [
+        {"de": "___ Mann heißt Paul.", "es": "El hombre se llama Paul."},
+        {"de": "___ Mann arbeitet heute.", "es": "El hombre trabaja hoy."},
+        {"de": "Ich sehe ___ Mann nicht.", "es": "No veo al hombre.", "caso": "acusativo", "rige": "sehen"},
+        {"de": "Wir helfen ___ Mann.", "es": "Ayudamos al hombre.", "caso": "dativo", "rige": "helfen"}
+      ]
+    },
+    {
+      "palabra": "Kind",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el niño",
+      "nota": "*das Kind* vale para un niño y para una niña.",
+      "frases": [
+        {"de": "___ Kind schläft schon.", "es": "El niño ya duerme."},
+        {"de": "___ Kind ist klein.", "es": "El niño es pequeño."},
+        {"de": "Die Mutter sucht ___ Kind.", "es": "La mamá busca al niño.", "caso": "acusativo", "rige": "suchen"},
+        {"de": "Ich spiele mit ___ Kind.", "es": "Juego con el niño.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Mutter",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la mamá",
+      "frases": [
+        {"de": "___ Mutter ist zu Hause.", "es": "La mamá está en casa."},
+        {"de": "___ Mutter kocht heute.", "es": "La mamá cocina hoy."},
+        {"de": "Das Kind fragt ___ Mutter.", "es": "El niño le pregunta a la mamá.", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Das Kind dankt ___ Mutter.", "es": "El niño le da las gracias a la mamá.", "caso": "dativo", "rige": "danken"}
+      ]
+    },
+    {
+      "palabra": "Vater",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el papá",
+      "frases": [
+        {"de": "___ Vater liest viel.", "es": "El papá lee mucho."},
+        {"de": "___ Vater kommt später.", "es": "El papá viene más tarde."},
+        {"de": "Fragst du ___ Vater?", "es": "¿Le preguntas al papá?", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Die Mutter spricht mit ___ Vater.", "es": "La mamá habla con el papá.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Kaffee",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el café",
+      "nota": "Muchas bebidas son masculinas: *der Tee*, *der Saft*, *der Wein*. Pero *die Milch* y *das Wasser*, no.",
+      "frases": [
+        {"de": "___ Kaffee ist heiß.", "es": "El café está caliente."},
+        {"de": "___ Kaffee schmeckt gut.", "es": "El café sabe bien."},
+        {"de": "Ich trinke ___ Kaffee gleich.", "es": "Me tomo el café enseguida.", "caso": "acusativo", "rige": "trinken"}
+      ]
+    },
+    {
+      "palabra": "Milch",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la leche",
+      "frases": [
+        {"de": "___ Milch ist kalt.", "es": "La leche está fría."},
+        {"de": "___ Milch steht auf dem Tisch.", "es": "La leche está en la mesa."},
+        {"de": "Ich brauche ___ Milch für den Kaffee.", "es": "Necesito la leche para el café.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Wasser",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el agua",
+      "nota": "Es neutro, como *das Bier*. Muchas otras bebidas son masculinas.",
+      "frases": [
+        {"de": "___ Wasser ist warm.", "es": "El agua está tibia."},
+        {"de": "___ Wasser kommt sofort.", "es": "El agua viene enseguida."},
+        {"de": "Das Kind trinkt ___ Wasser.", "es": "El niño se toma el agua.", "caso": "acusativo", "rige": "trinken"}
+      ]
+    },
+    {
+      "palabra": "Kuchen",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la torta",
+      "frases": [
+        {"de": "___ Kuchen ist sehr süß.", "es": "La torta está muy dulce."},
+        {"de": "___ Kuchen kostet drei Euro.", "es": "La torta cuesta tres euros."},
+        {"de": "Ich nehme ___ Kuchen.", "es": "Voy a pedir la torta.", "caso": "acusativo", "rige": "nehmen"}
+      ]
+    },
+    {
+      "palabra": "Rechnung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la cuenta",
+      "nota": "Todo lo que termina en *-ung* es femenino.",
+      "frases": [
+        {"de": "___ Rechnung kommt gleich.", "es": "La cuenta viene enseguida."},
+        {"de": "___ Rechnung stimmt nicht.", "es": "La cuenta no cuadra."},
+        {"de": "Ich bezahle ___ Rechnung.", "es": "Pago la cuenta.", "caso": "acusativo", "rige": "bezahlen"}
+      ]
+    },
+    {
+      "palabra": "Wohnung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el apartamento",
+      "nota": "Termina en *-ung*: femenino, aunque en español sea «el apartamento».",
+      "frases": [
+        {"de": "___ Wohnung ist groß.", "es": "El apartamento es grande."},
+        {"de": "___ Wohnung hat zwei Zimmer.", "es": "El apartamento tiene dos cuartos."},
+        {"de": "Kann ich ___ Wohnung sehen?", "es": "¿Puedo ver el apartamento?", "caso": "acusativo", "rige": "sehen"},
+        {"de": "Was ist mit ___ Wohnung?", "es": "¿Qué pasa con el apartamento?", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Zimmer",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el cuarto",
+      "frases": [
+        {"de": "___ Zimmer ist klein, aber hell.", "es": "El cuarto es pequeño, pero luminoso."},
+        {"de": "___ Zimmer ist teuer.", "es": "El cuarto es caro."},
+        {"de": "Ich nehme ___ Zimmer.", "es": "Me quedo con el cuarto.", "caso": "acusativo", "rige": "nehmen"}
+      ]
+    },
+    {
+      "palabra": "Tisch",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la mesa",
+      "frases": [
+        {"de": "___ Tisch ist neu.", "es": "La mesa es nueva."},
+        {"de": "___ Tisch steht am Fenster.", "es": "La mesa está junto a la ventana."},
+        {"de": "Wir kaufen ___ Tisch.", "es": "Compramos la mesa.", "caso": "acusativo", "rige": "kaufen"}
+      ]
+    },
+    {
+      "palabra": "Küche",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la cocina",
+      "nota": "Casi todo lo que termina en *-e* es femenino.",
+      "frases": [
+        {"de": "___ Küche ist sauber.", "es": "La cocina está limpia."},
+        {"de": "___ Küche hat kein Fenster.", "es": "La cocina no tiene ventana."},
+        {"de": "Heute putze ich ___ Küche.", "es": "Hoy limpio la cocina.", "caso": "acusativo", "rige": "putzen"},
+        {"de": "Er kommt aus ___ Küche.", "es": "Él sale de la cocina.", "caso": "dativo", "rige": "aus"}
+      ]
+    },
+    {
+      "palabra": "Schlüssel",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la llave",
+      "frases": [
+        {"de": "___ Schlüssel ist weg.", "es": "La llave no aparece."},
+        {"de": "___ Schlüssel liegt auf dem Tisch.", "es": "La llave está en la mesa."},
+        {"de": "Ich suche ___ Schlüssel.", "es": "Busco la llave.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Stadt",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la ciudad",
+      "frases": [
+        {"de": "___ Stadt ist schön.", "es": "La ciudad es bonita."},
+        {"de": "___ Stadt ist sehr laut.", "es": "La ciudad es muy ruidosa."},
+        {"de": "Ich kenne ___ Stadt noch nicht.", "es": "Todavía no conozco la ciudad.", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Tag",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el día",
+      "nota": "Los días de la semana, los meses y las estaciones son masculinos: *der Montag*, *der Mai*, *der Sommer*.",
+      "frases": [
+        {"de": "___ Tag war lang.", "es": "El día fue largo."},
+        {"de": "___ Tag beginnt um sieben.", "es": "El día empieza a las siete."},
+        {"de": "Wir genießen ___ Tag.", "es": "Disfrutamos el día.", "caso": "acusativo", "rige": "genießen"}
+      ]
+    },
+    {
+      "palabra": "Woche",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la semana",
+      "nota": "Casi todo lo que termina en *-e* es femenino.",
+      "frases": [
+        {"de": "___ Woche hat sieben Tage.", "es": "La semana tiene siete días."},
+        {"de": "___ Woche war gut.", "es": "La semana fue buena."},
+        {"de": "Wir planen ___ Woche.", "es": "Planificamos la semana.", "caso": "acusativo", "rige": "planen"}
+      ]
+    },
+    {
+      "palabra": "Jahr",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el año",
+      "frases": [
+        {"de": "___ Jahr ist fast vorbei.", "es": "El año ya casi termina."},
+        {"de": "___ Jahr hat zwölf Monate.", "es": "El año tiene doce meses."}
+      ]
+    },
+    {
+      "palabra": "Termin",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la cita",
+      "frases": [
+        {"de": "___ Termin ist um neun.", "es": "La cita es a las nueve."},
+        {"de": "___ Termin dauert eine Stunde.", "es": "La cita dura una hora."},
+        {"de": "Ich brauche ___ Termin wirklich.", "es": "De verdad necesito la cita.", "caso": "acusativo", "rige": "brauchen"},
+        {"de": "Nach ___ Termin esse ich etwas.", "es": "Después de la cita como algo.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Brief",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la carta",
+      "frases": [
+        {"de": "___ Brief kommt vom Amt.", "es": "La carta viene de la oficina pública."},
+        {"de": "___ Brief ist für dich.", "es": "La carta es para ti."},
+        {"de": "Ich lese ___ Brief.", "es": "Leo la carta.", "caso": "acusativo", "rige": "lesen"},
+        {"de": "Was mache ich mit ___ Brief?", "es": "¿Qué hago con la carta?", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Handy",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el celular",
+      "frases": [
+        {"de": "___ Handy ist aus.", "es": "El celular está apagado."},
+        {"de": "___ Handy klingelt.", "es": "El celular está sonando."},
+        {"de": "Er sucht ___ Handy.", "es": "Él busca el celular.", "caso": "acusativo", "rige": "suchen"},
+        {"de": "Ich bezahle mit ___ Handy.", "es": "Pago con el celular.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Tasche",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el bolso",
+      "nota": "Casi todo lo que termina en *-e* es femenino, aunque en español sea «el bolso».",
+      "frases": [
+        {"de": "___ Tasche ist schwer.", "es": "El bolso está pesado."},
+        {"de": "___ Tasche gehört mir.", "es": "El bolso es mío."},
+        {"de": "Ich finde ___ Tasche nicht.", "es": "No encuentro el bolso.", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Bus",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el autobús",
+      "frases": [
+        {"de": "___ Bus kommt in fünf Minuten.", "es": "El autobús llega en cinco minutos."},
+        {"de": "___ Bus ist voll.", "es": "El autobús está lleno."},
+        {"de": "Wir nehmen ___ Bus.", "es": "Tomamos el autobús.", "caso": "acusativo", "rige": "nehmen"},
+        {"de": "Sie kommt mit ___ Bus.", "es": "Ella viene en el autobús.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Arbeit",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el trabajo",
+      "frases": [
+        {"de": "___ Arbeit macht Spaß.", "es": "El trabajo es divertido."},
+        {"de": "___ Arbeit beginnt um acht.", "es": "El trabajo empieza a las ocho."},
+        {"de": "Ich finde ___ Arbeit interessant.", "es": "El trabajo me parece interesante.", "caso": "acusativo", "rige": "finden"},
+        {"de": "Nach ___ Arbeit gehe ich nach Hause.", "es": "Después del trabajo me voy a casa.", "caso": "dativo", "rige": "nach"},
+        {"de": "Er kommt von ___ Arbeit.", "es": "Él viene del trabajo.", "caso": "dativo", "rige": "von"}
+      ]
+    },
+    {
+      "palabra": "Auto",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el carro",
+      "frases": [
+        {"de": "___ Auto ist alt.", "es": "El carro es viejo."},
+        {"de": "___ Auto steht vor dem Haus.", "es": "El carro está frente a la casa."},
+        {"de": "Er kauft ___ Auto.", "es": "Él compra el carro.", "caso": "acusativo", "rige": "kaufen"},
+        {"de": "Wir fahren mit ___ Auto.", "es": "Vamos en el carro.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Zug",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el tren",
+      "frases": [
+        {"de": "___ Zug hat Verspätung.", "es": "El tren está retrasado."},
+        {"de": "___ Zug ist pünktlich.", "es": "El tren llega a tiempo."},
+        {"de": "Ich nehme ___ Zug um acht.", "es": "Tomo el tren de las ocho.", "caso": "acusativo", "rige": "nehmen"},
+        {"de": "Der Mann steigt aus ___ Zug.", "es": "El hombre se baja del tren.", "caso": "dativo", "rige": "aus"}
+      ]
+    },
+    {
+      "palabra": "Name",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el nombre",
+      "nota": "Termina en *-e*, pero es masculino: una de las pocas excepciones.",
+      "frases": [
+        {"de": "___ Name ist richtig.", "es": "El nombre está bien."},
+        {"de": "___ Name steht an der Tür.", "es": "El nombre está en la puerta."},
+        {"de": "___ Name ist sehr lang.", "es": "El nombre es muy largo."}
+      ]
+    },
+    {
+      "palabra": "Land",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el país",
+      "frases": [
+        {"de": "___ Land ist groß.", "es": "El país es grande."},
+        {"de": "___ Land hat viele Berge.", "es": "El país tiene muchas montañas."},
+        {"de": "Ich kenne ___ Land gut.", "es": "Conozco bien el país.", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Sprache",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el idioma",
+      "nota": "Casi todo lo que termina en *-e* es femenino, aunque en español sea «el idioma».",
+      "frases": [
+        {"de": "___ Sprache ist schwer.", "es": "El idioma es difícil."},
+        {"de": "___ Sprache klingt schön.", "es": "El idioma suena bonito."},
+        {"de": "Ich lerne ___ Sprache gern.", "es": "Me gusta aprender el idioma.", "caso": "acusativo", "rige": "lernen"}
+      ]
+    },
+    {
+      "palabra": "Freund",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el amigo",
+      "nota": "*mein Freund* también puede ser «mi novio».",
+      "frases": [
+        {"de": "___ Freund kommt aus Chile.", "es": "El amigo es de Chile."},
+        {"de": "___ Freund wartet draußen.", "es": "El amigo espera afuera."},
+        {"de": "Ich besuche ___ Freund.", "es": "Visito al amigo.", "caso": "acusativo", "rige": "besuchen"},
+        {"de": "Ich helfe ___ Freund.", "es": "Ayudo al amigo.", "caso": "dativo", "rige": "helfen"}
+      ]
+    },
+    {
+      "palabra": "Zeit",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el tiempo",
+      "frases": [
+        {"de": "___ Zeit ist um.", "es": "Se acabó el tiempo."},
+        {"de": "___ Zeit vergeht schnell.", "es": "El tiempo pasa rápido."},
+        {"de": "Wir nutzen ___ Zeit.", "es": "Aprovechamos el tiempo.", "caso": "acusativo", "rige": "nutzen"}
+      ]
+    },
+    {
+      "palabra": "Bruder",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el hermano",
+      "frases": [
+        {"de": "___ Bruder studiert noch.", "es": "El hermano todavía estudia."},
+        {"de": "___ Bruder ist älter.", "es": "El hermano es mayor."},
+        {"de": "Kennst du ___ Bruder?", "es": "¿Conoces al hermano?", "caso": "acusativo", "rige": "kennen"},
+        {"de": "Sie antwortet ___ Bruder.", "es": "Ella le responde al hermano.", "caso": "dativo", "rige": "antworten"}
+      ]
+    },
+    {
+      "palabra": "Schwester",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la hermana",
+      "frases": [
+        {"de": "___ Schwester ist Ärztin.", "es": "La hermana es médica."},
+        {"de": "___ Schwester wohnt in Wien.", "es": "La hermana vive en Viena."},
+        {"de": "Er fragt ___ Schwester.", "es": "Él le pregunta a la hermana.", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Er hilft ___ Schwester.", "es": "Él ayuda a la hermana.", "caso": "dativo", "rige": "helfen"}
+      ]
+    },
+    {
+      "palabra": "Geld",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el dinero",
+      "frases": [
+        {"de": "___ Geld ist weg.", "es": "El dinero no aparece."},
+        {"de": "___ Geld reicht für heute.", "es": "El dinero alcanza para hoy."},
+        {"de": "Ich brauche ___ Geld heute.", "es": "Necesito el dinero hoy.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Schule",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la escuela",
+      "nota": "Casi todo lo que termina en *-e* es femenino.",
+      "frases": [
+        {"de": "___ Schule beginnt um acht.", "es": "La escuela empieza a las ocho."},
+        {"de": "___ Schule ist geschlossen.", "es": "La escuela está cerrada."},
+        {"de": "Ich finde ___ Schule gut.", "es": "La escuela me parece buena.", "caso": "acusativo", "rige": "finden"},
+        {"de": "Nach ___ Schule macht er Sport.", "es": "Después de la escuela hace deporte.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Lehrer",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el profesor",
+      "nota": "Los oficios en *-er* son masculinos: *der Lehrer*. La mujer lleva *-in*: *die Lehrerin*.",
+      "frases": [
+        {"de": "___ Lehrer spricht langsam.", "es": "El profesor habla despacio."},
+        {"de": "___ Lehrer ist heute krank.", "es": "El profesor está enfermo hoy."},
+        {"de": "Ich frage ___ Lehrer.", "es": "Le pregunto al profesor.", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Wir danken ___ Lehrer.", "es": "Le damos las gracias al profesor.", "caso": "dativo", "rige": "danken"}
+      ]
+    },
+    {
+      "palabra": "Buch",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el libro",
+      "frases": [
+        {"de": "___ Buch ist spannend.", "es": "El libro es emocionante."},
+        {"de": "___ Buch gehört mir.", "es": "El libro es mío."},
+        {"de": "Ich lese ___ Buch am Abend.", "es": "Leo el libro en la noche.", "caso": "acusativo", "rige": "lesen"}
+      ]
+    },
+    {
+      "palabra": "Wort",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la palabra",
+      "frases": [
+        {"de": "___ Wort ist neu für mich.", "es": "La palabra es nueva para mí."},
+        {"de": "___ Wort hat zwei Bedeutungen.", "es": "La palabra tiene dos significados."},
+        {"de": "Ich verstehe ___ Wort nicht.", "es": "No entiendo la palabra.", "caso": "acusativo", "rige": "verstehen"}
+      ]
+    },
+    {
+      "palabra": "Frage",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la pregunta",
+      "frases": [
+        {"de": "___ Frage ist einfach.", "es": "La pregunta es fácil."},
+        {"de": "___ Frage ist gut.", "es": "La pregunta es buena."},
+        {"de": "Ich verstehe ___ Frage nicht.", "es": "No entiendo la pregunta.", "caso": "acusativo", "rige": "verstehen"}
+      ]
+    },
+    {
+      "palabra": "Adresse",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la dirección",
+      "frases": [
+        {"de": "___ Adresse ist falsch.", "es": "La dirección está mal."},
+        {"de": "___ Adresse steht im Brief.", "es": "La dirección está en la carta."},
+        {"de": "Wir brauchen ___ Adresse.", "es": "Necesitamos la dirección.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Problem",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el problema",
+      "nota": "Muchas palabras en *-em* y *-ma* son neutras: *das Problem*, *das System*, *das Thema*.",
+      "frases": [
+        {"de": "___ Problem ist klein.", "es": "El problema es pequeño."},
+        {"de": "___ Problem ist nicht neu.", "es": "El problema no es nuevo."},
+        {"de": "Ich sehe ___ Problem nicht.", "es": "No veo el problema.", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Weg",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el camino",
+      "frases": [
+        {"de": "___ Weg ist lang.", "es": "El camino es largo."},
+        {"de": "___ Weg führt durch den Park.", "es": "El camino pasa por el parque."},
+        {"de": "Kennst du ___ Weg?", "es": "¿Conoces el camino?", "caso": "acusativo", "rige": "kennen"},
+        {"de": "Ich finde ___ Weg allein.", "es": "Encuentro el camino yo solo.", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Kurs",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el curso",
+      "frases": [
+        {"de": "___ Kurs beginnt am Montag.", "es": "El curso empieza el lunes."},
+        {"de": "___ Kurs ist voll.", "es": "El curso está lleno."},
+        {"de": "Ich besuche ___ Kurs seit Mai.", "es": "Hago el curso desde mayo.", "caso": "acusativo", "rige": "besuchen"},
+        {"de": "Nach ___ Kurs trinken wir Kaffee.", "es": "Después del curso tomamos café.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Nummer",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el número",
+      "frases": [
+        {"de": "___ Nummer ist neu.", "es": "El número es nuevo."},
+        {"de": "___ Nummer steht hier.", "es": "El número está aquí."},
+        {"de": "Ich brauche ___ Nummer vom Arzt.", "es": "Necesito el número del médico.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Fahrrad",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la bicicleta",
+      "nota": "En las palabras compuestas manda la última: *das Rad*, *das Fahrrad*.",
+      "frases": [
+        {"de": "___ Fahrrad ist kaputt.", "es": "La bicicleta está dañada."},
+        {"de": "___ Fahrrad steht im Hof.", "es": "La bicicleta está en el patio."},
+        {"de": "Brauchst du ___ Fahrrad heute?", "es": "¿Necesitas la bicicleta hoy?", "caso": "acusativo", "rige": "brauchen"},
+        {"de": "Ich fahre mit ___ Fahrrad.", "es": "Voy en la bicicleta.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Computer",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la computadora",
+      "frases": [
+        {"de": "___ Computer ist langsam.", "es": "La computadora es lenta."},
+        {"de": "___ Computer ist aus.", "es": "La computadora está apagada."},
+        {"de": "Er kauft ___ Computer heute.", "es": "Él compra la computadora hoy.", "caso": "acusativo", "rige": "kaufen"},
+        {"de": "Ich arbeite mit ___ Computer.", "es": "Trabajo con la computadora.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Brot",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el pan",
+      "frases": [
+        {"de": "___ Brot ist noch warm.", "es": "El pan todavía está caliente."},
+        {"de": "___ Brot schmeckt gut.", "es": "El pan sabe bien."},
+        {"de": "Kaufst du ___ Brot?", "es": "¿Tú compras el pan?", "caso": "acusativo", "rige": "kaufen"}
+      ]
+    },
+    {
+      "palabra": "Apfel",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la manzana",
+      "frases": [
+        {"de": "___ Apfel ist rot.", "es": "La manzana es roja."},
+        {"de": "___ Apfel schmeckt süß.", "es": "La manzana sabe dulce."},
+        {"de": "Das Kind isst ___ Apfel.", "es": "El niño se come la manzana.", "caso": "acusativo", "rige": "essen"}
+      ]
+    },
+    {
+      "palabra": "Banane",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el cambur",
+      "nota": "Casi todo lo que termina en *-e* es femenino.",
+      "frases": [
+        {"de": "___ Banane ist noch grün.", "es": "El cambur todavía está verde."},
+        {"de": "___ Banane ist reif.", "es": "El cambur está maduro."},
+        {"de": "Er isst ___ Banane.", "es": "Él se come el cambur.", "caso": "acusativo", "rige": "essen"}
+      ]
+    },
+    {
+      "palabra": "Ei",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el huevo",
+      "frases": [
+        {"de": "___ Ei ist hart.", "es": "El huevo está duro."},
+        {"de": "___ Ei ist kaputt.", "es": "El huevo está roto."},
+        {"de": "Isst du ___ Ei nicht?", "es": "¿No te comes el huevo?", "caso": "acusativo", "rige": "essen"}
+      ]
+    },
+    {
+      "palabra": "Supermarkt",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el supermercado",
+      "frases": [
+        {"de": "___ Supermarkt schließt um zehn.", "es": "El supermercado cierra a las diez."},
+        {"de": "___ Supermarkt ist um die Ecke.", "es": "El supermercado está a la vuelta de la esquina."},
+        {"de": "Ich suche ___ Supermarkt.", "es": "Busco el supermercado.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Käse",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el queso",
+      "nota": "Termina en *-e*, pero es masculino: otra excepción, como *der Name*.",
+      "frases": [
+        {"de": "___ Käse kommt aus der Schweiz.", "es": "El queso es de Suiza."},
+        {"de": "___ Käse riecht stark.", "es": "El queso huele fuerte."},
+        {"de": "Er isst ___ Käse ohne Brot.", "es": "Él se come el queso sin pan.", "caso": "acusativo", "rige": "essen"}
+      ]
+    },
+    {
+      "palabra": "Flasche",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la botella",
+      "frases": [
+        {"de": "___ Flasche ist leer.", "es": "La botella está vacía."},
+        {"de": "___ Flasche ist aus Glas.", "es": "La botella es de vidrio."},
+        {"de": "Kannst du ___ Flasche öffnen?", "es": "¿Puedes abrir la botella?", "caso": "acusativo", "rige": "öffnen"}
+      ]
+    },
+    {
+      "palabra": "Tüte",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la bolsa",
+      "frases": [
+        {"de": "___ Tüte kostet zwanzig Cent.", "es": "La bolsa cuesta veinte centavos."},
+        {"de": "___ Tüte ist zu klein.", "es": "La bolsa es demasiado pequeña."},
+        {"de": "Ich brauche ___ Tüte nicht.", "es": "No necesito la bolsa.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Fleisch",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la carne",
+      "frases": [
+        {"de": "___ Fleisch ist frisch.", "es": "La carne está fresca."},
+        {"de": "___ Fleisch ist nicht billig.", "es": "La carne no es barata."},
+        {"de": "Ich schneide ___ Fleisch.", "es": "Corto la carne.", "caso": "acusativo", "rige": "schneiden"}
+      ]
+    },
+    {
+      "palabra": "Fisch",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el pescado",
+      "frases": [
+        {"de": "___ Fisch schmeckt sehr gut.", "es": "El pescado sabe muy bien."},
+        {"de": "___ Fisch kommt aus Norwegen.", "es": "El pescado viene de Noruega."},
+        {"de": "Isst du ___ Fisch?", "es": "¿Te vas a comer el pescado?", "caso": "acusativo", "rige": "essen"}
+      ]
+    },
+    {
+      "palabra": "Gemüse",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la verdura",
+      "nota": "Muchas palabras con *Ge-* son neutras: *das Gemüse*, *das Getränk* (la bebida), *das Geschenk* (el regalo).",
+      "frases": [
+        {"de": "___ Gemüse ist gesund.", "es": "La verdura es sana."},
+        {"de": "___ Gemüse kocht schon.", "es": "La verdura ya se está cocinando."},
+        {"de": "Ich kaufe ___ Gemüse auf dem Markt.", "es": "Compro la verdura en el mercado.", "caso": "acusativo", "rige": "kaufen"}
+      ]
+    },
+    {
+      "palabra": "Zucker",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el azúcar",
+      "frases": [
+        {"de": "___ Zucker steht in der Küche.", "es": "El azúcar está en la cocina."},
+        {"de": "___ Zucker ist billig.", "es": "El azúcar es barato."},
+        {"de": "Ich suche ___ Zucker.", "es": "Busco el azúcar.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Restaurant",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el restaurante",
+      "nota": "Muchas palabras que vienen del francés son neutras: *das Restaurant*, *das Hotel*, *das Büro*.",
+      "frases": [
+        {"de": "___ Restaurant ist heute voll.", "es": "El restaurante está lleno hoy."},
+        {"de": "___ Restaurant hat einen Garten.", "es": "El restaurante tiene un jardín."},
+        {"de": "Wir suchen ___ Restaurant.", "es": "Buscamos el restaurante.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Speisekarte",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el menú",
+      "frases": [
+        {"de": "___ Speisekarte ist auf Deutsch.", "es": "El menú está en alemán."},
+        {"de": "___ Speisekarte liegt auf dem Tisch.", "es": "El menú está en la mesa."},
+        {"de": "Können Sie ___ Speisekarte bringen?", "es": "¿Puede traer el menú?", "caso": "acusativo", "rige": "bringen"}
+      ]
+    },
+    {
+      "palabra": "Suppe",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la sopa",
+      "frases": [
+        {"de": "___ Suppe ist zu heiß.", "es": "La sopa está demasiado caliente."},
+        {"de": "Ist ___ Suppe vegetarisch?", "es": "¿La sopa es vegetariana?"},
+        {"de": "Ich nehme ___ Suppe.", "es": "Voy a pedir la sopa.", "caso": "acusativo", "rige": "nehmen"}
+      ]
+    },
+    {
+      "palabra": "Salat",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la ensalada",
+      "frases": [
+        {"de": "___ Salat ist sehr frisch.", "es": "La ensalada está muy fresca."},
+        {"de": "___ Salat kostet sechs Euro.", "es": "La ensalada cuesta seis euros."},
+        {"de": "Sie isst nur ___ Salat.", "es": "Ella solo se come la ensalada.", "caso": "acusativo", "rige": "essen"}
+      ]
+    },
+    {
+      "palabra": "Preis",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el precio",
+      "frases": [
+        {"de": "___ Preis ist gut.", "es": "El precio es bueno."},
+        {"de": "___ Preis steht auf der Flasche.", "es": "El precio está en la botella."},
+        {"de": "Ich finde ___ Preis zu hoch.", "es": "El precio me parece demasiado alto.", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Kasse",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la caja",
+      "frases": [
+        {"de": "___ Kasse ist hinten links.", "es": "La caja está atrás a la izquierda."},
+        {"de": "___ Kasse ist geschlossen.", "es": "La caja está cerrada."},
+        {"de": "Ich suche ___ Kasse.", "es": "Busco la caja.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Hemd",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la camisa",
+      "frases": [
+        {"de": "___ Hemd ist mir zu groß.", "es": "La camisa me queda grande."},
+        {"de": "___ Hemd kostet dreißig Euro.", "es": "La camisa cuesta treinta euros."},
+        {"de": "Ich nehme ___ Hemd in Blau.", "es": "Me llevo la camisa en azul.", "caso": "acusativo", "rige": "nehmen"}
+      ]
+    },
+    {
+      "palabra": "Jacke",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la chaqueta",
+      "frases": [
+        {"de": "___ Jacke ist warm.", "es": "La chaqueta abriga bien."},
+        {"de": "___ Jacke passt mir gut.", "es": "La chaqueta me queda bien."},
+        {"de": "Kaufst du ___ Jacke?", "es": "¿Vas a comprar la chaqueta?", "caso": "acusativo", "rige": "kaufen"}
+      ]
+    },
+    {
+      "palabra": "Uhr",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el reloj",
+      "nota": "*Uhr* también sirve para decir la hora: *Es ist acht Uhr*.",
+      "frases": [
+        {"de": "___ Uhr ist neu.", "es": "El reloj es nuevo."},
+        {"de": "___ Uhr hängt an der Wand.", "es": "El reloj está en la pared."},
+        {"de": "Er kauft ___ Uhr.", "es": "Él compra el reloj.", "caso": "acusativo", "rige": "kaufen"}
+      ]
+    },
+    {
+      "palabra": "Stunde",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la hora",
+      "nota": "*Stunde* es lo que dura: sesenta minutos. La hora del reloj se dice con *Uhr*.",
+      "frases": [
+        {"de": "___ Stunde kostet vierzig Euro.", "es": "La hora cuesta cuarenta euros."},
+        {"de": "___ Stunde ist gleich vorbei.", "es": "La hora ya casi se acaba."},
+        {"de": "Ich bezahle ___ Stunde extra.", "es": "Pago la hora aparte.", "caso": "acusativo", "rige": "bezahlen"}
+      ]
+    },
+    {
+      "palabra": "Pause",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el descanso",
+      "frases": [
+        {"de": "___ Pause dauert zehn Minuten.", "es": "El descanso dura diez minutos."},
+        {"de": "___ Pause ist zu kurz.", "es": "El descanso es demasiado corto."},
+        {"de": "Wir brauchen ___ Pause wirklich.", "es": "De verdad necesitamos el descanso.", "caso": "acusativo", "rige": "brauchen"},
+        {"de": "Nach ___ Pause geht es weiter.", "es": "Después del descanso seguimos.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Abend",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la noche",
+      "nota": "*Abend* es hasta que te acuestas. Mientras duermes es *die Nacht*.",
+      "frases": [
+        {"de": "___ Abend war schön.", "es": "La noche estuvo bonita."},
+        {"de": "___ Abend wird lang.", "es": "La noche va a ser larga."},
+        {"de": "Wir genießen ___ Abend.", "es": "Disfrutamos la noche.", "caso": "acusativo", "rige": "genießen"}
+      ]
+    },
+    {
+      "palabra": "Wochenende",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el fin de semana",
+      "nota": "En las palabras compuestas manda la última: *das Ende*, *das Wochenende*.",
+      "frases": [
+        {"de": "___ Wochenende war kurz.", "es": "El fin de semana fue corto."},
+        {"de": "___ Wochenende beginnt morgen.", "es": "El fin de semana empieza mañana."},
+        {"de": "Wir planen ___ Wochenende.", "es": "Planificamos el fin de semana.", "caso": "acusativo", "rige": "planen"}
+      ]
+    },
+    {
+      "palabra": "Geburtstag",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el cumpleaños",
+      "nota": "En las palabras compuestas manda la última: *der Tag*, *der Geburtstag*.",
+      "frases": [
+        {"de": "___ Geburtstag ist im Juni.", "es": "El cumpleaños es en junio."},
+        {"de": "___ Geburtstag war sehr lustig.", "es": "El cumpleaños fue muy divertido."},
+        {"de": "Wir feiern ___ Geburtstag im Park.", "es": "Celebramos el cumpleaños en el parque.", "caso": "acusativo", "rige": "feiern"}
+      ]
+    },
+    {
+      "palabra": "Urlaub",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "las vacaciones",
+      "nota": "En alemán va en singular: *der Urlaub ist kurz*.",
+      "frases": [
+        {"de": "___ Urlaub beginnt morgen.", "es": "Las vacaciones empiezan mañana."},
+        {"de": "___ Urlaub war viel zu kurz.", "es": "Las vacaciones fueron demasiado cortas."},
+        {"de": "Ich genieße ___ Urlaub.", "es": "Disfruto las vacaciones.", "caso": "acusativo", "rige": "genießen"}
+      ]
+    },
+    {
+      "palabra": "Einladung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la invitación",
+      "nota": "Todo lo que termina en *-ung* es femenino.",
+      "frases": [
+        {"de": "___ Einladung ist für Samstag.", "es": "La invitación es para el sábado."},
+        {"de": "___ Einladung kommt von Paul.", "es": "La invitación es de Paul."},
+        {"de": "Danke für ___ Einladung!", "es": "¡Gracias por la invitación!", "caso": "acusativo", "rige": "für"}
+      ]
+    },
+    {
+      "palabra": "Amt",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la oficina pública",
+      "frases": [
+        {"de": "___ Amt ist heute geschlossen.", "es": "La oficina pública está cerrada hoy."},
+        {"de": "___ Amt öffnet um acht.", "es": "La oficina pública abre a las ocho."},
+        {"de": "Ich finde ___ Amt nicht.", "es": "No encuentro la oficina pública.", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Formular",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la planilla",
+      "frases": [
+        {"de": "___ Formular hat drei Seiten.", "es": "La planilla tiene tres páginas."},
+        {"de": "___ Formular liegt hier.", "es": "La planilla está aquí."},
+        {"de": "Ich brauche ___ Formular noch heute.", "es": "Necesito la planilla hoy mismo.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Unterschrift",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la firma",
+      "frases": [
+        {"de": "___ Unterschrift fehlt noch.", "es": "Todavía falta la firma."},
+        {"de": "___ Unterschrift ist hier unten.", "es": "La firma está aquí abajo."},
+        {"de": "Ich sehe ___ Unterschrift nicht.", "es": "No veo la firma.", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Ausweis",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la identificación",
+      "frases": [
+        {"de": "___ Ausweis ist abgelaufen.", "es": "La identificación está vencida."},
+        {"de": "___ Ausweis ist in der Tasche.", "es": "La identificación está en el bolso."},
+        {"de": "Zeigen Sie bitte ___ Ausweis.", "es": "Muestre la identificación, por favor.", "caso": "acusativo", "rige": "zeigen"}
+      ]
+    },
+    {
+      "palabra": "Tür",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la puerta",
+      "frases": [
+        {"de": "___ Tür ist offen.", "es": "La puerta está abierta."},
+        {"de": "___ Tür geht nicht auf.", "es": "La puerta no abre."},
+        {"de": "Ich öffne ___ Tür.", "es": "Abro la puerta.", "caso": "acusativo", "rige": "öffnen"}
+      ]
+    },
+    {
+      "palabra": "Fenster",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la ventana",
+      "frases": [
+        {"de": "___ Fenster ist zu.", "es": "La ventana está cerrada."},
+        {"de": "___ Fenster ist sehr groß.", "es": "La ventana es muy grande."},
+        {"de": "Kannst du ___ Fenster öffnen?", "es": "¿Puedes abrir la ventana?", "caso": "acusativo", "rige": "öffnen"}
+      ]
+    },
+    {
+      "palabra": "Licht",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la luz",
+      "frases": [
+        {"de": "___ Licht ist noch an.", "es": "La luz todavía está prendida."},
+        {"de": "___ Licht ist zu hell.", "es": "La luz es demasiado fuerte."},
+        {"de": "Ich mache ___ Licht an.", "es": "Prendo la luz.", "caso": "acusativo", "rige": "anmachen"}
+      ]
+    },
+    {
+      "palabra": "Fernseher",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el televisor",
+      "nota": "Muchos aparatos que terminan en *-er* son masculinos: *der Fernseher*, *der Computer*.",
+      "frases": [
+        {"de": "___ Fernseher ist zu laut.", "es": "El televisor suena demasiado fuerte."},
+        {"de": "___ Fernseher steht im Wohnzimmer.", "es": "El televisor está en la sala."},
+        {"de": "Machst du ___ Fernseher an?", "es": "¿Prendes el televisor?", "caso": "acusativo", "rige": "anmachen"}
+      ]
+    },
+    {
+      "palabra": "Arzt",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el médico",
+      "frases": [
+        {"de": "___ Arzt hat heute keine Zeit.", "es": "El médico no tiene tiempo hoy."},
+        {"de": "___ Arzt spricht Spanisch.", "es": "El médico habla español."},
+        {"de": "Ich frage ___ Arzt.", "es": "Le pregunto al médico.", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Ich danke ___ Arzt.", "es": "Le doy las gracias al médico.", "caso": "dativo", "rige": "danken"}
+      ]
+    },
+    {
+      "palabra": "Praxis",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el consultorio",
+      "frases": [
+        {"de": "___ Praxis ist im zweiten Stock.", "es": "El consultorio está en el segundo piso."},
+        {"de": "___ Praxis macht um zwölf zu.", "es": "El consultorio cierra a las doce."},
+        {"de": "Wir suchen ___ Praxis von Doktor Klein.", "es": "Buscamos el consultorio del doctor Klein.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Rezept",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la receta",
+      "nota": "Sirve para la del médico y para la de cocina.",
+      "frases": [
+        {"de": "___ Rezept ist vom Arzt.", "es": "La receta es del médico."},
+        {"de": "___ Rezept gilt bis Freitag.", "es": "La receta vale hasta el viernes."},
+        {"de": "Ich brauche ___ Rezept für die Apotheke.", "es": "Necesito la receta para la farmacia.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Apotheke",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la farmacia",
+      "frases": [
+        {"de": "___ Apotheke ist gleich hier.", "es": "La farmacia está aquí mismo."},
+        {"de": "___ Apotheke ist bis acht offen.", "es": "La farmacia está abierta hasta las ocho."},
+        {"de": "Kennst du ___ Apotheke dort?", "es": "¿Conoces la farmacia de allá?", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Bahnhof",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la estación",
+      "nota": "En las palabras compuestas manda la última: *der Hof*, *der Bahnhof*.",
+      "frases": [
+        {"de": "___ Bahnhof ist im Zentrum.", "es": "La estación está en el centro."},
+        {"de": "___ Bahnhof ist sehr groß.", "es": "La estación es muy grande."},
+        {"de": "Wie finde ich ___ Bahnhof?", "es": "¿Cómo encuentro la estación?", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Straße",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la calle",
+      "frases": [
+        {"de": "___ Straße ist nass.", "es": "La calle está mojada."},
+        {"de": "___ Straße ist sehr lang.", "es": "La calle es muy larga."},
+        {"de": "Ich suche ___ Straße auf der Karte.", "es": "Busco la calle en el mapa.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Haltestelle",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la parada",
+      "frases": [
+        {"de": "___ Haltestelle ist da vorne.", "es": "La parada está ahí adelante."},
+        {"de": "___ Haltestelle heißt Rathaus.", "es": "La parada se llama Rathaus."},
+        {"de": "Siehst du ___ Haltestelle?", "es": "¿Ves la parada?", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Platz",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el puesto",
+      "nota": "*Platz* es el puesto donde te sientas y también la plaza.",
+      "frases": [
+        {"de": "___ Platz ist leider besetzt.", "es": "Lamentablemente, el puesto está ocupado."},
+        {"de": "___ Platz am Fenster ist frei.", "es": "El puesto de la ventana está libre."},
+        {"de": "Ich nehme ___ Platz am Fenster.", "es": "Me quedo con el puesto de la ventana.", "caso": "acusativo", "rige": "nehmen"}
+      ]
+    },
+    {
+      "palabra": "Flughafen",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el aeropuerto",
+      "frases": [
+        {"de": "___ Flughafen ist weit weg.", "es": "El aeropuerto queda lejos."},
+        {"de": "___ Flughafen ist sehr modern.", "es": "El aeropuerto es muy moderno."},
+        {"de": "Ich kenne ___ Flughafen gut.", "es": "Conozco bien el aeropuerto.", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Post",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el correo",
+      "frases": [
+        {"de": "___ Post ist neben der Bank.", "es": "El correo está al lado del banco."},
+        {"de": "___ Post schließt um sechs.", "es": "El correo cierra a las seis."},
+        {"de": "Ich suche ___ Post.", "es": "Busco el correo.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Bank",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el banco",
+      "nota": "Como «banco» en español: donde está el dinero y donde te sientas.",
+      "frases": [
+        {"de": "___ Bank macht um vier zu.", "es": "El banco cierra a las cuatro."},
+        {"de": "___ Bank ist gegenüber.", "es": "El banco está enfrente."},
+        {"de": "Ich suche ___ Bank.", "es": "Busco el banco.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Markt",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el mercado",
+      "frases": [
+        {"de": "___ Markt ist jeden Samstag.", "es": "El mercado es todos los sábados."},
+        {"de": "___ Markt ist klein, aber gut.", "es": "El mercado es pequeño, pero bueno."},
+        {"de": "Ich liebe ___ Markt am Samstag.", "es": "Me encanta el mercado del sábado.", "caso": "acusativo", "rige": "lieben"}
+      ]
+    },
+    {
+      "palabra": "Park",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el parque",
+      "frases": [
+        {"de": "___ Park ist im Herbst schön.", "es": "El parque es bonito en otoño."},
+        {"de": "___ Park hat einen See.", "es": "El parque tiene un lago."},
+        {"de": "Wir gehen durch ___ Park.", "es": "Pasamos por el parque.", "caso": "acusativo", "rige": "durch"}
+      ]
+    },
+    {
+      "palabra": "Kino",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el cine",
+      "frases": [
+        {"de": "___ Kino zeigt alte Filme.", "es": "El cine pasa películas viejas."},
+        {"de": "___ Kino ist heute leer.", "es": "El cine está vacío hoy."},
+        {"de": "Ich kenne ___ Kino am Markt.", "es": "Conozco el cine del mercado.", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Museum",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el museo",
+      "nota": "Muchas palabras en *-um* son neutras: *das Museum*, *das Zentrum*, *das Datum*.",
+      "frases": [
+        {"de": "___ Museum ist montags zu.", "es": "El museo cierra los lunes."},
+        {"de": "___ Museum ist kostenlos.", "es": "El museo es gratis."},
+        {"de": "Am Sonntag besuchen wir ___ Museum.", "es": "El domingo visitamos el museo.", "caso": "acusativo", "rige": "besuchen"}
+      ]
+    },
+    {
+      "palabra": "Brücke",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el puente",
+      "frases": [
+        {"de": "___ Brücke ist sehr alt.", "es": "El puente es muy viejo."},
+        {"de": "___ Brücke führt über den Rhein.", "es": "El puente pasa sobre el Rin."},
+        {"de": "Von hier sieht man ___ Brücke.", "es": "Desde aquí se ve el puente.", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Ampel",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el semáforo",
+      "frases": [
+        {"de": "___ Ampel ist rot.", "es": "El semáforo está en rojo."},
+        {"de": "___ Ampel ist kaputt.", "es": "El semáforo está dañado."},
+        {"de": "Siehst du ___ Ampel dort?", "es": "¿Ves el semáforo allá?", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Kreuzung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el cruce",
+      "nota": "Todo lo que termina en *-ung* es femenino, aunque en español sea «el cruce».",
+      "frases": [
+        {"de": "___ Kreuzung ist gefährlich.", "es": "El cruce es peligroso."},
+        {"de": "___ Kreuzung ist da vorne.", "es": "El cruce está ahí adelante."},
+        {"de": "Kennst du ___ Kreuzung am Park?", "es": "¿Conoces el cruce del parque?", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Karte",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el mapa",
+      "nota": "*Karte* también es «tarjeta» y «entrada»: *Ich zahle mit Karte*.",
+      "frases": [
+        {"de": "___ Karte ist sehr alt.", "es": "El mapa es muy viejo."},
+        {"de": "___ Karte zeigt die ganze Stadt.", "es": "El mapa muestra toda la ciudad."},
+        {"de": "Ich brauche ___ Karte nicht mehr.", "es": "Ya no necesito el mapa.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Eingang",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la entrada",
+      "frases": [
+        {"de": "___ Eingang ist hinten.", "es": "La entrada está atrás."},
+        {"de": "___ Eingang ist auf der linken Seite.", "es": "La entrada está del lado izquierdo."},
+        {"de": "Wir suchen ___ Eingang.", "es": "Buscamos la entrada.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Fahrkarte",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el pasaje",
+      "frases": [
+        {"de": "___ Fahrkarte kostet drei Euro.", "es": "El pasaje cuesta tres euros."},
+        {"de": "___ Fahrkarte gilt zwei Stunden.", "es": "El pasaje vale por dos horas."},
+        {"de": "Wo kaufe ich ___ Fahrkarte?", "es": "¿Dónde compro el pasaje?", "caso": "acusativo", "rige": "kaufen"}
+      ]
+    },
+    {
+      "palabra": "Gleis",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el andén",
+      "frases": [
+        {"de": "___ Gleis ist da drüben.", "es": "El andén está allá enfrente."},
+        {"de": "___ Gleis ist gesperrt.", "es": "El andén está cerrado."},
+        {"de": "Wir suchen ___ Gleis.", "es": "Buscamos el andén.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Verspätung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el retraso",
+      "nota": "Todo lo que termina en *-ung* es femenino, aunque en español sea «el retraso».",
+      "frases": [
+        {"de": "___ Verspätung ist nicht schlimm.", "es": "El retraso no es grave."},
+        {"de": "___ Verspätung nervt mich.", "es": "El retraso me molesta."},
+        {"de": "Entschuldigen Sie bitte ___ Verspätung.", "es": "Disculpe el retraso, por favor.", "caso": "acusativo", "rige": "entschuldigen"}
+      ]
+    },
+    {
+      "palabra": "Fahrer",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el chofer",
+      "nota": "Los oficios en *-er* son masculinos: *der Fahrer*. La mujer lleva *-in*: *die Fahrerin*.",
+      "frases": [
+        {"de": "___ Fahrer kennt den Weg.", "es": "El chofer conoce el camino."},
+        {"de": "___ Fahrer ist sehr nett.", "es": "El chofer es muy amable."},
+        {"de": "Wir fragen ___ Fahrer.", "es": "Le preguntamos al chofer.", "caso": "acusativo", "rige": "fragen"}
+      ]
+    },
+    {
+      "palabra": "Familie",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la familia",
+      "frases": [
+        {"de": "___ Familie wohnt in Spanien.", "es": "La familia vive en España."},
+        {"de": "___ Familie ist groß.", "es": "La familia es grande."},
+        {"de": "Im Juli besuchen wir ___ Familie.", "es": "En julio visitamos a la familia.", "caso": "acusativo", "rige": "besuchen"}
+      ]
+    },
+    {
+      "palabra": "Sohn",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el hijo",
+      "frases": [
+        {"de": "___ Sohn geht schon zur Schule.", "es": "El hijo ya va a la escuela."},
+        {"de": "___ Sohn hilft in der Küche.", "es": "El hijo ayuda en la cocina."},
+        {"de": "Kennst du ___ Sohn von Paul?", "es": "¿Conoces al hijo de Paul?", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Tochter",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la hija",
+      "frases": [
+        {"de": "___ Tochter lernt Gitarre.", "es": "La hija aprende a tocar guitarra."},
+        {"de": "___ Tochter ist schon groß.", "es": "La hija ya está grande."},
+        {"de": "Die Mutter fragt ___ Tochter.", "es": "La mamá le pregunta a la hija.", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Der Vater hilft ___ Tochter.", "es": "El papá ayuda a la hija.", "caso": "dativo", "rige": "helfen"}
+      ]
+    },
+    {
+      "palabra": "Hund",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el perro",
+      "frases": [
+        {"de": "___ Hund muss raus.", "es": "El perro tiene que salir."},
+        {"de": "___ Hund bellt die ganze Nacht.", "es": "El perro ladra toda la noche."},
+        {"de": "Die Kinder lieben ___ Hund.", "es": "Los niños adoran al perro.", "caso": "acusativo", "rige": "lieben"},
+        {"de": "Ich gehe mit ___ Hund raus.", "es": "Salgo a pasear con el perro.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Katze",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el gato",
+      "nota": "*die Katze* vale para el gato y para la gata.",
+      "frases": [
+        {"de": "___ Katze schläft auf dem Sofa.", "es": "El gato duerme en el sofá."},
+        {"de": "___ Katze hat Hunger.", "es": "El gato tiene hambre."},
+        {"de": "Wir suchen ___ Katze.", "es": "Buscamos al gato.", "caso": "acusativo", "rige": "suchen"}
+      ]
+    },
+    {
+      "palabra": "Frühstück",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el desayuno",
+      "frases": [
+        {"de": "___ Frühstück ist fertig.", "es": "El desayuno está listo."},
+        {"de": "___ Frühstück schmeckt mir.", "es": "Me gusta el desayuno."},
+        {"de": "Wer macht heute ___ Frühstück?", "es": "¿Quién hace el desayuno hoy?", "caso": "acusativo", "rige": "machen"},
+        {"de": "Nach ___ Frühstück gehe ich raus.", "es": "Después del desayuno salgo.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Zeitung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el periódico",
+      "nota": "Todo lo que termina en *-ung* es femenino, aunque en español sea «el periódico».",
+      "frases": [
+        {"de": "___ Zeitung ist von gestern.", "es": "El periódico es de ayer."},
+        {"de": "___ Zeitung kostet zwei Euro.", "es": "El periódico cuesta dos euros."},
+        {"de": "Mein Vater liest ___ Zeitung.", "es": "Mi papá lee el periódico.", "caso": "acusativo", "rige": "lesen"}
+      ]
+    },
+    {
+      "palabra": "Film",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la película",
+      "frases": [
+        {"de": "___ Film ist lustig.", "es": "La película es chistosa."},
+        {"de": "___ Film dauert zwei Stunden.", "es": "La película dura dos horas."},
+        {"de": "Ich möchte ___ Film sehen.", "es": "Quiero ver la película.", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Bett",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la cama",
+      "frases": [
+        {"de": "___ Bett ist sehr bequem.", "es": "La cama es muy cómoda."},
+        {"de": "___ Bett steht am Fenster.", "es": "La cama está junto a la ventana."},
+        {"de": "Ich mache ___ Bett.", "es": "Tiendo la cama.", "caso": "acusativo", "rige": "machen"},
+        {"de": "Er kommt nicht aus ___ Bett.", "es": "Él no se levanta de la cama.", "caso": "dativo", "rige": "aus"}
+      ]
+    },
+    {
+      "palabra": "Wäsche",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la ropa",
+      "nota": "*Wäsche* es la ropa que se lava; la que te pones es *Kleidung*.",
+      "frases": [
+        {"de": "___ Wäsche ist noch nass.", "es": "La ropa todavía está mojada."},
+        {"de": "___ Wäsche ist in der Maschine.", "es": "La ropa está en la lavadora."},
+        {"de": "Ich mache heute ___ Wäsche.", "es": "Hoy lavo la ropa.", "caso": "acusativo", "rige": "machen"}
+      ]
+    },
+    {
+      "palabra": "Müll",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la basura",
+      "frases": [
+        {"de": "___ Müll riecht schlecht.", "es": "La basura huele mal."},
+        {"de": "___ Müll steht im Flur.", "es": "La basura está en el pasillo."},
+        {"de": "In Deutschland trennt man ___ Müll.", "es": "En Alemania se separa la basura.", "caso": "acusativo", "rige": "trennen"},
+        {"de": "Ich bringe ___ Müll raus.", "es": "Saco la basura.", "caso": "acusativo", "rige": "bringen"}
+      ]
+    },
+    {
+      "palabra": "Kühlschrank",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la nevera",
+      "frases": [
+        {"de": "___ Kühlschrank ist fast leer.", "es": "La nevera está casi vacía."},
+        {"de": "___ Kühlschrank steht in der Küche.", "es": "La nevera está en la cocina."},
+        {"de": "Wir putzen heute ___ Kühlschrank.", "es": "Hoy limpiamos la nevera.", "caso": "acusativo", "rige": "putzen"}
+      ]
+    },
+    {
+      "palabra": "Geschirr",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "los platos",
+      "nota": "Va en singular y son todos los platos juntos. Muchas palabras con *Ge-* son neutras, como *das Gemüse*.",
+      "frases": [
+        {"de": "___ Geschirr ist sauber.", "es": "Los platos están limpios."},
+        {"de": "___ Geschirr steht noch auf dem Tisch.", "es": "Los platos todavía están en la mesa."},
+        {"de": "Ich spüle ___ Geschirr.", "es": "Lavo los platos.", "caso": "acusativo", "rige": "spülen"}
+      ]
+    },
+    {
+      "palabra": "Nachricht",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el mensaje",
+      "frases": [
+        {"de": "___ Nachricht ist von Ana.", "es": "El mensaje es de Ana."},
+        {"de": "___ Nachricht ist wichtig.", "es": "El mensaje es importante."},
+        {"de": "Ich lese ___ Nachricht später.", "es": "Leo el mensaje más tarde.", "caso": "acusativo", "rige": "lesen"}
+      ]
+    },
+    {
+      "palabra": "Bild",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la foto",
+      "nota": "*Bild* es cualquier imagen: una foto, un dibujo, un cuadro.",
+      "frases": [
+        {"de": "___ Bild ist schön.", "es": "La foto es bonita."},
+        {"de": "___ Bild ist vom letzten Sommer.", "es": "La foto es del verano pasado."},
+        {"de": "Ich schicke dir ___ Bild.", "es": "Te mando la foto.", "caso": "acusativo", "rige": "schicken"}
+      ]
+    },
+    {
+      "palabra": "Anruf",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la llamada",
+      "frases": [
+        {"de": "___ Anruf war kurz.", "es": "La llamada fue corta."},
+        {"de": "___ Anruf ist für dich.", "es": "La llamada es para ti."},
+        {"de": "Ich erwarte ___ Anruf um drei.", "es": "Espero la llamada a las tres.", "caso": "acusativo", "rige": "erwarten"}
+      ]
+    },
+    {
+      "palabra": "Gast",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el invitado",
+      "frases": [
+        {"de": "___ Gast kommt um sieben.", "es": "El invitado viene a las siete."},
+        {"de": "___ Gast bringt Wein mit.", "es": "El invitado trae vino."},
+        {"de": "Ich frage ___ Gast.", "es": "Le pregunto al invitado.", "caso": "acusativo", "rige": "fragen"}
+      ]
+    },
+    {
+      "palabra": "Geschenk",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el regalo",
+      "nota": "Muchas palabras con *Ge-* son neutras: *das Geschenk*, *das Gemüse*, *das Geschirr*.",
+      "frases": [
+        {"de": "___ Geschenk ist für dich.", "es": "El regalo es para ti."},
+        {"de": "___ Geschenk ist von uns allen.", "es": "El regalo es de todos nosotros."},
+        {"de": "Vielen Dank für ___ Geschenk!", "es": "¡Muchas gracias por el regalo!", "caso": "acusativo", "rige": "für"}
+      ]
+    },
+    {
+      "palabra": "Hilfe",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la ayuda",
+      "frases": [
+        {"de": "___ Hilfe ist kostenlos.", "es": "La ayuda es gratis."},
+        {"de": "___ Hilfe kommt gleich.", "es": "La ayuda viene enseguida."},
+        {"de": "Danke für ___ Hilfe!", "es": "¡Gracias por la ayuda!", "caso": "acusativo", "rige": "für"}
+      ]
+    },
+    {
+      "palabra": "Blume",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la flor",
+      "frases": [
+        {"de": "___ Blume braucht Wasser.", "es": "La flor necesita agua."},
+        {"de": "___ Blume riecht gut.", "es": "La flor huele bien."},
+        {"de": "Ich finde ___ Blume schön.", "es": "La flor me parece bonita.", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Idee",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la idea",
+      "frases": [
+        {"de": "___ Idee ist super.", "es": "La idea es buenísima."},
+        {"de": "___ Idee kommt von Paul.", "es": "La idea es de Paul."},
+        {"de": "Ich finde ___ Idee gut.", "es": "La idea me parece buena.", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Wetter",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el clima",
+      "frases": [
+        {"de": "___ Wetter ist heute schlecht.", "es": "El clima está malo hoy."},
+        {"de": "___ Wetter war perfekt.", "es": "El clima estuvo perfecto."},
+        {"de": "Ich mag ___ Wetter hier.", "es": "Me gusta el clima de aquí.", "caso": "acusativo", "rige": "mögen"}
+      ]
+    },
+    {
+      "palabra": "Regen",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la lluvia",
+      "nota": "Muchos fenómenos del clima son masculinos: *der Regen*, *der Schnee*, *der Wind*. Pero *die Sonne* y *das Wetter*, no.",
+      "frases": [
+        {"de": "___ Regen hört nicht auf.", "es": "La lluvia no para."},
+        {"de": "___ Regen war stark.", "es": "La lluvia fue fuerte."},
+        {"de": "Wir laufen durch ___ Regen.", "es": "Caminamos bajo la lluvia.", "caso": "acusativo", "rige": "durch"}
+      ]
+    },
+    {
+      "palabra": "Sonne",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el sol",
+      "frases": [
+        {"de": "___ Sonne scheint.", "es": "Brilla el sol."},
+        {"de": "___ Sonne war sehr stark.", "es": "El sol estaba muy fuerte."},
+        {"de": "Wir genießen ___ Sonne.", "es": "Disfrutamos el sol.", "caso": "acusativo", "rige": "genießen"}
+      ]
+    },
+    {
+      "palabra": "Party",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la fiesta",
+      "frases": [
+        {"de": "___ Party war super.", "es": "La fiesta estuvo buenísima."},
+        {"de": "___ Party beginnt um neun.", "es": "La fiesta empieza a las nueve."},
+        {"de": "Nach ___ Party waren alle müde.", "es": "Después de la fiesta todos estaban cansados.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Musik",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la música",
+      "nota": "Casi todo lo que termina en *-ik* es femenino: *die Musik*, *die Politik*.",
+      "frases": [
+        {"de": "___ Musik ist zu laut.", "es": "La música está demasiado alta."},
+        {"de": "___ Musik gefällt mir.", "es": "La música me gusta."},
+        {"de": "Machst du bitte ___ Musik aus?", "es": "¿Apagas la música, por favor?", "caso": "acusativo", "rige": "ausmachen"}
+      ]
+    },
+    {
+      "palabra": "Spiel",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el juego",
+      "frases": [
+        {"de": "___ Spiel beginnt gleich.", "es": "El juego ya va a empezar."},
+        {"de": "___ Spiel war spannend.", "es": "El juego estuvo emocionante."},
+        {"de": "Siehst du heute ___ Spiel?", "es": "¿Vas a ver el juego hoy?", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Konzert",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el concierto",
+      "frases": [
+        {"de": "___ Konzert dauert drei Stunden.", "es": "El concierto dura tres horas."},
+        {"de": "___ Konzert ist im Park.", "es": "El concierto es en el parque."},
+        {"de": "Nach ___ Konzert fahren wir nach Hause.", "es": "Después del concierto nos vamos a casa.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Ausflug",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el paseo",
+      "frases": [
+        {"de": "___ Ausflug war toll.", "es": "El paseo estuvo genial."},
+        {"de": "___ Ausflug dauert den ganzen Tag.", "es": "El paseo dura todo el día."},
+        {"de": "Wir planen ___ Ausflug für Sonntag.", "es": "Planificamos el paseo para el domingo.", "caso": "acusativo", "rige": "planen"}
+      ]
+    },
+    {
+      "palabra": "Topf",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la olla",
+      "frases": [
+        {"de": "___ Topf ist heiß.", "es": "La olla está caliente."},
+        {"de": "___ Topf ist schon leer.", "es": "La olla ya está vacía."},
+        {"de": "Bringst du mir ___ Topf?", "es": "¿Me traes la olla?", "caso": "acusativo", "rige": "bringen"}
+      ]
+    },
+    {
+      "palabra": "Löffel",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la cuchara",
+      "nota": "*der Löffel*, *die Gabel*, *das Messer*: en la misma mesa están los tres géneros.",
+      "frases": [
+        {"de": "___ Löffel ist zu groß.", "es": "La cuchara es demasiado grande."},
+        {"de": "___ Löffel liegt neben dem Teller.", "es": "La cuchara está al lado del plato."},
+        {"de": "Die Suppe isst man mit ___ Löffel.", "es": "La sopa se come con la cuchara.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Gabel",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el tenedor",
+      "frases": [
+        {"de": "___ Gabel ist aus Plastik.", "es": "El tenedor es de plástico."},
+        {"de": "___ Gabel liegt links.", "es": "El tenedor va a la izquierda."},
+        {"de": "Isst du das mit ___ Gabel?", "es": "¿Eso te lo comes con el tenedor?", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Messer",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el cuchillo",
+      "nota": "Termina en *-er*, pero es neutro: una excepción que se ve todos los días.",
+      "frases": [
+        {"de": "___ Messer ist scharf.", "es": "El cuchillo está afilado."},
+        {"de": "___ Messer liegt rechts.", "es": "El cuchillo va a la derecha."},
+        {"de": "Ich brauche ___ Messer für das Brot.", "es": "Necesito el cuchillo para el pan.", "caso": "acusativo", "rige": "brauchen"}
+      ]
+    },
+    {
+      "palabra": "Glas",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el vaso",
+      "frases": [
+        {"de": "___ Glas ist halb voll.", "es": "El vaso está medio lleno."},
+        {"de": "___ Glas gehört Paul.", "es": "El vaso es de Paul."},
+        {"de": "Er trinkt aus ___ Glas.", "es": "Él toma del vaso.", "caso": "dativo", "rige": "aus"}
+      ]
+    },
+    {
+      "palabra": "Reise",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el viaje",
+      "frases": [
+        {"de": "___ Reise war wunderbar.", "es": "El viaje estuvo maravilloso."},
+        {"de": "___ Reise dauert fünf Stunden.", "es": "El viaje dura cinco horas."},
+        {"de": "Ich plane ___ Reise für den Sommer.", "es": "Planifico el viaje para el verano.", "caso": "acusativo", "rige": "planen"}
+      ]
+    },
+    {
+      "palabra": "Koffer",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la maleta",
+      "frases": [
+        {"de": "___ Koffer ist zu schwer.", "es": "La maleta pesa demasiado."},
+        {"de": "___ Koffer ist noch in Madrid.", "es": "La maleta todavía está en Madrid."},
+        {"de": "Packst du heute ___ Koffer?", "es": "¿Haces la maleta hoy?", "caso": "acusativo", "rige": "packen"}
+      ]
+    },
+    {
+      "palabra": "Hotel",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el hotel",
+      "nota": "Muchas palabras que vienen del francés son neutras: *das Hotel*, *das Restaurant*, *das Büro*.",
+      "frases": [
+        {"de": "___ Hotel liegt am Strand.", "es": "El hotel está en la playa."},
+        {"de": "___ Hotel ist schon voll.", "es": "El hotel ya está lleno."},
+        {"de": "Wir buchen heute ___ Hotel.", "es": "Hoy reservamos el hotel.", "caso": "acusativo", "rige": "buchen"}
+      ]
+    },
+    {
+      "palabra": "Flugzeug",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el avión",
+      "nota": "Las palabras en *-zeug* son neutras: *das Flugzeug*, *das Werkzeug*.",
+      "frases": [
+        {"de": "___ Flugzeug landet um elf.", "es": "El avión aterriza a las once."},
+        {"de": "___ Flugzeug ist pünktlich.", "es": "El avión llega a tiempo."},
+        {"de": "Das Kind sieht ___ Flugzeug.", "es": "El niño ve el avión.", "caso": "acusativo", "rige": "sehen"}
+      ]
+    },
+    {
+      "palabra": "Vertrag",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el contrato",
+      "frases": [
+        {"de": "___ Vertrag läuft zwei Jahre.", "es": "El contrato dura dos años."},
+        {"de": "___ Vertrag ist schon fertig.", "es": "El contrato ya está listo."},
+        {"de": "Ich lese zuerst ___ Vertrag.", "es": "Primero leo el contrato.", "caso": "acusativo", "rige": "lesen"}
+      ]
+    },
+    {
+      "palabra": "Paket",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el paquete",
+      "frases": [
+        {"de": "___ Paket ist endlich da.", "es": "Por fin llegó el paquete."},
+        {"de": "___ Paket ist für die Nachbarin.", "es": "El paquete es para la vecina."},
+        {"de": "Wir erwarten ___ Paket heute.", "es": "Esperamos el paquete hoy.", "caso": "acusativo", "rige": "erwarten"}
+      ]
+    },
+    {
+      "palabra": "Passwort",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la contraseña",
+      "nota": "En las palabras compuestas manda la última: *das Wort*, *das Passwort*.",
+      "frases": [
+        {"de": "___ Passwort ist falsch.", "es": "La contraseña está mal."},
+        {"de": "___ Passwort ist zu kurz.", "es": "La contraseña es demasiado corta."},
+        {"de": "Ich ändere heute ___ Passwort.", "es": "Hoy cambio la contraseña.", "caso": "acusativo", "rige": "ändern"}
+      ]
+    },
+    {
+      "palabra": "Antwort",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la respuesta",
+      "nota": "Termina en *-wort*, pero no sigue a *das Wort*: *die Antwort* es femenino.",
+      "frases": [
+        {"de": "___ Antwort ist richtig.", "es": "La respuesta es correcta."},
+        {"de": "___ Antwort kommt morgen.", "es": "La respuesta llega mañana."},
+        {"de": "Kennst du ___ Antwort?", "es": "¿Sabes la respuesta?", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Büro",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la oficina",
+      "nota": "Muchas palabras que vienen del francés son neutras: *das Büro*, *das Hotel*, *das Restaurant*.",
+      "frases": [
+        {"de": "___ Büro ist im dritten Stock.", "es": "La oficina está en el tercer piso."},
+        {"de": "___ Büro ist am Wochenende leer.", "es": "La oficina está vacía el fin de semana."},
+        {"de": "Wie findest du ___ Büro?", "es": "¿Qué te parece la oficina?", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Chef",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el jefe",
+      "frases": [
+        {"de": "___ Chef ist heute nicht da.", "es": "El jefe no está hoy."},
+        {"de": "___ Chef hat eine Frage.", "es": "El jefe tiene una pregunta."},
+        {"de": "Ich frage zuerst ___ Chef.", "es": "Primero le pregunto al jefe.", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Ich spreche morgen mit ___ Chef.", "es": "Mañana hablo con el jefe.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Firma",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la empresa",
+      "frases": [
+        {"de": "___ Firma sucht neue Leute.", "es": "La empresa busca gente nueva."},
+        {"de": "___ Firma ist in München.", "es": "La empresa está en Múnich."},
+        {"de": "Ich kenne ___ Firma nicht.", "es": "No conozco la empresa.", "caso": "acusativo", "rige": "kennen"}
+      ]
+    },
+    {
+      "palabra": "Kollegin",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la colega",
+      "nota": "Con *-in* se nombra a la mujer: *die Kollegin*, *die Chefin*, *die Lehrerin*.",
+      "frases": [
+        {"de": "___ Kollegin hilft mir oft.", "es": "La colega me ayuda mucho."},
+        {"de": "___ Kollegin kommt aus Polen.", "es": "La colega es de Polonia."},
+        {"de": "Frag doch ___ Kollegin!", "es": "¡Pregúntale a la colega!", "caso": "acusativo", "rige": "fragen"},
+        {"de": "Ich esse heute mit ___ Kollegin.", "es": "Hoy como con la colega.", "caso": "dativo", "rige": "mit"}
+      ]
+    },
+    {
+      "palabra": "Stelle",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "el empleo",
+      "frases": [
+        {"de": "___ Stelle ist in Frankfurt.", "es": "El empleo es en Fráncfort."},
+        {"de": "___ Stelle ist ideal für mich.", "es": "El empleo es ideal para mí."},
+        {"de": "Hoffentlich bekomme ich ___ Stelle.", "es": "Ojalá me den el empleo.", "caso": "acusativo", "rige": "bekommen"}
+      ]
+    },
+    {
+      "palabra": "Bewerbung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la solicitud",
+      "nota": "Todo lo que termina en *-ung* es femenino.",
+      "frases": [
+        {"de": "___ Bewerbung ist fertig.", "es": "La solicitud está lista."},
+        {"de": "___ Bewerbung ist auf Deutsch.", "es": "La solicitud está en alemán."},
+        {"de": "Ich schicke heute ___ Bewerbung.", "es": "Hoy mando la solicitud.", "caso": "acusativo", "rige": "schicken"}
+      ]
+    },
+    {
+      "palabra": "Lebenslauf",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el currículum",
+      "frases": [
+        {"de": "___ Lebenslauf hat zwei Seiten.", "es": "El currículum tiene dos páginas."},
+        {"de": "___ Lebenslauf ist sehr gut.", "es": "El currículum es muy bueno."},
+        {"de": "Ich schreibe ___ Lebenslauf neu.", "es": "Escribo el currículum de nuevo.", "caso": "acusativo", "rige": "schreiben"}
+      ]
+    },
+    {
+      "palabra": "Gespräch",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la conversación",
+      "nota": "Muchas palabras con *Ge-* son neutras: *das Gespräch*, *das Geschenk*.",
+      "frases": [
+        {"de": "___ Gespräch war nett.", "es": "La conversación fue agradable."},
+        {"de": "___ Gespräch dauert eine Stunde.", "es": "La conversación dura una hora."},
+        {"de": "Nach ___ Gespräch trinke ich einen Kaffee.", "es": "Después de la conversación me tomo un café.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Aufgabe",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la tarea",
+      "frases": [
+        {"de": "___ Aufgabe ist nicht schwer.", "es": "La tarea no es difícil."},
+        {"de": "___ Aufgabe braucht Zeit.", "es": "La tarea necesita tiempo."},
+        {"de": "Verstehst du ___ Aufgabe?", "es": "¿Entiendes la tarea?", "caso": "acusativo", "rige": "verstehen"}
+      ]
+    },
+    {
+      "palabra": "Projekt",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el proyecto",
+      "frases": [
+        {"de": "___ Projekt läuft gut.", "es": "El proyecto va bien."},
+        {"de": "___ Projekt endet im März.", "es": "El proyecto termina en marzo."},
+        {"de": "Wir planen ___ Projekt zusammen.", "es": "Planificamos el proyecto juntos.", "caso": "acusativo", "rige": "planen"}
+      ]
+    },
+    {
+      "palabra": "Plan",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el plan",
+      "frases": [
+        {"de": "___ Plan klingt gut.", "es": "El plan suena bien."},
+        {"de": "___ Plan hat ein Problem.", "es": "El plan tiene un problema."},
+        {"de": "Wir ändern ___ Plan.", "es": "Cambiamos el plan.", "caso": "acusativo", "rige": "ändern"}
+      ]
+    },
+    {
+      "palabra": "Fehler",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "el error",
+      "frases": [
+        {"de": "___ Fehler ist nicht schlimm.", "es": "El error no es grave."},
+        {"de": "___ Fehler war klein.", "es": "El error fue pequeño."},
+        {"de": "Ich finde ___ Fehler nicht.", "es": "No encuentro el error.", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Erfahrung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la experiencia",
+      "nota": "Todo lo que termina en *-ung* es femenino.",
+      "frases": [
+        {"de": "___ Erfahrung hilft mir sehr.", "es": "La experiencia me ayuda mucho."},
+        {"de": "___ Erfahrung war gut.", "es": "La experiencia fue buena."},
+        {"de": "Ich lerne aus ___ Erfahrung.", "es": "Aprendo de la experiencia.", "caso": "dativo", "rige": "aus"}
+      ]
+    },
+    {
+      "palabra": "Ausbildung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la formación",
+      "frases": [
+        {"de": "___ Ausbildung dauert drei Jahre.", "es": "La formación dura tres años."},
+        {"de": "___ Ausbildung beginnt im September.", "es": "La formación empieza en septiembre."},
+        {"de": "Wo machst du ___ Ausbildung?", "es": "¿Dónde haces la formación?", "caso": "acusativo", "rige": "machen"}
+      ]
+    },
+    {
+      "palabra": "Beruf",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la profesión",
+      "frases": [
+        {"de": "___ Beruf ist interessant.", "es": "La profesión es interesante."},
+        {"de": "___ Beruf passt zu mir.", "es": "La profesión va conmigo."},
+        {"de": "Wo lernt man ___ Beruf?", "es": "¿Dónde se aprende la profesión?", "caso": "acusativo", "rige": "lernen"}
+      ]
+    },
+    {
+      "palabra": "Studium",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "la carrera",
+      "nota": "Muchas palabras en *-um* son neutras: *das Studium*, *das Museum*. Es la carrera de la universidad.",
+      "frases": [
+        {"de": "___ Studium ist lang.", "es": "La carrera es larga."},
+        {"de": "___ Studium beginnt im Oktober.", "es": "La carrera empieza en octubre."},
+        {"de": "Nach ___ Studium suche ich Arbeit.", "es": "Después de la carrera busco trabajo.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Team",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el equipo",
+      "frases": [
+        {"de": "___ Team ist klein.", "es": "El equipo es pequeño."},
+        {"de": "___ Team arbeitet gut zusammen.", "es": "El equipo trabaja bien."},
+        {"de": "Ich mag ___ Team.", "es": "Me gusta el equipo.", "caso": "acusativo", "rige": "mögen"}
+      ]
+    },
+    {
+      "palabra": "Besprechung",
+      "genero": "f",
+      "genero_fuente": "oracle",
+      "es": "la reunión",
+      "nota": "Todo lo que termina en *-ung* es femenino.",
+      "frases": [
+        {"de": "___ Besprechung ist um zehn.", "es": "La reunión es a las diez."},
+        {"de": "___ Besprechung war zu lang.", "es": "La reunión fue demasiado larga."},
+        {"de": "Nach ___ Besprechung machen wir Pause.", "es": "Después de la reunión hacemos una pausa.", "caso": "dativo", "rige": "nach"}
+      ]
+    },
+    {
+      "palabra": "Vorschlag",
+      "genero": "m",
+      "genero_fuente": "oracle",
+      "es": "la propuesta",
+      "frases": [
+        {"de": "___ Vorschlag ist gut.", "es": "La propuesta es buena."},
+        {"de": "___ Vorschlag kommt vom Chef.", "es": "La propuesta es del jefe."},
+        {"de": "Wie findest du ___ Vorschlag?", "es": "¿Qué te parece la propuesta?", "caso": "acusativo", "rige": "finden"}
+      ]
+    },
+    {
+      "palabra": "Ergebnis",
+      "genero": "n",
+      "genero_fuente": "oracle",
+      "es": "el resultado",
+      "nota": "Muchas palabras en *-nis* son neutras: *das Ergebnis*, *das Zeugnis*.",
+      "frases": [
+        {"de": "___ Ergebnis ist super.", "es": "El resultado es buenísimo."},
+        {"de": "___ Ergebnis kommt nächste Woche.", "es": "El resultado llega la próxima semana."},
+        {"de": "Morgen sehen wir ___ Ergebnis.", "es": "Mañana vemos el resultado.", "caso": "acusativo", "rige": "sehen"}
+      ]
+    }
+  ]
+}

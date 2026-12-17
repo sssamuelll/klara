@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { ActividadOut, Evidencia } from "../api/types";
 import {
+  AUTO_AVANCE_FRASE_MS,
+  AUTO_AVANCE_MS,
+  balanceTanteo,
+  esperaDe,
   etiquetaItem,
   inicialSesion,
   necesita,
   porReforzar,
   sesionReducer,
+  sigueSolo,
   type AccionSesion,
   type EstadoSesion,
 } from "./sesion";
@@ -301,5 +306,54 @@ describe("etiquetaItem", () => {
   it("se queda con lo que va después del tipo", () => {
     expect(etiquetaItem("ja:kana:か")).toBe("か");
     expect(etiquetaItem("de:sustantivo:Frau")).toBe("Frau");
+  });
+});
+
+describe("tantear: se pregunta antes de enseñar", () => {
+  const tanteo = act("a0", { dinamica: "articulo", modo: "tantear", items: ["de:sustantivo:Tisch"], faceta: "genero" });
+  const prueba = act("a1", { dinamica: "articulo", modo: "comprobar", items: ["de:sustantivo:Tisch"], faceta: "genero" });
+  const de = (acierto: boolean): AccionSesion => ({
+    tipo: "resultado",
+    evidencias: [ev({ item: "de:sustantivo:Tisch", faceta: "genero", acierto })],
+  });
+
+  it("fallarlo no lo repite ni cuenta en el resumen", () => {
+    const e = correr([cargar([tanteo, prueba]), de(false)]);
+    expect(e.cola).toHaveLength(2);
+    expect(e.resumen).toEqual({});
+    expect(e.fase).toBe("resultado");
+  });
+
+  it("ni acertándolo sigue solo: hay algo que leer", () => {
+    expect(sigueSolo(correr([cargar([tanteo, prueba]), de(true)]))).toBe(false);
+    expect(sigueSolo(correr([cargar([prueba]), de(true)]))).toBe(true);
+    expect(sigueSolo(correr([cargar([prueba]), de(false)]))).toBe(false);
+  });
+
+  it("con la prueba dice cuánto enseñó la lección", () => {
+    const e = correr([cargar([tanteo, prueba]), de(false), { tipo: "seguir" }, de(true)]);
+    expect(balanceTanteo(e)).toEqual({ antes: 0, despues: 1, total: 1 });
+  });
+
+  it("sin prueba no dice nada", () => {
+    expect(balanceTanteo(correr([cargar([tanteo, prueba]), de(true)]))).toBeNull();
+    expect(balanceTanteo(correr([cargar([prueba]), de(true)]))).toBeNull();
+  });
+});
+
+describe("lo que cambia con las frases", () => {
+  it("una frase completa se queda más rato que un kana", () => {
+    expect(esperaDe(act("a0"))).toBe(AUTO_AVANCE_MS);
+    expect(esperaDe(act("a0", { dinamica: "ordenar" }))).toBe(AUTO_AVANCE_FRASE_MS);
+  });
+
+  it("armar una frase de oído necesita escuchar; desde el español, no", () => {
+    expect(necesita(act("a0", { dinamica: "ordenar", faceta: "oir" }))).toBe("escuchar");
+    expect(necesita(act("a0", { dinamica: "ordenar", faceta: "armar" }))).toBeNull();
+  });
+
+  it("el nombre de un ítem lo pone la sesión", () => {
+    expect(etiquetaItem("de:patron:sein", { "de:patron:sein": "sein: ser y estar" })).toBe("sein: ser y estar");
+    expect(etiquetaItem("de:sustantivo:Frau", {})).toBe("Frau");
   });
 });

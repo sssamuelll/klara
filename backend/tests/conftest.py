@@ -370,3 +370,16 @@ def catalogo_mini(tmp_path, monkeypatch):
     get_catalogo.cache_clear()
     yield get_catalogo()
     get_catalogo.cache_clear()
+
+
+@pytest.fixture
+def catalogo_mini_de(tmp_path, monkeypatch):
+    """El catálogo de juguete con alemán además de japonés."""
+    from klara.catalogo.cargar import get_catalogo
+    from tests.catalogo_mini import escribir_aleman_mini, escribir_catalogo_mini
+
+    raiz = escribir_aleman_mini(escribir_catalogo_mini(tmp_path / "mapas"))
+    monkeypatch.setenv("KLARA_MAPAS_DIR", str(raiz))
+    get_catalogo.cache_clear()
+    yield get_catalogo()
+    get_catalogo.cache_clear()

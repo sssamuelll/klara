@@ -47,10 +47,12 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from klara.models import PronunciationAttempt, Story, UserCard, VocabItem
+from klara.catalogo.cargar import get_catalogo
+from klara.catalogo.modelo import Frase, mayuscula
+from klara.models import PronunciationAttempt, Story, UserCard, UserFacet, VocabItem
 from klara.schemas.practice import (
     PracticeItemOut,
     PracticeQueueOut,
@@ -389,6 +391,42 @@ async def build_review_items(
     return items
 
 
+async def _map_phrase_items(
+    db: AsyncSession, *, user_id: UUID, target_language: str, limit: int
+) -> list[PracticeItemOut]:
+    """Las frases del mapa que el aprendiz ya pasó por la prueba de una lección (tienen
+    faceta), para decirlas en voz alta. Van detrás de struggled y review: sin historias,
+    Pronunciar no queda vacío. Sin historia ni carta, la toma no se guarda ni reprograma."""
+    claves = (
+        await db.execute(
+            select(UserFacet.item_key)
+            .where(
+                UserFacet.user_id == user_id,
+                UserFacet.idioma == target_language,
+                UserFacet.item_key.startswith(f"{target_language}:frase:"),
+            )
+            .group_by(UserFacet.item_key)
+            .order_by(func.random())
+            .limit(limit)
+        )
+    ).scalars()
+    cat = get_catalogo()
+    leccion = {
+        item: lec.leccion.titulo for lec in cat.lecciones.values() for item in lec.leccion.items
+    }
+    return [
+        PracticeItemOut(
+            sentence=PracticeSentenceOut(target=mayuscula(frase.de), native=frase.es),
+            source=leccion.get(clave, ""),
+            focus_text="",
+            focus_tx="",
+            reason="review",
+        )
+        for clave in claves
+        if isinstance(frase := cat.items.get(clave), Frase)
+    ]
+
+
 async def build_practice_queue(
     db: AsyncSession,
     *,
@@ -429,6 +467,11 @@ async def build_practice_queue(
             items.append(it)
             if len(items) >= limit:
                 break
+
+    if len(items) < limit:
+        items += await _map_phrase_items(
+            db, user_id=user_id, target_language=target_language, limit=limit - len(items)
+        )
 
     # Un struggled cuyo focus es una carta due debe reprogramarse igual que un
     # review (scope B). El dedup ya lo dejó como struggled; aquí le adjuntamos la
