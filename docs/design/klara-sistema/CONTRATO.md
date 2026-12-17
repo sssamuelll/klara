@@ -487,7 +487,7 @@ Literales justificados: **2px** de alto y **5px** de gap son la firma editorial 
 <div class="k-bar k-bar--fill"><div class="k-bar__track"><i class="k-bar__fill" style="width:42%"></i></div></div>
 
 <div class="k-bar k-bar--milestones">
-  <span class="k-cap" style="left:62%">Estás aquí</span>
+  <span class="k-cap" style="left:62%;--x:62">Estás aquí</span>
   <div class="k-bar__track" role="progressbar" aria-label="Nivel alcanzado" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100">
     <i class="k-bar__fill" style="width:62%"></i>
   </div>
@@ -1713,7 +1713,7 @@ La hoja muestra átomos sueltos; la pantalla los compone. Cada migración deja a
 
 - `.k-row > .k-bar { flex: 1 0 100%; order: 2; margin-top: var(--space-2) }` — la barra dentro de una fila es línea propia (mapa del átomo 4: `.m4-tema .m4-bar` → `.k-bar` dentro de la fila). Sin esto la pista se colapsaba a 0px y la barra de progreso del curso desaparecía de Inicio.
 - `.k-row:has(> .k-row__n) .k-row__sub { padding-left: calc(22px + var(--space-3)) }` — la bajada se sangra a la columna del título cuando hay numeral; si no, cae bajo el numeral.
-- `.k-bar--milestones { position: relative }` + `.k-bar--milestones .k-cap { position: absolute; …; color: var(--accent) }` — «estás aquí» en acento sobre el punto (mapa del átomo 5: `.m3-cefr .aqui` → `.k-cap` en acento sobre el punto). Los hitos y el punto van **fuera** del nodo `role="progressbar"` (children presentational) para que el lector de pantalla los lea; la hoja se corrigió igual.
+- `.k-bar--milestones { position: relative }` + `.k-bar--milestones .k-cap { position: absolute; …; transform: translateX(calc(var(--x, 50) * -1%)); color: var(--accent) }` — «estás aquí» en acento sobre el punto, con `--x` en línea igual a su `left`: la cinta se corre de su ancho lo mismo que el punto de la pista, así que en los extremos no se sale del cascarón (mapa del átomo 5: `.m3-cefr .aqui` → `.k-cap` en acento sobre el punto). Los hitos y el punto van **fuera** del nodo `role="progressbar"` (children presentational) para que el lector de pantalla los lea; la hoja se corrigió igual.
 - `:where(.k-hero) + :where(.k-bar) { margin-top: var(--space-3) }` — junta héroe + barra (Portada): sin ella la barra se leía como subrayado del título.
 - `.k-topline` deja de sumar `env(safe-area-inset-top)`: lo pone `.k-page` (gramática 12) y con los dos se duplicaba el hueco en el teléfono con muesca.
 

@@ -80,7 +80,7 @@ function Contenido({ m }: { m: MapaDetalle }) {
       </header>
       {/* Cinta, punto e hitos son hermanos de la pista: dentro de role="progressbar" no se anuncian. */}
       <div className="k-bar k-bar--milestones">
-        <span className="k-cap" style={{ left: `${x}%` }}>
+        <span className="k-cap" style={{ left: `${x}%`, "--x": x } as CSSProperties}>
           {t("mapa.aqui")}
         </span>
         <div

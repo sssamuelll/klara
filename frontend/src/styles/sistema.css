@@ -1469,14 +1469,17 @@ li:first-child > .k-row:not(.k-row--boxed),
 .k-bar--milestones .k-bar__fill { height: 1px; }
 
 /* «Estás aquí»: la cinta en acento sobre el punto (mapa del átomo 5, .m3-cefr .aqui).
-   El left en línea desde el .tsx, como el punto. El margen se anula porque en un
-   absoluto se sumaría al desplazamiento; bottom:100% la apoya justo encima de la
-   pista sin depender de su alto. */
+   El left en línea desde el .tsx, como el punto, y --x con el mismo número: la cinta
+   se corre tanto de su ancho como el punto de la pista (0 → empieza en el punto,
+   100 → termina en él), así que nunca se sale por un canto. Centrada, al principio
+   de un nivel perdía «ES» contra el overflow del cascarón. El margen se anula porque
+   en un absoluto se sumaría al desplazamiento; bottom:100% la apoya justo encima de
+   la pista sin depender de su alto. */
 .k-bar--milestones .k-cap {
   position: absolute;
   bottom: 100%;
   margin: 0 0 var(--space-1);
-  transform: translateX(-50%);
+  transform: translateX(calc(var(--x, 50) * -1%));
   color: var(--accent);
   white-space: nowrap;
 }
