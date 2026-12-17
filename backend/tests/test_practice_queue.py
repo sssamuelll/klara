@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from klara.models import PronunciationAttempt, Story, User, UserCard, VocabItem
+from klara.models import PronunciationAttempt, Story, User, UserCard, UserFacet, VocabItem
 from klara.models.enums import CEFRLevel, PartOfSpeech
 from klara.services.practice_queue import (
     RECENT_ATTEMPTS_WINDOW_DAYS,
@@ -1028,3 +1028,41 @@ async def test_struggled_without_card_has_null_card_id(client, seed_invite, db_s
     items = r.json()["items"]
     struggled = [i for i in items if i["reason"] == "struggled"]
     assert struggled and struggled[0]["cardId"] is None
+
+
+@pytest.mark.asyncio
+async def test_queue_fills_with_map_phrases_already_tested(client, seed_invite, db_session):
+    """Sin historias ni cartas, la cola se llena con las frases del mapa que ya pasaron por la
+    prueba de una lección: una línea por frase aunque tenga dos facetas, y nada que no sea frase."""
+    cookie = await _register_and_login(client, seed_invite)
+    uid = await _user_id_by_email(db_session, "practice@example.com")
+    for item, faceta in [
+        ("de:frase:wie-spaet-ist-es", "armar"),
+        ("de:frase:wie-spaet-ist-es", "oir"),
+        ("de:sustantivo:Uhr", "genero"),
+    ]:
+        db_session.add(UserFacet(user_id=uid, idioma="de", item_key=item, faceta=faceta))
+    await db_session.commit()
+
+    r = await client.get("/api/v1/practice/queue", headers={"Cookie": cookie})
+    assert r.status_code == 200, r.text
+    (item,) = r.json()["items"]
+    assert item["sentence"] == {"target": "Wie spät ist es?", "native": "¿Qué hora es?"}
+    assert item["source"] == "Wie spät ist es?"
+    assert item["reason"] == "review"
+    assert item["storyId"] is None and item["cardId"] is None
+
+
+@pytest.mark.asyncio
+async def test_map_phrases_respect_the_limit(client, seed_invite, db_session):
+    cookie = await _register_and_login(client, seed_invite)
+    uid = await _user_id_by_email(db_session, "practice@example.com")
+    for frase in ("wie-spaet-ist-es", "ich-heisse-ana"):
+        db_session.add(
+            UserFacet(user_id=uid, idioma="de", item_key=f"de:frase:{frase}", faceta="armar")
+        )
+    await db_session.commit()
+
+    r = await client.get("/api/v1/practice/queue?limit=1", headers={"Cookie": cookie})
+    assert r.status_code == 200, r.text
+    assert len(r.json()["items"]) == 1

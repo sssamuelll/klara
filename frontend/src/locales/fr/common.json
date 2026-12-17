@@ -341,7 +341,7 @@
       "start": "Commencer à prononcer",
       "later": "Plus tard",
       "from": "de « {{title}} »",
-      "fromMany": "de plusieurs histoires"
+      "fromMany": "de ce que tu as déjà étudié"
     },
     "loading": {
       "wait": "Préparation de ta pratique…",

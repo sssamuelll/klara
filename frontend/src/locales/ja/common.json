@@ -341,7 +341,7 @@
       "start": "発音を始める",
       "later": "あとで",
       "from": "「{{title}}」より",
-      "fromMany": "複数の物語より"
+      "fromMany": "これまでに学んだことから"
     },
     "loading": {
       "wait": "練習を準備しています…",

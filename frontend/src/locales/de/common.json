@@ -341,7 +341,7 @@
       "start": "Mit dem Aussprechen beginnen",
       "later": "Später",
       "from": "aus „{{title}}“",
-      "fromMany": "aus mehreren Geschichten"
+      "fromMany": "aus dem, was du schon gelernt hast"
     },
     "loading": {
       "wait": "Deine Übung wird vorbereitet…",

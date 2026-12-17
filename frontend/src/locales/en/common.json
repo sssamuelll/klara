@@ -341,7 +341,7 @@
       "start": "Start pronouncing",
       "later": "Later",
       "from": "from “{{title}}”",
-      "fromMany": "from several stories"
+      "fromMany": "from what you have already studied"
     },
     "loading": {
       "wait": "Getting your practice ready…",
