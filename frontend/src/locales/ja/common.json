@@ -742,7 +742,6 @@
   },
   "biblioteca": {
     "titulo": "あなたのライブラリ",
-    "estadoHoy": "● 今日",
     "estadoDue_one": "期限 {{count}} 件",
     "estadoDue_other": "期限 {{count}} 件",
     "cursoSub": "ドイツ版 · {{level}}",
@@ -751,7 +750,8 @@
     "heroTag": "続ける · {{curso}}",
     "temas": "あなたのテーマ",
     "nuevoPie": "Klaraがプランを作ります",
-    "edicion": "ドイツ版"
+    "idiomas": "言語",
+    "error": "ライブラリを読み込めませんでした。"
   },
   "curso": {
     "mapaFila": "コースの地図",
@@ -765,7 +765,32 @@
     "aqui": "現在地",
     "progressAria": "進捗: {{pct}}%",
     "encurso": "● {{done}}/{{total}}",
-    "proximo": "次"
+    "proximo": "次",
+    "meta": "地図",
+    "unidad": "ユニット{{n}} · {{titulo}}",
+    "hoy": "今日",
+    "hecha": "完了",
+    "sabes": "覚えたこと",
+    "leyendaNiveles": "線がいっぱい: 覚えた。半分: 学習中。空: まだ見ていない。",
+    "leyenda": {
+      "kana": "かな: {{facetas}}。",
+      "sustantivo": "名詞: {{facetas}}。",
+      "frase": "フレーズ: {{facetas}}。",
+      "regla": "ルール: {{facetas}}。"
+    },
+    "tipo": {
+      "frase": "フレーズ",
+      "regla": "ルール"
+    },
+    "nivel": {
+      "sinVer": "未見",
+      "aprendiendo": "学習中",
+      "sabida": "習得済み"
+    },
+    "tambienDe": "ドイツ語ではほかに",
+    "tambienDeFila": "ストーリー、発音、話す",
+    "kanjivg": "かなの筆順データは <kanjivg>KanjiVG</kanjivg>（Ulrich Apel と協力者）のもので、<licencia>CC BY-SA 3.0</licencia> のもとで利用しています。",
+    "error": "地図を読み込めませんでした。"
   },
   "perfil": {
     "kicker": "プロフィール",

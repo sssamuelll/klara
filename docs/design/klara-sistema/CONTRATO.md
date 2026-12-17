@@ -1525,6 +1525,29 @@ Lo acompañan dos variantes de otros átomos: `.k-chip--palabra` (con `.k-chip--
 
 **Trampas:** la lista lleva `role="list"`, porque con `list-style: none` Safari le quita la semántica. Lo alemán dentro de la prosa va en `<em lang="de">`: cursivo en la explicación, recto en la tabla y en las notas, que ya son cursivas.
 
+### 25. Lo que sabes — `.k-sabes`
+
+**Reemplaza:** nada, es pieza nueva del spec `2026-10-09-klara-tres-idiomas` (§5.3 y §5.7). Es el panel de «Lo que sabes» de cada unidad del mapa (`frontend/src/routes/Mapa.tsx`): cada ítem con una rayita por faceta.
+
+**Por qué no es un átomo que ya existe.** La barra de segmentos (átomo 5) tiene un segmento por paso y llena todo el ancho de su contenedor; aquí hay una marca de ancho fijo con tres valores, y el del medio es «a medias», que los segmentos no tienen (`done`/`now`/`skipped` son tres tintas, no un llenado). La fila (átomo 4) sí se reutiliza: la lista son filas quietas con `k-row__n[data-gender]` para el artículo.
+
+**Elementos:** `.k-sabes` es un `<details>`: el alemán pasa de 300 ítems y no se puede ver todo a la vez; abierto va solo el de la unidad de la lección actual.
+- `.k-sabes__resumen` — el `<summary>`, con `k-cap k-cap--rule` (átomo 6): la cinta que abre y cierra. Mide 44px y su marcador es un chevron de dos filetes (`::before`), cerrado a la derecha y abierto hacia abajo.
+- `.k-sabes__f` — las rayitas de un ítem: un `<i data-state="0|1|2">` por faceta, en el orden en que el servidor las manda. `0` es la rayita vacía (`--rule`), `1` está llena a la mitad (`--ink-3`) y `2` entera (`--ink`). El grupo lleva `role="img"` y un `aria-label` que nombra cada faceta con su nivel. En una fila mide 14 × 4; dentro de una casilla, 9 × 3.
+- `.k-sabes__tabla` — la tabla de kana: rejilla de `--cols` columnas, que pone el `.tsx`. `.k-sabes__c` es una casilla, con `.k-sabes__g` (el glifo, que declara su `font-family` para que `:lang(ja)` la resuelva con Noto Serif JP) y las rayitas.
+- Estados de la casilla (`data-state`): sin atributo, vista; `nuevo`, ninguna faceta vista (glifo en `--ink-4`); `hueco`, no hay kana ahí (`や ゆ よ`): conserva el sitio y no pinta papel.
+
+**Medidas:** literales justificados, **14 × 4px** y **9 × 3px** de la rayita, **1px** de su radio y **2px / 3px** de hueco entre rayitas: la escala de espacio empieza en 4 y la rayita es una marca, no una caja. El resto, tokens: `--space-1`–`--space-3`, `--r-sm`, `--t-read`.
+
+**Tokens:** `--paper-2`, `--rule`, `--ink`, `--ink-3`, `--ink-4`, `--art-der/die/das` (por `k-row__n`).
+
+**Trampas:**
+- **El resumen es un `<summary>`, no un botón**, y el chequeo de la hoja lo cuenta entre los controles táctiles (≥44px): sin el `min-height`, la cinta sola da 15px.
+- **Los títulos de la lista se alinean** porque el numeral de la fila (el artículo, «frase», «regla») mide al menos `6ch` en todas; sin eso, «REGLA» empuja su título más a la derecha que «DIE».
+- **Dos juntas con otros átomos**, para que lo japonés recoja Noto Serif JP: `.k-topline__meta [lang]` (el nombre del idioma en la línea superior, `日本語`) y `.k-hero__title em[lang]` (el nivel `かな` del titular del mapa). Un `<span lang="ja">` suelto hereda la familia ya resuelta de su padre; con la suya declarada, `:lang(ja)` la resuelve. Van junto a las que ya había para `.k-hero__tag` y `.k-hero__dek`.
+- **El nivel de cada unidad** es el `.k-level.k-level--bare` del átomo 7 dentro de la cinta del título: ya declara su familia mono y no hace falta otra regla para el `lang`.
+- **La información no va en el color.** Las tres rayitas se distinguen por su llenado (vacía, mitad, entera) y el `aria-label` dice cada nivel con palabras; la tinta apagada del kana `nuevo` solo refuerza.
+
 ---
 
 ## Orden de borrado seguro
@@ -1644,7 +1667,7 @@ Cada entrada dice qué es, dónde vive hoy y qué migración de pantalla la deci
 
 4. **className fantasma: el `.tsx` pinta clases que ninguna hoja declara.** Verificados con grep: ~~`.k-tool`~~ y ~~`.kac-tool`~~ (0 declaraciones base; el de Hablar murió con la migración 5 y el de SentenceView con la 6, igual que `.kp-stat__of`), `.mono` (Taller.tsx:142 escribe `className="tally mono"` y la clase real es `.k-mono`), ~~`.fin-difficulty`~~ (StoryFinish.tsx:985), ~~`.k-wave__time`~~, ~~`.k-stepnav__btn--prev`~~ (SentenceView.tsx:621), ~~`.ob-isel__opt-label`~~ (ObInlineSelect.tsx:72), `.wpop__freq` (WordPopover.tsx:110), ~~`.story--audio` y `.story__pron-error`~~ (Practice.tsx:458 y 501). La migración 6 se llevó cinco de los diez de un tirón, y no por buscarlos: al borrar el componente y su hoja, sus fantasmas se fueron con ellos. La 7 se llevó el sexto (`.fin-difficulty`: la pregunta de dificultad es una `.k-cap` con tres `.k-btn` en un `.k-wrap`, y el `aria-pressed` que ya tenía) y la 8 el séptimo (`.ob-isel__opt-label` → `.k-row__title`). Quedan dos: `.mono` de Taller y `.wpop__freq`. La auditoría dice «108/108 clases usadas» porque cuenta CSS sin consumidor, no TSX sin CSS. Al migrar cada pantalla, cada uno de esos ganchos se borra del markup o se convierte en el nombre real del átomo; el mapa de arriba dice cuál.
 
-5. **`hoja.check.mjs` conoce los 24 átomos y exige también las variantes.** Su tabla `ESTADOS` lista, por slug de átomo, cada `data-estado` que la hoja debe mostrar: los del §5 del brief más las variantes del contrato (`texto`, `tinta`, `plana`, `seleccionada`, `con-caja`, `con-regla`, `sin-caja`, `estatico`, `quieto`, `area`, `manuscrito`…). El slug del átomo 17 es `campo-texto`; el del 21, `lienzo-trazo`; el del 22, `tablero`. La barra repite `segmentos`/`continua`/`hitos` como estados porque el chequeo los pide así.
+5. **`hoja.check.mjs` conoce los 25 átomos y exige también las variantes.** Su tabla `ESTADOS` lista, por slug de átomo, cada `data-estado` que la hoja debe mostrar: los del §5 del brief más las variantes del contrato (`texto`, `tinta`, `plana`, `seleccionada`, `con-caja`, `con-regla`, `sin-caja`, `estatico`, `quieto`, `area`, `manuscrito`…). El slug del átomo 17 es `campo-texto`; el del 21, `lienzo-trazo`; el del 22, `tablero`. La barra repite `segmentos`/`continua`/`hitos` como estados porque el chequeo los pide así.
 
 6. **`hoja.check.mjs` mide ancho y alto, salvo en elementos `display: inline`.** La comprobación exige `width ≥ 44` y `height ≥ 44` en todo control; para los de `display` computado `inline` —solo `.k-word`— mide únicamente el alto, porque ensanchar la palabra rompe la línea que §6.2 declara «la pantalla». `.k-btn--text` **no** necesita excepción: lleva `min-height: 44px` y `min-width: 44px` con márgenes compensados.
 

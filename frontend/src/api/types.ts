@@ -572,6 +572,53 @@ export interface MapaResumen {
   vencen: number;
 }
 
+/** Una lección en el mapa. `hecha` se repite en práctica; `actual` es la de Hoy; las otras dos no se abren. */
+export interface LeccionEnMapa {
+  /** `idioma/unidad/leccion`. */
+  id: string;
+  unidad: string;
+  leccion: string;
+  titulo: string;
+  bajada: string;
+  estado: "hecha" | "actual" | "siguiente" | "bloqueada";
+}
+
+/** 0: la faceta no tiene fila; 1: se está aprendiendo (intervalo de menos de 21 días); 2: sabida. */
+export interface FacetaSabida {
+  faceta: Faceta;
+  nivel: 0 | 1 | 2;
+}
+
+export interface ItemSabido {
+  item: string;
+  /** Cómo se nombra en pantalla: «der Tisch», «あ». */
+  etiqueta: string;
+  genero: "m" | "f" | "n" | null;
+  facetas: FacetaSabida[];
+}
+
+export interface UnidadEnMapa {
+  id: string;
+  titulo: string;
+  nivel: string;
+  puedo: string[];
+  vista: "tabla" | "lista";
+  /** Solo en `tabla`: las claves de los ítems por fila, con `null` en los huecos. */
+  filas: (string | null)[][] | null;
+  lecciones: LeccionEnMapa[];
+  sabes: ItemSabido[];
+}
+
+/** GET /mapas/{idioma} (spec 2026-10-09 §5.3). */
+export interface MapaDetalle {
+  idioma: string;
+  escala: string[];
+  nivel: string;
+  /** El «estás aquí» en la escala, de 0 a 1. */
+  posicion: number;
+  unidades: UnidadEnMapa[];
+}
+
 /** Una línea de Hoy (spec §5.1). */
 export interface Linea {
   idioma: string;

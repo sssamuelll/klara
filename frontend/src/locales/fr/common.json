@@ -742,7 +742,6 @@
   },
   "biblioteca": {
     "titulo": "Ta bibliothèque",
-    "estadoHoy": "● aujourd'hui",
     "estadoDue_one": "{{count}} à revoir",
     "estadoDue_other": "{{count}} à revoir",
     "cursoSub": "Édition Allemagne · {{level}}",
@@ -751,7 +750,8 @@
     "heroTag": "Continuer · {{curso}}",
     "temas": "Tes sujets",
     "nuevoPie": "Klara construit le plan",
-    "edicion": "Édition Allemagne"
+    "idiomas": "Langues",
+    "error": "Impossible de charger ta bibliothèque."
   },
   "curso": {
     "mapaFila": "La carte du cours",
@@ -765,7 +765,32 @@
     "aqui": "Tu es ici",
     "progressAria": "Progression : {{pct}} %",
     "encurso": "● {{done}}/{{total}}",
-    "proximo": "Suivant"
+    "proximo": "Suivant",
+    "meta": "carte",
+    "unidad": "Unité {{n}} · {{titulo}}",
+    "hoy": "Aujourd'hui",
+    "hecha": "Faite",
+    "sabes": "Ce que tu sais",
+    "leyendaNiveles": "Trait plein : tu le sais. À moitié : tu l'apprends. Vide : pas encore vu.",
+    "leyenda": {
+      "kana": "Kana : {{facetas}}.",
+      "sustantivo": "Noms : {{facetas}}.",
+      "frase": "Phrases : {{facetas}}.",
+      "regla": "Règles : {{facetas}}."
+    },
+    "tipo": {
+      "frase": "phrase",
+      "regla": "règle"
+    },
+    "nivel": {
+      "sinVer": "pas encore vu",
+      "aprendiendo": "en apprentissage",
+      "sabida": "su"
+    },
+    "tambienDe": "Aussi en allemand",
+    "tambienDeFila": "Histoires, Prononcer et Parler",
+    "kanjivg": "Les tracés des kana viennent de <kanjivg>KanjiVG</kanjivg>, d'Ulrich Apel et contributeurs, sous licence <licencia>CC BY-SA 3.0</licencia>.",
+    "error": "Impossible de charger la carte."
   },
   "perfil": {
     "kicker": "Profil",

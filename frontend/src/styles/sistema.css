@@ -3037,13 +3037,16 @@ ul.k-error { list-style: none; }
 }
 
 /* Junta con el héroe (átomo 12): lo que está en japonés dentro de una pieza que no es suya. El nombre
-   del idioma en la tira mono del héroe (日本語, en Hoy y en el final del reproductor) y el kana de la
+   del idioma en la tira mono del héroe y en la línea superior del mapa (日本語), el nivel «かな» en el titular
+   del mapa y el kana de la
    bajada («la fila de か») o del título de la lección hecha, cada uno en su `<span lang>`. Un span suelto
    hereda la familia que su padre ya resolvió y se queda sin Noto Serif JP; declarar la suya hace que
    `:lang(ja)` (tokens.css) la resuelva. La bajada y el subtítulo son cursivas, y un kana oblicuo es otro
    dibujo: ahí, recto (como `.k-note [lang="ja"]`, átomo 21). Solo el japonés: el título alemán o inglés de
    una lección hecha sigue en la cursiva de la fila. */
-.k-hero__tag [lang] { font-family: var(--font-mono); }
+.k-hero__tag [lang],
+.k-topline__meta [lang] { font-family: var(--font-mono); }
+.k-hero__title em[lang],
 .k-hero__dek [lang],
 .k-route__sub [lang] { font-family: var(--font-serif); }
 .k-hero__dek [lang="ja"],
@@ -3626,6 +3629,88 @@ ul.k-error { list-style: none; }
 }
 .k-regla__de { font-size: var(--t-body); line-height: 1.3; color: var(--ink); }
 .k-regla__es { font-size: 15px; font-style: italic; line-height: 1.35; color: var(--ink-2); }
+
+/* ---------- 25-sabes ---------- */
+/* ============================================================
+   25 · LO QUE SABES — .k-sabes
+   Pieza nueva (spec 2026-10-09, §5.3 y §5.7): el panel plegable de cada unidad del mapa, con una rayita por
+   faceta de cada ítem. Una rayita vale 0 (sin ver), 1 (se está aprendiendo) o 2 (sabida). El panel lleva una
+   lista de filas (átomo 4, quietas) o, en los kana, la tabla con sus huecos. Es un `<details>`: el alemán
+   pasa de 300 ítems y no se puede ver todo a la vez.
+   ============================================================ */
+
+/* El resumen es la cinta del átomo 6 que abre y cierra el panel. Mide 44px (§7.2): la cinta sola mide 15. */
+.k-sabes__resumen {
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;                /* Firefox */
+}
+.k-sabes__resumen::-webkit-details-marker { display: none; }  /* Safari */
+
+/* El marcador, dibujado con dos filetes: un ▸ en mono lo pintaría otra fuente, más grande y de otra mano. */
+.k-sabes__resumen::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);       /* cerrado: apunta a la derecha */
+}
+.k-sabes[open] > .k-sabes__resumen::before { transform: rotate(45deg); }  /* abierto: hacia abajo */
+
+/* La tabla de kana: `--cols` lo pone el .tsx (la fila más larga). */
+.k-sabes__tabla {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.k-sabes__c {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-radius: var(--r-sm);
+  background: var(--paper-2);
+}
+/* El hueco: ahí no hay kana (や ゆ よ no tienen los de en medio). Se queda el sitio, sin papel. */
+.k-sabes__c[data-state="hueco"] { background: none; }
+
+/* Declara su propia familia: es lo que hace que `:lang(ja)` (tokens.css) la resuelva con Noto Serif JP. */
+.k-sabes__g {
+  font-family: var(--font-serif);
+  font-size: var(--t-read);
+  line-height: 1.1;
+  color: var(--ink);
+}
+/* Un kana sin ninguna faceta vista: apagado. Es una pieza inactiva, y por eso queda exenta del contraste (como la fila bloqueada). */
+.k-sabes__c[data-state="nuevo"] .k-sabes__g { color: var(--ink-4); }
+
+/* En la lista, el numeral de la fila (el artículo, «frase», «regla») mide lo mismo en todas: los títulos quedan alineados. */
+.k-sabes .k-row__n { min-width: 6ch; }
+
+/* Las rayitas de un ítem, una por faceta, en el orden en que el servidor las manda. 14 × 4 es la medida en una fila; 9 × 3, en una casilla. */
+.k-sabes__f {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: center;
+  gap: 3px;
+}
+.k-sabes__f > i {
+  display: block;
+  width: 14px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--rule);         /* 0: sin ver */
+}
+/* 1: media rayita. La mitad llena dice «en camino» sin necesitar un color más. */
+.k-sabes__f > i[data-state="1"] { background: linear-gradient(90deg, var(--ink-3) 50%, var(--rule) 50%); }
+/* 2: entera, en tinta. */
+.k-sabes__f > i[data-state="2"] { background: var(--ink); }
+.k-sabes__c > .k-sabes__f { gap: 2px; }
+.k-sabes__c > .k-sabes__f > i { width: 9px; height: 3px; }
 
 /* ---------- 99-compresion ---------- */
 /* ============================================================

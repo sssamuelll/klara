@@ -50,6 +50,20 @@ export default function Portada() {
             <span className="k-row__arrow" aria-hidden="true">›</span>
           </button>
         </li>
+        <li>
+          <button type="button" className="k-row" onClick={() => navigate("/pronunciar")}>
+            <span className="k-row__n">→</span>
+            <span className="k-row__title">{t("story.step.pronounce")}</span>
+            <span className="k-row__arrow" aria-hidden="true">›</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="k-row" onClick={() => navigate("/chat")}>
+            <span className="k-row__n">→</span>
+            <span className="k-row__title">{t("nav.chat")}</span>
+            <span className="k-row__arrow" aria-hidden="true">›</span>
+          </button>
+        </li>
       </ul>
     </main>
   );
