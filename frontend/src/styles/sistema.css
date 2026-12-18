@@ -1313,9 +1313,10 @@ li:first-child > .k-row:not(.k-row--boxed),
    es que no responde al contacto (regla de :hover arriba): el meta no nombra el estado,
    lleva el dato de la fila (escenas, capítulo, tarjetas). */
 .k-row[data-state="locked"] { cursor: default; }
-/* Bloqueada = inactiva: toda la fila en --ink-4 (título, meta y numeral). Una pieza inactiva queda
+/* Bloqueada = inactiva: toda la fila en --ink-4 (título, bajada, meta y numeral). Una pieza inactiva queda
    exenta del mínimo de contraste, y así se distingue de la dominada, que conserva su título en --ink-3. */
 .k-row[data-state="locked"] .k-row__title,
+.k-row[data-state="locked"] .k-row__sub,
 .k-row[data-state="locked"] .k-row__meta { color: var(--ink-4); }
 
 /* Incompleta: le falta la mitad y por eso no se guarda. Es el mismo `data-empty`
@@ -3042,18 +3043,22 @@ ul.k-error { list-style: none; }
 /* Junta con el héroe (átomo 12): lo que está en japonés dentro de una pieza que no es suya. El nombre
    del idioma en la tira mono del héroe y en la línea superior del mapa (日本語), el nivel «かな» en el titular
    del mapa y el kana de la
-   bajada («la fila de か») o del título de la lección hecha, cada uno en su `<span lang>`. Un span suelto
-   hereda la familia que su padre ya resolvió y se queda sin Noto Serif JP; declarar la suya hace que
-   `:lang(ja)` (tokens.css) la resuelva. La bajada y el subtítulo son cursivas, y un kana oblicuo es otro
-   dibujo: ahí, recto (como `.k-note [lang="ja"]`, átomo 21). Solo el japonés: el título alemán o inglés de
+   bajada («la fila de か», en Hoy y en las filas del mapa) o del título de la lección hecha, cada uno en
+   su `<span lang>`. Un span suelto hereda la familia que su padre ya resolvió y se queda sin Noto Serif JP;
+   declarar la suya hace que `:lang(ja)` (tokens.css) la resuelva. El nivel del titular, la bajada y el
+   subtítulo son cursivas, y un kana oblicuo es otro dibujo: ahí, recto (como `.k-note [lang="ja"]`,
+   átomo 21). Solo el japonés: el título alemán o inglés de
    una lección hecha sigue en la cursiva de la fila. */
 .k-hero__tag [lang],
 .k-topline__meta [lang] { font-family: var(--font-mono); }
 .k-hero__title em[lang],
 .k-hero__dek [lang],
-.k-route__sub [lang] { font-family: var(--font-serif); }
+.k-route__sub [lang],
+.k-row__sub [lang] { font-family: var(--font-serif); }
+.k-hero__title em[lang="ja"],
 .k-hero__dek [lang="ja"],
-.k-route__sub [lang="ja"] { font-style: normal; }
+.k-route__sub [lang="ja"],
+.k-row__sub [lang="ja"] { font-style: normal; }
 
 /* ---------- 19-estanteria ---------- */
 /* ============================================================

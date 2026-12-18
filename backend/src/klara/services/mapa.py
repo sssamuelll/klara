@@ -45,13 +45,15 @@ def detalle(
     orden = [lec.id for lec in cat.lecciones_de(idioma)]
     actual = siguiente_leccion(cat, idioma, hechas)
     k_actual = orden.index(actual.id) if actual else len(orden)
+    # La primera sin hacer después de la actual: las hechas no siempre van seguidas.
+    k_siguiente = next((k for k in range(k_actual + 1, len(orden)) if orden[k] not in hechas), None)
     nivel_de = {u.id: u.nivel for u in mapa.unidades}
 
     def estado(id_: str) -> str:
         if id_ in hechas:
             return "hecha"
         k = orden.index(id_)
-        return "actual" if k == k_actual else "siguiente" if k == k_actual + 1 else "bloqueada"
+        return "actual" if k == k_actual else "siguiente" if k == k_siguiente else "bloqueada"
 
     # (i + p) / (n - 1): i, el nivel de la lección actual en la escala; p, la parte hecha
     # de ese nivel (de todas sus unidades, así no retrocede al pasar de unidad).

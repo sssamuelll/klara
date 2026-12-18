@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { ItemSabido, MapaDetalle, UnidadEnMapa } from "../api/types";
+import ConKana from "../components/ConKana";
 import { languageLabel } from "../lib/languages";
 import {
   celda,
@@ -104,7 +105,9 @@ function Contenido({ m }: { m: MapaDetalle }) {
       {m.unidades.map((u, i) => (
         <section key={u.id}>
           <h2 className="k-cap k-cap--rule">
-            <span>{t("mapa.unidad", { n: i + 1, titulo: u.titulo })}</span>
+            <span>
+              <Trans i18nKey="mapa.unidad" values={{ n: i + 1, titulo: u.titulo }} components={{ titulo: <span lang={idioma} /> }} />
+            </span>
             <span className="k-level k-level--bare" lang={idioma}>{u.nivel}</span>
           </h2>
           <div className="k-note">
@@ -119,6 +122,9 @@ function Contenido({ m }: { m: MapaDetalle }) {
                 <>
                   <span className="k-row__n">{String(k + 1).padStart(2, "0")}</span>
                   <span className="k-row__title" lang={idioma}>{l.titulo}</span>
+                  <span className="k-row__sub">
+                    <ConKana texto={f.bajada} />
+                  </span>
                   <span className="k-row__meta">
                     {f.meta === "hecha" ? (
                       <>
@@ -128,7 +134,10 @@ function Contenido({ m }: { m: MapaDetalle }) {
                     ) : f.meta === "hoy" ? (
                       t("mapa.hoy")
                     ) : (
-                      "—"
+                      <>
+                        <span aria-hidden="true">—</span>
+                        <span className="k-sr">{t(`mapa.${f.meta}`)}</span>
+                      </>
                     )}
                   </span>
                 </>
@@ -158,7 +167,7 @@ function Contenido({ m }: { m: MapaDetalle }) {
           <h2 className="k-cap k-cap--rule">{t("mapa.tambienDe")}</h2>
           <ul>
             <li>
-              <button type="button" className="k-row" onClick={() => navigate("/curso/aleman")}>
+              <button type="button" className="k-row" onClick={() => navigate("/curso/aleman", { state: { from: "/mapa/de" } })}>
                 <span className="k-row__title">{t("mapa.tambienDeFila")}</span>
                 <span className="k-row__meta" aria-hidden="true">→</span>
               </button>
@@ -189,7 +198,13 @@ function Sabes({ unidad, idioma, abierta }: { unidad: UnidadEnMapa; idioma: stri
 
   return (
     <details className="k-sabes" open={abierta}>
-      <summary className="k-cap k-cap--rule k-sabes__resumen">{t("mapa.sabes")}</summary>
+      <summary className="k-cap k-cap--rule k-sabes__resumen">
+        {t("mapa.sabes")}
+        <span className="k-sr">
+          {", "}
+          <span lang={idioma}>{unidad.titulo}</span>
+        </span>
+      </summary>
       {unidad.vista === "tabla" && filas ? (
         <div className="k-sabes__tabla" style={{ "--cols": columnas(filas) } as CSSProperties}>
           {filas.flat().map((clave, i) => {

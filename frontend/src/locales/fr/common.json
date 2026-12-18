@@ -767,9 +767,11 @@
     "encurso": "● {{done}}/{{total}}",
     "proximo": "Suivant",
     "meta": "carte",
-    "unidad": "Unité {{n}} · {{titulo}}",
+    "unidad": "Unité {{n}} · <titulo>{{titulo}}</titulo>",
     "hoy": "Aujourd'hui",
     "hecha": "Faite",
+    "siguiente": "Suivante",
+    "bloqueada": "Verrouillée",
     "sabes": "Ce que tu sais",
     "leyendaNiveles": "Trait plein : tu le sais. À moitié : tu l'apprends. Vide : pas encore vu.",
     "leyenda": {

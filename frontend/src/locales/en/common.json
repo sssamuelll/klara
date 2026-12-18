@@ -767,9 +767,11 @@
     "encurso": "● {{done}}/{{total}}",
     "proximo": "Next",
     "meta": "map",
-    "unidad": "Unit {{n}} · {{titulo}}",
+    "unidad": "Unit {{n}} · <titulo>{{titulo}}</titulo>",
     "hoy": "Today",
     "hecha": "Done",
+    "siguiente": "Next",
+    "bloqueada": "Locked",
     "sabes": "What you know",
     "leyendaNiveles": "Full bar: you know it. Half: you're learning it. Empty: you haven't seen it yet.",
     "leyenda": {

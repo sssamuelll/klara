@@ -767,9 +767,11 @@
     "encurso": "● {{done}}/{{total}}",
     "proximo": "次",
     "meta": "地図",
-    "unidad": "ユニット{{n}} · {{titulo}}",
+    "unidad": "ユニット{{n}} · <titulo>{{titulo}}</titulo>",
     "hoy": "今日",
     "hecha": "完了",
+    "siguiente": "次",
+    "bloqueada": "ロック中",
     "sabes": "覚えたこと",
     "leyendaNiveles": "線がいっぱい: 覚えた。半分: 学習中。空: まだ見ていない。",
     "leyenda": {

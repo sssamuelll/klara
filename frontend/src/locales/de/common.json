@@ -767,9 +767,11 @@
     "encurso": "● {{done}}/{{total}}",
     "proximo": "Nächstes",
     "meta": "Übersicht",
-    "unidad": "Einheit {{n}} · {{titulo}}",
+    "unidad": "Einheit {{n}} · <titulo>{{titulo}}</titulo>",
     "hoy": "Heute",
     "hecha": "Erledigt",
+    "siguiente": "Als Nächstes",
+    "bloqueada": "Gesperrt",
     "sabes": "Was du kannst",
     "leyendaNiveles": "Voller Strich: du kannst es. Halb: du lernst es gerade. Leer: noch nicht gesehen.",
     "leyenda": {
