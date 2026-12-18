@@ -160,6 +160,10 @@ def _validar_actividad(
 
 
 def _expandir(leccion: Leccion, donde: str, items: dict[str, Item], errores: list[str]) -> Leccion:
+    # Con plantilla o sin ella, `items` dice lo que la lección enseña: de ahí sale «Lo que sabes».
+    if raros := [i for i in (*leccion.items, *leccion.mezcla) if i not in items]:
+        errores += [f"{donde}: el ítem {i!r} no existe" for i in raros]
+        return leccion
     if leccion.plantilla is None:
         if not leccion.actividades:
             errores.append(f"{donde}: sin plantilla ni actividades")
@@ -170,9 +174,6 @@ def _expandir(leccion: Leccion, donde: str, items: dict[str, Item], errores: lis
         return leccion
     if not leccion.items:
         errores.append(f"{donde}: la plantilla {leccion.plantilla} necesita items")
-        return leccion
-    if raros := [i for i in (*leccion.items, *leccion.mezcla) if i not in items]:
-        errores += [f"{donde}: el ítem {i!r} no existe" for i in raros]
         return leccion
     return leccion.model_copy(
         update={"actividades": plantilla(leccion.items, leccion.mezcla) + leccion.actividades}

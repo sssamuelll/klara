@@ -37,19 +37,37 @@ describe("filaDeLeccion", () => {
       estado: "mastered",
       meta: "hecha",
       ruta: "/leccion/ja/hiragana/a",
+      bajada: "La fila de か",
     });
   });
 
   it("actual: «Hoy», y abre la línea del idioma", () => {
-    expect(filaDeLeccion(leccion("actual"), "ja")).toEqual({ estado: "now", meta: "hoy", ruta: "/sesion/ja" });
+    expect(filaDeLeccion(leccion("actual"), "ja")).toEqual({ estado: "now", meta: "hoy", ruta: "/sesion/ja", bajada: "La fila de か" });
   });
 
   it("siguiente: pendiente, y no abre nada", () => {
-    expect(filaDeLeccion(leccion("siguiente"), "ja")).toEqual({ estado: "pending", meta: null, ruta: null });
+    expect(filaDeLeccion(leccion("siguiente"), "ja")).toEqual({
+      estado: "pending",
+      meta: "siguiente",
+      ruta: null,
+      bajada: "La fila de か",
+    });
   });
 
   it("bloqueada: bloqueada, y no abre nada", () => {
-    expect(filaDeLeccion(leccion("bloqueada"), "ja")).toEqual({ estado: "locked", meta: null, ruta: null });
+    expect(filaDeLeccion(leccion("bloqueada"), "ja")).toEqual({
+      estado: "locked",
+      meta: "bloqueada",
+      ruta: null,
+      bajada: "La fila de か",
+    });
+  });
+
+  it("la bajada empieza con mayúscula; si abre con comillas, queda igual", () => {
+    expect(filaDeLeccion(leccion("siguiente", { bajada: "el objeto directo: «der» cambia a «den»" }), "de").bajada).toBe(
+      "El objeto directo: «der» cambia a «den»",
+    );
+    expect(filaDeLeccion(leccion("siguiente", { bajada: "«sein»: ser y estar" }), "de").bajada).toBe("«sein»: ser y estar");
   });
 });
 

@@ -48,6 +48,15 @@ def test_item_que_no_existe(tmp_path):
     assert any("ja:kana:か" in e and "no existe" in e for e in _errores(tmp_path, mapa=m))
 
 
+def test_item_que_no_existe_sin_plantilla(tmp_path):
+    # Sin plantilla, `items` sigue diciendo lo que la lección enseña (de ahí sale «Lo que sabes»).
+    m = _con_leccion(
+        [_act("trazo", "practicar", "escribir"), _act("trazo", "comprobar", "escribir")]
+    )
+    m["unidades"][0]["lecciones"][-1]["items"] = ["ja:kana:か"]
+    assert any("ja:kana:か" in e and "no existe" in e for e in _errores(tmp_path, mapa=m))
+
+
 def test_faceta_que_no_es_del_tipo(tmp_path):
     m = _con_leccion([_act("trazo", "practicar", "genero"), _act("trazo", "comprobar", "genero")])
     assert any("'genero' no es faceta de ja:kana" in e for e in _errores(tmp_path, mapa=m))

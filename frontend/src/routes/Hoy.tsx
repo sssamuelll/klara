@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { Linea, TodayOut } from "../api/types";
+import ConKana from "../components/ConKana";
 import KlaraMark from "../components/KlaraMark";
 import { useGreeting, useMastheadDate } from "../lib/dateLabel";
-import { partirKana } from "../lib/dinamicas/trazo";
 import {
   alDia,
   buildHoyVM,
@@ -216,22 +216,5 @@ function Fila({ linea, meta, sub, onAbrir }: { linea: Linea; meta: string; sub: 
     </button>
   ) : (
     <div className="k-route__row k-route__row--quiet">{dentro}</div>
-  );
-}
-
-/** La bajada es español con algún kana dentro («la fila de か»): cada tramo de kana lleva su `lang="ja"`. */
-function ConKana({ texto }: { texto: string }) {
-  return (
-    <>
-      {partirKana(texto).map((p, i) =>
-        p.ja ? (
-          <span key={i} lang="ja">
-            {p.texto}
-          </span>
-        ) : (
-          p.texto
-        ),
-      )}
-    </>
   );
 }

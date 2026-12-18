@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCourseData } from "../lib/useCourseData";
 import { languageLabel } from "../lib/languages";
@@ -7,6 +7,9 @@ import { useUser } from "../lib/user";
 export default function Portada() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // Se entra desde la última fila del mapa de alemán: la flecha vuelve ahí. Sin `from`, a Biblioteca.
+  const desde = (useLocation().state as { from?: string } | null)?.from;
+  const alMapa = desde?.startsWith("/mapa/") ? desde : null;
   const { user } = useUser();
   const { vm } = useCourseData();
   const titulo = user ? languageLabel(user.target_language) : "…";
@@ -15,7 +18,9 @@ export default function Portada() {
   return (
     <main className="k-page">
       <header className="k-topline">
-        <button type="button" className="k-btn k-btn--text" onClick={() => navigate("/biblioteca")}>← {t("biblioteca.titulo")}</button>
+        <button type="button" className="k-btn k-btn--text" onClick={() => navigate(alMapa ?? "/biblioteca")}>
+          ← {alMapa ? t("sesion.alMapa") : t("biblioteca.titulo")}
+        </button>
         <span className="k-topline__meta">{t("biblioteca.cursoSub", { level: user?.level ?? "" })}</span>
       </header>
       <header className="k-hero k-hero--quiet">

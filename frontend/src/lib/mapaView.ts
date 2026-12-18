@@ -5,21 +5,24 @@ import type { TKey } from "../i18n/keys";
 export interface FilaLeccion {
   /** El `data-state` de `.k-row`. */
   estado: "mastered" | "now" | "pending" | "locked";
-  /** `hecha` va con ✓, `hoy` con «Hoy»; sin meta, un guion. */
-  meta: "hecha" | "hoy" | null;
+  /** `hecha` va con ✓ y `hoy` con «Hoy»; `siguiente` y `bloqueada`, con un guion que el lector de pantalla dice con palabras. */
+  meta: "hecha" | "hoy" | "siguiente" | "bloqueada";
   ruta: string | null;
+  /** Qué enseña la lección, en español y con mayúscula: la segunda línea, porque el título va en el idioma de estudio. */
+  bajada: string;
 }
 
 export function filaDeLeccion(l: LeccionEnMapa, idioma: string): FilaLeccion {
+  const bajada = l.bajada.charAt(0).toUpperCase() + l.bajada.slice(1);
   switch (l.estado) {
     case "hecha":
-      return { estado: "mastered", meta: "hecha", ruta: `/leccion/${l.id}` };
+      return { estado: "mastered", meta: "hecha", ruta: `/leccion/${l.id}`, bajada };
     case "actual":
-      return { estado: "now", meta: "hoy", ruta: `/sesion/${idioma}` };
+      return { estado: "now", meta: "hoy", ruta: `/sesion/${idioma}`, bajada };
     case "siguiente":
-      return { estado: "pending", meta: null, ruta: null };
+      return { estado: "pending", meta: "siguiente", ruta: null, bajada };
     case "bloqueada":
-      return { estado: "locked", meta: null, ruta: null };
+      return { estado: "locked", meta: "bloqueada", ruta: null, bajada };
   }
 }
 

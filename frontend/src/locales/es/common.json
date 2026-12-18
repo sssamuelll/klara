@@ -767,9 +767,11 @@
     "encurso": "● {{done}}/{{total}}",
     "proximo": "Próximo",
     "meta": "mapa",
-    "unidad": "Unidad {{n}} · {{titulo}}",
+    "unidad": "Unidad {{n}} · <titulo>{{titulo}}</titulo>",
     "hoy": "Hoy",
     "hecha": "Hecha",
+    "siguiente": "Siguiente",
+    "bloqueada": "Bloqueada",
     "sabes": "Lo que sabes",
     "leyendaNiveles": "Rayita llena: lo sabes. A medias: lo estás aprendiendo. Vacía: todavía no lo has visto.",
     "leyenda": {
