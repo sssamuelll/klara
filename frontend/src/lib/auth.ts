@@ -13,7 +13,6 @@ import { useNavigate } from "react-router-dom";
 import { ApiError, AuthRequiredError, api, onUnauthorized } from "../api/client";
 import type { User, UserUpdate } from "../api/types";
 import { errorText } from "./errorText";
-import { isNative } from "./native";
 import { writeCachedNativeLang } from "./preferences";
 import { _registerPatchUser } from "./user";
 
@@ -124,13 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    try {
-      await api.logout();
-    } catch (e) {
-      // On the web only the server can clear the session's cookie: without its answer it is still open. The phone
-      // forgets its token whatever happens.
-      if (!isNative() && !(e instanceof AuthRequiredError)) throw e;
-    }
+    await api.logout();
     setUser(null);
     setExpired(false);
   }, []);

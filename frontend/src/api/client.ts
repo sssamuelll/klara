@@ -113,14 +113,11 @@ export function onUnauthorized(fn: UnauthorizedListener): () => void {
 /** Goes up with every sign-in. */
 let currentSession = 0;
 
-async function handleUnauthorized(sentIn: number): Promise<never> {
-  // A request from before the last sign-in can answer after it, and says nothing about the session there is now.
-  if (sentIn === currentSession) {
-    for (const fn of unauthorizedListeners) fn();
-    // The bearer is dead server-side; keeping it means replaying it after
-    // every restart. Clearing is a no-op on the web, where there is none.
-    await clearToken();
-  }
+async function handleUnauthorized(): Promise<never> {
+  for (const fn of unauthorizedListeners) fn();
+  // The bearer is dead server-side; keeping it means replaying it after
+  // every restart. Clearing is a no-op on the web, where there is none.
+  await clearToken();
   throw new AuthRequiredError();
 }
 
@@ -162,7 +159,9 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
     ...init,
     headers,
   });
-  if (resp.status === 401) await handleUnauthorized(sentIn);
+  // Somebody has signed in since: whatever it says, it is about the session before, or about another person.
+  if (sentIn !== currentSession) throw new AuthRequiredError();
+  if (resp.status === 401) await handleUnauthorized();
   if (!resp.ok) throw await apiError(resp);
   return resp;
 }
@@ -214,16 +213,21 @@ export const api = {
     }
   },
 
+  /** Fails if the session is still open. */
   logout: async (): Promise<void> => {
     const path = isNative() ? "/auth/bearer/logout" : "/auth/jwt/logout";
+    const sentIn = currentSession;
     try {
       await request<void>(path, { method: "POST" });
-    } finally {
-      // Even if the round trip failed, the phone forgets the token. The server
-      // session outlives it until expiry, but the safe failure is the device
-      // holding nothing.
-      await clearToken();
+    } catch (e) {
+      // Somebody has signed in while it waited, and theirs is not the session to close.
+      if (sentIn !== currentSession) throw e;
+      // On the web only the server can delete the cookie. The phone forgets the
+      // token whatever happens: the server session outlives it until expiry,
+      // but the safe failure is the device holding nothing.
+      if (!isNative() && !(e instanceof AuthRequiredError)) throw e;
     }
+    await clearToken();
   },
 
   googleNative: async (idToken: string): Promise<string> => {

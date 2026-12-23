@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api, mergeHeaders } from "./client";
+import { api, ApiError, mergeHeaders } from "./client";
 
 function mockFetch(status = 200, body: string | null = "{}") {
   const spy = vi.fn(
@@ -37,6 +37,14 @@ describe("transporte en web", () => {
     const spy = mockFetch(204, "");
     await api.logout();
     expect(spy.mock.calls[0][0]).toBe("/api/v1/auth/jwt/logout");
+  });
+
+  // Only the server can delete the cookie: without its answer the session is still open, and that has to be said.
+  it("a sign-out that the server did not do fails, and one with no session left does not", async () => {
+    mockFetch(502, "<html>");
+    await expect(api.logout()).rejects.toBeInstanceOf(ApiError);
+    mockFetch(401);
+    await api.logout();
   });
 
   it("request() no añade Authorization cuando no hay token", async () => {

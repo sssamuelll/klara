@@ -68,8 +68,8 @@ export async function clearToken(): Promise<void> {
   try {
     await Preferences.remove({ key: TOKEN_KEY });
   } catch {
-    // Swallows because logout() calls this from a `finally`: throwing here
-    // would replace the real error from the logout round trip with this one.
+    // Swallows because a 401 calls this on its way to the login screen:
+    // throwing here would replace that error with one that nobody expects.
   }
 }
 
