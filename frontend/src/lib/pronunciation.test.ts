@@ -37,6 +37,9 @@ describe("a connection that hangs does not keep the learner waiting forever", ()
     ["saving that the story is finished", () => api.finishStory("s1")],
     ["an article in the exam", () => api.recordGenderAttempt("s1", { vocab_item_id: "v1", picked_article: "der" })],
     ["an article in the review", () => api.gradeGender({ vocab_item_id: "v1", picked_article: "der" })],
+    ["a lesson", () => api.sesion("de")],
+    ["any other request", () => api.listModules()],
+    ["signing in", () => api.login("ana@example.com", "secret")],
   ])("%s", async (_, send) => {
     vi.spyOn(AbortSignal, "timeout").mockImplementation(() =>
       AbortSignal.abort(new DOMException("too slow", "TimeoutError")),
@@ -49,6 +52,43 @@ describe("a connection that hangs does not keep the learner waiting forever", ()
         }),
     );
     await expect(send()).rejects.toThrow("too slow");
+  });
+});
+
+describe("a spoken turn", () => {
+  const turn = (signal?: AbortSignal) =>
+    api.speakTurn(audio, { language: "de", focusSound: "ü", focusExamples: [], history: [], signal });
+  const hangs = () =>
+    vi.stubGlobal(
+      "fetch",
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          if (init.signal?.aborted) reject(init.signal.reason);
+          init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+        }),
+    );
+  afterEach(() => void vi.useRealTimers());
+
+  it("goes out on a phone without AbortSignal.any (iOS 16, Chrome 111)", async () => {
+    vi.stubGlobal("AbortSignal", { timeout: AbortSignal.timeout });
+    vi.stubGlobal("fetch", async () => Response.json({ noSpeech: true }));
+    await expect(turn(new AbortController().signal)).resolves.toEqual({ noSpeech: true });
+  });
+
+  it("gives up after a minute", async () => {
+    vi.useFakeTimers();
+    hangs();
+    const given = expect(turn()).rejects.toMatchObject({ name: "AbortError" });
+    await vi.advanceTimersByTimeAsync(60_000);
+    await given;
+  });
+
+  it("stops when the learner ends the conversation", async () => {
+    hangs();
+    const leaving = new AbortController();
+    const given = expect(turn(leaving.signal)).rejects.toMatchObject({ name: "AbortError" });
+    leaving.abort();
+    await given;
   });
 });
 

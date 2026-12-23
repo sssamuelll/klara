@@ -23,6 +23,8 @@ export default function Ordenar({ contenido: c, modo, capacidades, onResultado }
   const { t } = useTranslation();
   const [orden, setOrden] = useState(inicialOrden);
   const [comprobada, setComprobada] = useState<boolean | null>(null);
+  // The order that was already right when a hint was asked for: saying so is the hint, until a word moves.
+  const [alreadyRight, setAlreadyRight] = useState<typeof orden | null>(null);
   const inicio = useRef(performance.now());
   const respondida = useRef(false);
   const presenta = modo === "presentar";
@@ -97,7 +99,15 @@ export default function Ordenar({ contenido: c, modo, capacidades, onResultado }
   return (
     <div className="k-frase">
       {deOido ? redondo("k-rbtn k-rbtn--ink") : <p className="k-frase__pide">{c.es}</p>}
-      <p className="k-cap k-cap--center">{t(deOido ? "dinamica.ordenar.oido" : "dinamica.ordenar.arma")}</p>
+      <p className="k-cap k-cap--center" role="status">
+        {t(
+          alreadyRight === orden && !lista
+            ? "dinamica.ordenar.alreadyRight"
+            : deOido
+              ? "dinamica.ordenar.oido"
+              : "dinamica.ordenar.arma",
+        )}
+      </p>
       {lista ? (
         // La frase entera, con su puntuación; si falló, encima lo que se armó.
         <p className="k-frase__linea" data-state={comprobada ? "bien" : "mal"} role="status">
@@ -128,7 +138,11 @@ export default function Ordenar({ contenido: c, modo, capacidades, onResultado }
             )}
           </div>
           <div className="k-wrap k-frase__acciones">
-            <button type="button" className="k-btn k-btn--text" onClick={() => setOrden((e) => pista(c, e))}>
+            <button
+              type="button"
+              className="k-btn k-btn--text"
+              onClick={() => (estaBien(c, orden) ? setAlreadyRight(orden) : setOrden((e) => pista(c, e)))}
+            >
               {t("dinamica.ordenar.pista")}
             </button>
             {deOido && masLento}

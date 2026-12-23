@@ -88,7 +88,7 @@
     "startAnyway": "Começar aqui mesmo assim",
     "stories": "{{count}} de {{total}} histórias",
     "words": "{{count}} de {{total}} palavras",
-    "empty": "Ainda não há trilha para este idioma. Enquanto isso, gere histórias livres."
+    "empty": "Ainda não há percurso para esta língua. Entretanto, gera histórias livres."
   },
   "module": {
     "back": "Voltar à trilha",
@@ -1251,7 +1251,8 @@
       "quitar": "Tirar {{palabra}}",
       "pista": "Uma pista",
       "comprobar": "Verificar",
-      "asi": "Diz-se assim:"
+      "asi": "Diz-se assim:",
+      "alreadyRight": "Assim está certo. Verifica"
     },
     "parMinimo": {
       "sono": "O que tocou foi <en>{{palabra}}</en>, com /{{fonema}}/."
@@ -1318,6 +1319,8 @@
       "noGuardadas_other": "{{count}} respostas não foram guardadas.",
       "noCerrada": "Não foi possível guardar o fim da lição.",
       "otra": "Outra lição"
-    }
+    },
+    "solvedWithHelp": "Certo, com ajuda",
+    "noSound": "O áudio não tocou"
   }
 }

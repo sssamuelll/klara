@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCourseVM, moduleRowEstado } from "./courseView";
+import { courseProgress, moduleRowEstado } from "./courseView";
 import type { ModulePathItem } from "../api/types";
 
 const mod = (over: Partial<ModulePathItem>): ModulePathItem =>
@@ -13,21 +13,10 @@ const mod = (over: Partial<ModulePathItem>): ModulePathItem =>
     ...over,
   }) as ModulePathItem;
 
-describe("buildCourseVM", () => {
-  it("deriva progreso de módulos completados", () => {
-    const vm = buildCourseVM({
-      modules: [mod({ completed: true }), mod({ id: "m2", is_current: true }), mod({ id: "m3" })],
-      due: [],
-    });
-    expect(vm.progreso).toBeCloseTo(1 / 3);
-    expect(vm.modules?.length).toBe(3);
-  });
-
-  it("sin datos: progreso 0, vencen null", () => {
-    const vm = buildCourseVM({ modules: null, due: null });
-    expect(vm.progreso).toBe(0);
-    expect(vm.vencen).toBeNull();
-    expect(vm.modules).toBeNull();
+describe("courseProgress", () => {
+  it("is the share of complete modules, and 0 when there are none", () => {
+    expect(courseProgress([mod({ completed: true }), mod({ id: "m2", is_current: true }), mod({ id: "m3" })])).toBeCloseTo(1 / 3);
+    expect(courseProgress([])).toBe(0);
   });
 });
 

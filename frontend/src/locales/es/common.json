@@ -1251,7 +1251,8 @@
       "quitar": "Quitar {{palabra}}",
       "pista": "Una pista",
       "comprobar": "Comprobar",
-      "asi": "Se dice así:"
+      "asi": "Se dice así:",
+      "alreadyRight": "Así está bien. Comprueba"
     },
     "parMinimo": {
       "sono": "Sonó <en>{{palabra}}</en>, con /{{fonema}}/."
@@ -1318,6 +1319,8 @@
       "noGuardadas_other": "{{count}} respuestas no se guardaron.",
       "noCerrada": "No se pudo guardar el final de la lección.",
       "otra": "Otra lección"
-    }
+    },
+    "solvedWithHelp": "Bien, con ayuda",
+    "noSound": "El audio no sonó"
   }
 }

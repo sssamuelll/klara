@@ -211,6 +211,10 @@ describe("evidenciaTrazo", () => {
     expect(evidenciaTrazo("ja:kana:い", con(1), 1000, 2).acierto).toBe(true);
     expect(evidenciaTrazo("ja:kana:い", con(2), 1000, 2).acierto).toBe(false);
   });
+
+  it("a kana drawn to the end is solved, however many hints it took", () => {
+    expect(evidenciaTrazo("ja:kana:し", con(1), 1000, 1).detalle).toEqual({ trazos: [], solved: true });
+  });
 });
 
 describe("pasar a la siguiente", () => {

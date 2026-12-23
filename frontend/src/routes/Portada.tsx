@@ -1,7 +1,9 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useCourseData } from "../lib/useCourseData";
+import { api } from "../api/client";
+import { courseProgress } from "../lib/courseView";
 import { languageLabel } from "../lib/languages";
+import { useCarga } from "../lib/useCarga";
 import { useUser } from "../lib/user";
 
 export default function Portada() {
@@ -11,9 +13,10 @@ export default function Portada() {
   const desde = (useLocation().state as { from?: string } | null)?.from;
   const alMapa = desde?.startsWith("/mapa/") ? desde : null;
   const { user } = useUser();
-  const { vm } = useCourseData();
+  const { datos: modules, fallo } = useCarga(() => api.listModules(), []);
   const titulo = user ? languageLabel(user.target_language) : "…";
-  const pct = Math.round(vm.progreso * 100);
+  const progreso = courseProgress(modules ?? []) * 100;
+  const pct = Math.round(progreso);
 
   return (
     <main className="k-page">
@@ -26,18 +29,21 @@ export default function Portada() {
       <header className="k-hero k-hero--quiet">
         <h1 className="k-hero__title">{titulo}</h1>
       </header>
-      <div className="k-bar k-bar--fill">
-        <div
-          className="k-bar__track"
-          role="progressbar"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={t("mapa.progressAria", { pct })}
-        >
-          <i className="k-bar__fill" style={{ width: `${vm.progreso * 100}%` }} />
+      {/* If it cannot be read, no bar: an empty one would say 0 %. The rows work without it. */}
+      {!fallo && (
+        <div className="k-bar k-bar--fill">
+          <div
+            className="k-bar__track"
+            role="progressbar"
+            aria-valuenow={modules ? pct : undefined}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={modules ? t("mapa.progressAria", { pct }) : t("common.loading")}
+          >
+            <i className="k-bar__fill" style={{ width: `${progreso}%` }} />
+          </div>
         </div>
-      </div>
+      )}
       <ul>
         <li>
           <button type="button" className="k-row" onClick={() => navigate("/curso/aleman/mapa")}>

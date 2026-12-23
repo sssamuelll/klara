@@ -103,7 +103,6 @@ export type TTSDoneReason = "ended" | "error" | "interrupted";
 // must not settle — or speak — on behalf of a later one.
 let onDone: ((reason: TTSDoneReason) => void) | null = null;
 let generation = 0;
-let pauseRequested = false;
 
 function settleDone(reason: TTSDoneReason): void {
   const cb = onDone;
@@ -180,7 +179,6 @@ export function speak(
   }
   onDone = opts?.onDone ?? null;
   const gen = ++generation;
-  pauseRequested = false;
   // One fallback attempt per utterance, whether the trigger was the error
   // event (load failure) or the play() rejection (autoplay) — on an outright
   // load failure BOTH fire, and double-speaking the reply is worse than none.
@@ -248,7 +246,10 @@ export function speak(
   a.addEventListener(
     "pause",
     () => {
-      if (audio === a) set({ playing: false });
+      if (audio !== a) return;
+      set({ playing: false });
+      // Nobody here pauses her: a call or another app took the sound. The pause a browser sends at the end is not one.
+      if (!a.ended) settleDone("interrupted");
     },
     { signal: sig },
   );
@@ -274,7 +275,6 @@ export function speak(
       if (gen !== generation) return;
       a.src = src;
       a.load();
-      if (pauseRequested) return; // paused before the audio was even assigned
       a.play().catch((err) => {
         // A pending play() rejects (AbortError) when stop() or a newer speak()
         // paused this element — that utterance is dead; speaking its stale text
@@ -293,14 +293,11 @@ export function speak(
     });
 }
 
-export function pause(): void {
-  pauseRequested = true;
-  audio?.pause();
-}
-
-export function resume(): void {
-  pauseRequested = false;
-  audio?.play().catch(() => undefined);
+/** The speed of what is sounding now, or still loading; the next speak() brings its own. */
+export function setPlaybackRate(rate: number): void {
+  if (!audio) return;
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
 }
 
 export function stop(): void {

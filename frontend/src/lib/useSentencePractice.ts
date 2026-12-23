@@ -48,7 +48,7 @@ import { getToken, onAppPause } from "./native";
 import { createAligner } from "./streamAlign";
 import { openScoreStream, type ScoreStream } from "./streamClient";
 import { startSilenceDetector, type MicLevel } from "./silenceDetector";
-import { speak, stop, useTTS } from "./tts";
+import { setPlaybackRate, speak, stop, useTTS } from "./tts";
 
 export type PronScores = Record<number, ScoreBand>;
 
@@ -245,11 +245,10 @@ export function useSentencePractice({
   }, [current, rate, targetLanguage]);
 
   const cycleSpeed = useCallback(() => {
-    setRate((r) => {
-      const idx = RATES.indexOf(r);
-      return RATES[(idx + 1) % RATES.length];
-    });
-  }, []);
+    const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+    setRate(next);
+    setPlaybackRate(next); // the sentence that is already sounding, too
+  }, [rate]);
 
   const clearFeedback = useCallback(() => {
     setScoresBySentence((s) => {

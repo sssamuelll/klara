@@ -1251,7 +1251,8 @@
       "quitar": "Retirer {{palabra}}",
       "pista": "Un indice",
       "comprobar": "Vérifier",
-      "asi": "On le dit ainsi :"
+      "asi": "On le dit ainsi :",
+      "alreadyRight": "C’est bien ça. Vérifie"
     },
     "parMinimo": {
       "sono": "C’était <en>{{palabra}}</en>, avec /{{fonema}}/."
@@ -1318,6 +1319,8 @@
       "noGuardadas_other": "{{count}} réponses n’ont pas été enregistrées.",
       "noCerrada": "Impossible d’enregistrer la fin de la leçon.",
       "otra": "Une autre leçon"
-    }
+    },
+    "solvedWithHelp": "Bien, avec de l’aide",
+    "noSound": "L’audio ne s’est pas lancé"
   }
 }

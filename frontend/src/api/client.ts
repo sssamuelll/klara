@@ -142,6 +142,8 @@ export function mergeHeaders(
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const resp = await fetch(`${apiBase()}${path}`, {
     credentials: "include",
+    // A connection that hangs ends as a failure, so that the screen behind it can say so.
+    signal: AbortSignal.timeout(30_000),
     ...init,
     headers: mergeHeaders(init?.headers, await authHeaders()),
   });
@@ -195,6 +197,7 @@ export const api = {
         "Accept-Language": i18n.language || "es",
       },
       body: body.toString(),
+      signal: AbortSignal.timeout(30_000),
     });
     if (!resp.ok) {
       const text = await resp.text();
@@ -285,6 +288,7 @@ export const api = {
     opts?: { moduleId?: string; topicOrigin?: "chip" | "free" | "none" }
   ) =>
     request<Story>("/stories", {
+      signal: AbortSignal.timeout(180_000), // a model writes it now, and gets a second try
       method: "POST",
       body: JSON.stringify({
         topic: topic ?? null,
@@ -325,18 +329,29 @@ export const api = {
   today: (since: string) => request<TodayOut>(`/today?since=${encodeURIComponent(since)}`),
 
   // --- Klara en tres idiomas (spec 2026-10-09 §4) ---
+  // The lesson gives up sooner: behind each of these calls there is a screen that offers to try again.
   sesion: (idioma: string, repasos = true) =>
-    request<SesionOut>(`/sesiones/${encodeURIComponent(idioma)}?repasos=${repasos}`),
+    request<SesionOut>(`/sesiones/${encodeURIComponent(idioma)}?repasos=${repasos}`, { signal: AbortSignal.timeout(15_000) }),
   leccion: (idioma: string, unidad: string, leccion: string) =>
-    request<SesionOut>(`/lecciones/${[idioma, unidad, leccion].map((p) => encodeURIComponent(p)).join("/")}`),
+    request<SesionOut>(`/lecciones/${[idioma, unidad, leccion].map((p) => encodeURIComponent(p)).join("/")}`, {
+      signal: AbortSignal.timeout(15_000),
+    }),
   abrirRun: (body: RunIn) =>
-    request<{ id: string }>("/lesson-runs", { method: "POST", body: JSON.stringify(body) }),
+    request<{ id: string }>("/lesson-runs", {
+      method: "POST",
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
+    }),
   cerrarRun: (id: string) =>
-    request<{ manana: number }>(`/lesson-runs/${encodeURIComponent(id)}/fin`, { method: "POST" }),
+    request<{ manana: number }>(`/lesson-runs/${encodeURIComponent(id)}/fin`, {
+      method: "POST",
+      signal: AbortSignal.timeout(15_000),
+    }),
   evidencias: (evidencias: EvidenciaIn[]) =>
     request<{ guardadas: number }>("/evidencias", {
       method: "POST",
       body: JSON.stringify({ evidencias }),
+      signal: AbortSignal.timeout(15_000),
     }),
   mapas: () => request<MapaResumen[]>("/mapas"),
   mapa: (idioma: string) => request<MapaDetalle>(`/mapas/${encodeURIComponent(idioma)}`),
@@ -452,10 +467,10 @@ export const api = {
     request<QuizResponse>(`/stories/${storyId}/quiz`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryInsight: (storyId: string) =>
-    request<InsightResponse | null>(`/stories/${storyId}/insight`),
+    request<InsightResponse | null>(`/stories/${storyId}/insight`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryKlaraNote: (storyId: string) =>
-    request<KlaraNoteResponse | null>(`/stories/${storyId}/klara-note`),
+    request<KlaraNoteResponse | null>(`/stories/${storyId}/klara-note`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryL1Notes: (storyId: string) =>
     request<L1GenderNotesResponse>(`/stories/${storyId}/gender/l1-notes`),
@@ -524,8 +539,9 @@ export const api = {
   /**
    * One conversation turn: audio in, assessment + Klara's reply out.
    * Hard 60s client deadline (the backend chains ffmpeg + Azure + LLM; the
-   * state machine needs a guaranteed exit from "thinking"), composed with
-   * the caller's abort signal for unmount teardown.
+   * state machine needs a guaranteed exit from "thinking"), together with
+   * the caller's abort signal for unmount teardown. One controller for both:
+   * AbortSignal.any is missing before iOS 17.4 and Chrome 116.
    */
   speakTurn: async (
     audio: Blob,
@@ -548,14 +564,15 @@ export const api = {
     if (opts.retryWord) fd.append("retry_word", opts.retryWord);
     if (opts.sessionId) fd.append("session_id", opts.sessionId);
 
-    const signals = [AbortSignal.timeout(60_000)];
-    if (opts.signal) signals.push(opts.signal);
+    const cut = new AbortController();
+    setTimeout(() => cut.abort(), 60_000);
+    opts.signal?.addEventListener("abort", () => cut.abort());
     const resp = await fetch(`${apiBase()}/speak/turn`, {
       method: "POST",
       credentials: "include",
       headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
       body: fd,
-      signal: AbortSignal.any(signals),
+      signal: cut.signal,
     });
     if (resp.status === 401) await handleUnauthorized();
     if (!resp.ok) throw await audioApiError(resp);
@@ -621,6 +638,7 @@ export const api = {
     const resp = await fetch(`${apiBase()}/taller/export`, {
       credentials: "include",
       headers: await authHeaders(),
+      signal: AbortSignal.timeout(30_000),
     });
     if (resp.status === 401) await handleUnauthorized();
     if (!resp.ok) {

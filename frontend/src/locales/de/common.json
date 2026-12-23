@@ -1251,7 +1251,8 @@
       "quitar": "{{palabra}} entfernen",
       "pista": "Ein Hinweis",
       "comprobar": "Prüfen",
-      "asi": "So sagt man es:"
+      "asi": "So sagt man es:",
+      "alreadyRight": "So stimmt es. Prüfe"
     },
     "parMinimo": {
       "sono": "Zu hören war <en>{{palabra}}</en>, mit /{{fonema}}/."
@@ -1318,6 +1319,8 @@
       "noGuardadas_other": "{{count}} Antworten wurden nicht gespeichert.",
       "noCerrada": "Das Ende der Lektion konnte nicht gespeichert werden.",
       "otra": "Noch eine Lektion"
-    }
+    },
+    "solvedWithHelp": "Gut, mit Hilfe",
+    "noSound": "Kein Ton zu hören"
   }
 }

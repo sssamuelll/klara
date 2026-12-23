@@ -1251,7 +1251,8 @@
       "quitar": "{{palabra}}を外す",
       "pista": "ヒント",
       "comprobar": "確認する",
-      "asi": "正しくはこう言います："
+      "asi": "正しくはこう言います：",
+      "alreadyRight": "これで合っています。確認してください"
     },
     "parMinimo": {
       "sono": "聞こえたのは<en>{{palabra}}</en>、音は /{{fonema}}/ です。"
@@ -1318,6 +1319,8 @@
       "noGuardadas_other": "{{count}}件の回答が保存されませんでした。",
       "noCerrada": "レッスンの完了を保存できませんでした。",
       "otra": "もう1レッスン"
-    }
+    },
+    "solvedWithHelp": "ヒントありで正解",
+    "noSound": "音声が再生されませんでした"
   }
 }

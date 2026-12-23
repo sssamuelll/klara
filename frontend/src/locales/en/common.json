@@ -1251,7 +1251,8 @@
       "quitar": "Remove {{palabra}}",
       "pista": "A hint",
       "comprobar": "Check",
-      "asi": "You say it like this:"
+      "asi": "You say it like this:",
+      "alreadyRight": "That's right. Check it"
     },
     "parMinimo": {
       "sono": "You heard <en>{{palabra}}</en>, with /{{fonema}}/."
@@ -1318,6 +1319,8 @@
       "noGuardadas_other": "{{count}} answers weren't saved.",
       "noCerrada": "Couldn't save the end of the lesson.",
       "otra": "Another lesson"
-    }
+    },
+    "solvedWithHelp": "Good, with help",
+    "noSound": "The audio didn't play"
   }
 }

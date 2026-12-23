@@ -220,7 +220,7 @@ export function evidenciaTrazo(item: string, e: EstadoTrazo, ms: number, total: 
     ms,
     detalle: e.pasado
       ? { trazos: e.detalle, pasado: { n: e.actual + 1, fallos: e.fallos, rechazos: e.intentos } }
-      : { trazos: e.detalle },
+      : { trazos: e.detalle, solved: true },
   };
 }
 

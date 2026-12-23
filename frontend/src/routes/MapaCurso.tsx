@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { moduleRowEstado } from "../lib/courseView";
-import { useCourseData } from "../lib/useCourseData";
+import { api } from "../api/client";
+import type { ModulePathItem } from "../api/types";
+import { courseProgress, moduleRowEstado } from "../lib/courseView";
 import { languageLabel } from "../lib/languages";
+import { useCarga } from "../lib/useCarga";
 import { useUser } from "../lib/user";
 
 // ponytail: el data-e viejo traducido al enumerado del átomo 4; nada de lógica nueva.
@@ -18,10 +20,8 @@ export default function MapaCurso() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useUser();
-  const { vm } = useCourseData();
+  const { datos: modules, fallo, reintentar } = useCarga(() => api.listModules(), []);
   const titulo = user ? languageLabel(user.target_language) : "…";
-  const x = vm.progreso * 100;
-  const stops = ["A0", "A1", "A2", "B1"]; // ponytail: escala fija del curso de; por-curso llega con F3
 
   return (
     <main className="k-page">
@@ -36,6 +36,31 @@ export default function MapaCurso() {
           {t("mapa.h1pre")} <em>{user?.level ?? ""}</em>.
         </h1>
       </header>
+      {modules ? (
+        <Contenido modules={modules} />
+      ) : fallo ? (
+        <p className="k-error" role="alert">
+          {t("mapa.error")}{" "}
+          <button type="button" className="k-btn k-btn--text" onClick={reintentar}>
+            {t("hoy.reintentar")}
+          </button>
+        </p>
+      ) : (
+        <span className="k-spinner" role="status" aria-label={t("common.loading")} />
+      )}
+    </main>
+  );
+}
+
+function Contenido({ modules }: { modules: ModulePathItem[] }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const x = courseProgress(modules) * 100;
+  const stops = ["A0", "A1", "A2", "B1"]; // ponytail: escala fija del curso de; por-curso llega con F3
+
+  if (modules.length === 0) return <p className="k-note">{t("path.empty")}</p>;
+  return (
+    <>
       {/* Cinta, punto e hitos son hermanos de la pista: dentro de role="progressbar" no se anuncian. */}
       <div className="k-bar k-bar--milestones">
         {/* La cinta va sobre el punto: mismo left en línea que el punto (contrato, tabla del átomo 5). */}
@@ -64,7 +89,7 @@ export default function MapaCurso() {
       </div>
       {/* ponytail: sin sort — GET /modules ya ordena por sequence_order asc. */}
       <ul>
-        {vm.modules?.map((m) => {
+        {modules.map((m) => {
           const estado = ESTADO[moduleRowEstado(m)];
           return (
             <li key={m.id}>
@@ -91,6 +116,6 @@ export default function MapaCurso() {
           );
         })}
       </ul>
-    </main>
+    </>
   );
 }
