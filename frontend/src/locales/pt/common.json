@@ -778,7 +778,8 @@
       "kana": "Kana: {{facetas}}.",
       "sustantivo": "Substantivos: {{facetas}}.",
       "frase": "Frases: {{facetas}}.",
-      "regla": "Regras: {{facetas}}."
+      "regla": "Regras: {{facetas}}.",
+      "contraste": "Contrastes: {{facetas}}."
     },
     "tipo": {
       "frase": "frase",
@@ -1249,6 +1250,13 @@
       "pista": "Uma pista",
       "comprobar": "Verificar",
       "asi": "Diz-se assim:"
+    },
+    "parMinimo": {
+      "sono": "O que tocou foi <en>{{palabra}}</en>, com /{{fonema}}/."
+    },
+    "sombra": {
+      "di": "Diga a palavra",
+      "puntos": "O som /{{fonema}}/: {{puntos}} de 100."
     }
   },
   "sesion": {

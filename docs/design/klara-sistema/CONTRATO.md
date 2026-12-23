@@ -1523,7 +1523,9 @@ Lo acompañan dos variantes de otros átomos: `.k-chip--palabra` (con `.k-chip--
 
 **Elementos:** no hay caja propia; sus piezas van sueltas en una `.k-frase`: `.k-regla__titulo`, `.k-regla__explica`, `.k-regla__tabla` (una `<table>` de dos o tres columnas con filete entre filas) y `.k-regla__ejemplos`, una lista de `.k-regla__ejemplo`: el redondo de oír (`.k-rbtn--sm`), la frase (`__de`) y su traducción (`__es`).
 
-**Trampas:** la lista lleva `role="list"`, porque con `list-style: none` Safari le quita la semántica. Lo alemán dentro de la prosa va en `<em lang="de">`: cursivo en la explicación, recto en la tabla y en las notas, que ya son cursivas.
+**Trampas:** la lista lleva `role="list"`, porque con `list-style: none` Safari le quita la semántica. Lo alemán o inglés dentro de la prosa va en `<em lang="de">` / `<em lang="en">`: cursivo en la explicación, recto en la tabla, en las notas y en `__es`, que ya son cursivas.
+
+**Contrastes del inglés (`par-minimo`, `sombra`):** la presentación de un par usa las piezas de la regla (título, explicación y, por lado, un `.k-regla__ejemplo` con la palabra y su fonema en `__de` y cómo se articula en `__es`). La pregunta y `sombra` son una `.k-frase`; los dos redondos de `sombra` (oír y grabar) van en una `.k-dock__row` suelta, con `var(--space-3)` de aire arriba (`.k-frase > .k-dock__row`) para que el anillo de grabar no pise el fonema.
 
 ### 25. Lo que sabes — `.k-sabes`
 

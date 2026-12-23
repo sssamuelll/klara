@@ -4,7 +4,9 @@ import Eleccion from "./Eleccion";
 import Emparejar from "./Emparejar";
 import Hueco from "./Hueco";
 import Ordenar from "./Ordenar";
+import ParMinimo from "./ParMinimo";
 import Regla from "./Regla";
+import Sombra from "./Sombra";
 import Trazo from "./Trazo";
 import type { PropsDinamica } from "./tipos";
 
@@ -19,4 +21,6 @@ export const DINAMICAS: Record<string, ComponentType<PropsDinamica<any>>> = {
   regla: Regla,
   hueco: Hueco,
   ordenar: Ordenar,
+  "par-minimo": ParMinimo,
+  sombra: Sombra,
 };

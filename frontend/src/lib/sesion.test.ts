@@ -345,6 +345,7 @@ describe("lo que cambia con las frases", () => {
   it("una frase completa se queda más rato que un kana", () => {
     expect(esperaDe(act("a0"))).toBe(AUTO_AVANCE_MS);
     expect(esperaDe(act("a0", { dinamica: "ordenar" }))).toBe(AUTO_AVANCE_FRASE_MS);
+    expect(esperaDe(act("a0", { dinamica: "sombra" }))).toBe(AUTO_AVANCE_FRASE_MS);
   });
 
   it("armar una frase de oído necesita escuchar; desde el español, no", () => {

@@ -132,7 +132,7 @@ describe("tipoDe", () => {
     ["de:frase:wie-heisst-du", "frase"],
     ["de:caso:acusativo", "regla"],
     ["de:patron:endungen", "regla"],
-    ["en:contraste:ship-sheep", null],
+    ["en:contraste:ɪ-iː", "contraste"],
     ["roto", null],
   ])("%s → %s", (item, tipo) => {
     expect(tipoDe(item)).toBe(tipo);

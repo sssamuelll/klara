@@ -41,7 +41,8 @@ export type AccionSesion =
 export const AUTO_AVANCE_MS = 700;
 /** Lo mismo cuando la respuesta completa una frase: leerla entera y empezar a oírla toma más que un kana. */
 export const AUTO_AVANCE_FRASE_MS = 1600;
-const CON_FRASE = new Set(["articulo", "hueco", "ordenar"]);
+// Y `sombra`: el puntaje del sonido hay que alcanzar a leerlo.
+const CON_FRASE = new Set(["articulo", "hueco", "ordenar", "sombra"]);
 
 export const esperaDe = (a: ActividadOut) => (CON_FRASE.has(a.dinamica) ? AUTO_AVANCE_FRASE_MS : AUTO_AVANCE_MS);
 /**

@@ -778,7 +778,8 @@
       "kana": "かな: {{facetas}}。",
       "sustantivo": "名詞: {{facetas}}。",
       "frase": "フレーズ: {{facetas}}。",
-      "regla": "ルール: {{facetas}}。"
+      "regla": "ルール: {{facetas}}。",
+      "contraste": "音の対比: {{facetas}}。"
     },
     "tipo": {
       "frase": "フレーズ",
@@ -1249,6 +1250,13 @@
       "pista": "ヒント",
       "comprobar": "確認する",
       "asi": "正しくはこう言います："
+    },
+    "parMinimo": {
+      "sono": "聞こえたのは<en>{{palabra}}</en>、音は /{{fonema}}/ です。"
+    },
+    "sombra": {
+      "di": "この単語を言ってください",
+      "puntos": "/{{fonema}}/ の音: 100点中{{puntos}}点。"
     }
   },
   "sesion": {

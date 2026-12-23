@@ -3472,6 +3472,8 @@ ul.k-error { list-style: none; }
 /* El voladizo del control en mono (44px compensados a 20) saldría de la caja y la haría desplazable. */
 .k-frase .k-btn--text { margin-block: 0; }
 .k-frase > .k-rbtn { display: grid; margin: 0 auto var(--space-3); }
+/* Oír y grabar, lado a lado (`sombra`): el aire deja sitio al anillo de grabar. */
+.k-frase > .k-dock__row { margin-top: var(--space-3); }
 
 .k-frase__de {
   margin: 0;
@@ -3572,7 +3574,9 @@ ul.k-error { list-style: none; }
 }
 .k-frase__correccion > .k-note { margin: 0; color: var(--ink-2); }
 /* Lo alemán dentro de una nota en cursiva, recto, como el japonés (átomo 21). */
-.k-note em[lang="de"] { font-style: normal; color: var(--ink); }
+.k-note em[lang="de"],
+.k-note em[lang="en"],
+.k-regla__es em[lang] { font-style: normal; color: var(--ink); }
 
 /* ---------- 24-regla ---------- */
 /* ============================================================
