@@ -6,26 +6,29 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import type { LearnerProfileOut } from "../api/types";
 import { errorText } from "../lib/errorText";
-import { answersToSave } from "./answers";
+import { answersToSave, sameAnswers } from "./answers";
 import { OB_PREGUNTAS } from "./catalog";
 import { acumular, iniciarReloj, type Reloj } from "./timings";
 import { Entrada, Opening, Pregunta, Sintesis, type Answers, type Phase, type Respuesta } from "./views";
 
 type Pantalla = "entrada" | "pregunta" | "sintesis";
 
-/** Cuántas veces se pregunta por la síntesis antes de rendirse. La fila de
- *  Perfil queda en «pendiente» si no llegó; se reintenta al próximo guardado. */
-const ESPERAS = 6;
+/** Cuántas veces se pregunta por la síntesis antes de rendirse: el minuto que
+ *  el modelo puede tardar en un intento. La fila de Perfil queda en «pendiente»
+ *  si no llegó; se reintenta al próximo guardado. */
+const ESPERAS = 40;
 const ESPERA_MS = 1500;
 
 /** The reading and the facts belong to these answers, not to the ones before the last save. */
 const isFresh = (p: LearnerProfileOut) => p.derived_for_version === p.version;
 
 export default function PerfilAprendizaje() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [pantalla, setPantalla] = useState<Pantalla>("entrada");
   const [idx, setIdx] = useState(0);
@@ -90,31 +93,56 @@ export default function PerfilAprendizaje() {
   const set = (id: string, v: Respuesta | ((prev: Respuesta | undefined) => Respuesta)) =>
     setAnswers((a) => ({ ...a, [id]: typeof v === "function" ? v(a[id]) : v }));
 
-  const save = async (final: Answers, again = false) => {
+  // Leaving stops the asking for the reading. The server goes on with it.
+  useEffect(
+    () => () => {
+      lastSave.current++;
+    },
+    []
+  );
+
+  const save = async (final: Answers, again = false): Promise<void> => {
     const mine = ++lastSave.current;
+    const toSave = answersToSave(final);
+    let saved: LearnerProfileOut;
     setPantalla("sintesis");
     setPhase("saving");
     setError(null);
     try {
-      // A save that failed may have arrived with only its answer lost, so trying again asks for the version first.
-      const stored = again ? await api.getLearningProfile() : perfil;
-      setPerfil(
-        await api.putLearningProfile({ answers: answersToSave(final), timings: timings.current }, stored?.version)
-      );
+      // Saving replaces everything, so before doing it again this looks at what is there.
+      const stored = again ? await api.getLearningProfile() : null;
+      const moved = stored !== null && stored.version !== perfil?.version;
+      if (stored && sameAnswers(stored.answers as Answers, toSave) && (moved || (isFresh(stored) && stored.synthesis))) {
+        // The save that seemed to fail had arrived, or the reading came once nobody was asking for it.
+        saved = stored;
+      } else if (stored && moved) {
+        // Told once: from here on this screen knows them, and trying again replaces them.
+        setPerfil(stored);
+        setError(t("perfil.aprendizaje.sintesis.otherAnswers"));
+        return;
+      } else {
+        saved = await api.putLearningProfile({ answers: toSave, timings: timings.current }, perfil?.version);
+      }
     } catch (e) {
+      // Refused: somebody has saved since this screen read the profile.
+      if (!again && e instanceof ApiError && e.status === 409) return save(final, true);
       // Las respuestas siguen en memoria: se reintenta o se corrige sin volver a empezar.
       setError(errorText(e));
       return;
     }
-    setPhase("reading");
-    // La síntesis llega después: se consulta hasta que sea la de esta versión.
-    for (let i = 0; i < ESPERAS; i++) {
-      await new Promise((r) => setTimeout(r, ESPERA_MS));
-      const now = await api.getLearningProfile().catch(() => null);
-      if (mine !== lastSave.current) return; // saved again meanwhile: that one is waiting now
-      if (now && isFresh(now)) {
-        setPerfil(now);
-        break;
+    setPerfil(saved);
+    if (!isFresh(saved)) {
+      setPhase("reading");
+      // La síntesis llega después: se consulta hasta que sea la de esta versión.
+      for (let i = 0; i < ESPERAS; i++) {
+        await new Promise((r) => setTimeout(r, ESPERA_MS));
+        const now = await api.getLearningProfile().catch(() => null);
+        if (mine !== lastSave.current) return; // saved again meanwhile: that one is waiting now
+        if (now && now.version !== saved.version) break; // saved elsewhere: that reading is of other answers
+        if (now && isFresh(now)) {
+          setPerfil(now);
+          break;
+        }
       }
     }
     setPhase("ready");

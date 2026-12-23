@@ -463,7 +463,8 @@ export function Sintesis({
         ) : (
           <>
             {/* Guardado, pero sin lectura: tardó más de lo que se espera o
-                falló. Volver a guardar es lo que la pide otra vez. */}
+                falló. Reintentar mira si ya llegó; si no, vuelve a guardar,
+                que es lo que la pide otra vez. */}
             {!prosa && (
               <p className="k-note k-note--bare" role="status">
                 {t("perfil.aprendizaje.fila.pendiente")}{" "}

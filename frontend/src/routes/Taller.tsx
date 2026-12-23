@@ -4,7 +4,7 @@ import { api, ApiError } from "../api/client";
 import type { RejectedLine, TallerCard } from "../lib/tallerParse";
 import { parse } from "../lib/tallerParse";
 import { errorText } from "../lib/errorText";
-import { loadDraft, saveDraft, truncatePaste } from "../lib/tallerDraft";
+import { loadBatch, loadDraft, saveBatch, saveDraft, truncatePaste, type Batch } from "../lib/tallerDraft";
 import type { TallerOverview } from "../api/types";
 
 const DRAFT_DEBOUNCE_MS = 400;
@@ -61,7 +61,7 @@ export default function Taller() {
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tagInputRef = useRef<HTMLInputElement | null>(null);
   // The same cards sent again keep their id: the server recognises a save whose first answer was lost.
-  const batch = useRef({ key: "", id: "" });
+  const batch = useRef<Batch | null>(null);
 
   const refreshOverview = useCallback(() => {
     setOverviewError(null);
@@ -72,7 +72,10 @@ export default function Taller() {
   }, []);
 
   useEffect(() => {
-    setText(loadDraft(window.localStorage));
+    const draft = loadDraft(window.localStorage);
+    setText(draft);
+    batch.current = loadBatch(parse(draft).cards, window.localStorage);
+    if (batch.current) setTags(batch.current.tags);
     refreshOverview();
   }, [refreshOverview]);
 
@@ -117,13 +120,18 @@ export default function Taller() {
     setSaving(true);
     setSaveError(null);
     try {
-      const key = JSON.stringify([cards, tags]);
-      if (batch.current.key !== key) batch.current = { key, id: crypto.randomUUID() };
-      await api.createTallerCardsBulk(cards, tags, batch.current.id);
-      batch.current.key = "";
+      const last = batch.current;
+      const repeated = last !== null && JSON.stringify([last.cards, last.tags]) === JSON.stringify([cards, tags]);
+      const sent = repeated ? last : { id: crypto.randomUUID(), cards, tags };
+      batch.current = sent;
+      saveBatch(sent, window.localStorage);
+      await api.createTallerCardsBulk(cards, tags, sent.id);
+      batch.current = null;
+      saveBatch(null, window.localStorage);
       // Solo quedan las líneas que no se guardaron: rechazadas + sobrante. Conservan sus etiquetas.
-      const remainder = [...rejected.map((r) => r.text), overflow].filter((s) => s !== "").join("\n");
+      const remainder = [...rejected.map((r) => r.text), overflow].filter((s) => s.trim() !== "").join("\n");
       updateText(remainder);
+      saveDraft(remainder, window.localStorage); // at once: a reload before the timer would offer the saved cards again
       if (remainder === "") setTags([]);
       refreshOverview();
     } catch (err) {
@@ -188,6 +196,21 @@ export default function Taller() {
     <button type="button" className="k-chip" onClick={() => setAddingTag(true)}>
       {t("taller.compose.addChip")}
     </button>
+  );
+
+  // Also on the empty desk: a tag that nobody sees ends up on cards it was not meant for.
+  const tagsRow = (
+    <div className="k-wrap">
+      {tags.map((tag) => (
+        <button key={tag} type="button" className="k-chip" onClick={() => removeTag(tag)}>
+          {tag}
+          <span className="k-chip__x" aria-label={t("taller.compose.removeChip", { tag })}>
+            ×
+          </span>
+        </button>
+      ))}
+      {addingTag ? entradaEtiqueta : tags.length < MAX_TAGS && botonAnadir}
+    </div>
   );
 
   return (
@@ -268,7 +291,7 @@ export default function Taller() {
         ) : isEmpty ? (
           <div className="k-desk__col">
             {campo}
-            <div className="k-wrap">{addingTag ? entradaEtiqueta : botonAnadir}</div>
+            {tagsRow}
 
             <hr className="k-hairline" />
 
@@ -302,17 +325,7 @@ export default function Taller() {
               </p>
             )}
 
-            <div className="k-wrap">
-              {tags.map((tag) => (
-                <button key={tag} type="button" className="k-chip" onClick={() => removeTag(tag)}>
-                  {tag}
-                  <span className="k-chip__x" aria-label={t("taller.compose.removeChip", { tag })}>
-                    ×
-                  </span>
-                </button>
-              ))}
-              {addingTag ? entradaEtiqueta : tags.length < MAX_TAGS && botonAnadir}
-            </div>
+            {tagsRow}
 
             <h2 className="k-cap k-cap--rule">
               <span>{t("taller.compose.preview.count", { count: cards.length })}</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answersToSave } from "./answers";
+import { answersToSave, sameAnswers } from "./answers";
 
 describe("answersToSave", () => {
   it("keeps the text of «Otra cosa» while the option is picked, alone or among others", () => {
@@ -30,5 +30,30 @@ describe("answersToSave", () => {
     const answers = { hist_exito: null, hist_exito_otra: "enseñando a mi hermana" };
     answersToSave(answers);
     expect(answers.hist_exito_otra).toBe("enseñando a mi hermana");
+  });
+});
+
+describe("sameAnswers", () => {
+  const sent = {
+    ses_duracion: "10 minutos",
+    hist_exito: null,
+    hist_metodos: { "Fichas de repaso": "sirve", "Videos largos": "no" },
+    ritmo_abandono: ["Sesiones largas", "Otra cosa"],
+  };
+
+  it("does not mind the order in which the database gives the keys back", () => {
+    const stored = {
+      hist_exito: null,
+      hist_metodos: { "Videos largos": "no", "Fichas de repaso": "sirve" },
+      ses_duracion: "10 minutos",
+      ritmo_abandono: ["Sesiones largas", "Otra cosa"],
+    };
+    expect(sameAnswers(stored, sent)).toBe(true);
+  });
+
+  it("tells apart another answer, also inside one, and a question that was skipped", () => {
+    expect(sameAnswers({ ...sent, ses_duracion: "3 minutos" }, sent)).toBe(false);
+    expect(sameAnswers({ ...sent, hist_metodos: { ...sent.hist_metodos, "Videos largos": "sirve" } }, sent)).toBe(false);
+    expect(sameAnswers({ ...sent, hist_exito: undefined }, sent)).toBe(false);
   });
 });
