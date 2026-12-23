@@ -23,7 +23,7 @@
  *  - NextSteps: Another story / Re-read / Home.
  */
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TKey } from "../i18n/keys";
 import { api } from "../api/client";
@@ -45,17 +45,16 @@ import type {
 import GenderPicker from "./GenderPicker";
 import KlaraMark from "./KlaraMark";
 import SessTop from "./SessTop";
-import { onAppPause } from "../lib/native";
-import { startMicRecording, type MicRecorder, type ScoreBand } from "../lib/pronunciation";
+import { classifyScoreError, type ScoreBand } from "../lib/pronunciation";
 import {
   currentItem,
   initQuizSession,
   mainResults,
   quizSessionReducer,
 } from "../lib/quizSession";
-import { micLevelKey, startSilenceDetector, type MicLevel } from "../lib/silenceDetector";
+import { micLevelKey } from "../lib/silenceDetector";
 import { speak, stop as stopTTS } from "../lib/tts";
-import { useMicScorer } from "../lib/useMicScorer";
+import { useMicScorer, useMicTake } from "../lib/useMicScorer";
 
 type PronScores = Record<number, ScoreBand>;
 
@@ -347,125 +346,38 @@ interface MCProps {
   isLast: boolean;
 }
 
-type MCMicPhase = "idle" | "recording" | "resolving" | "no_match";
-
-function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Element {
+export function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Element {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<number | null>(null);
+  const mic = useMicTake((audio) =>
+    api.resolveMC(story.id, audio, q.options, story.target_language).catch((e) => {
+      throw classifyScoreError(e);
+    }),
+  );
+  const [tapped, setTapped] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [micPhase, setMicPhase] = useState<MCMicPhase>("idle");
-  const [micLevel, setMicLevel] = useState<MicLevel>("silent");
-  const [lastTranscript, setLastTranscript] = useState<string>("");
-  const recorderRef = useRef<MicRecorder | null>(null);
-  const epochRef = useRef(0);
-  const startingRef = useRef(false);
-  const recAnalyserRef = useRef<AnalyserNode | null>(null);
+  const spoken = mic.result?.picked_index ?? null;
+  const picked = tapped ?? spoken;
   const answered = picked !== null;
+  const listening = mic.phase === "recording" || mic.phase === "scoring";
 
-  const cancelMic = useCallback(() => {
-    epochRef.current += 1;
-    recorderRef.current?.cancel();
-    recorderRef.current = null;
-    recAnalyserRef.current = null;
-    setMicPhase("idle");
-  }, []);
+  useEffect(() => {
+    if (spoken !== null) onAnswered({ correct: spoken === q.correct, revealed: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spoken]);
 
   const onTap = (i: number) => {
-    if (answered || micPhase !== "idle") return;
-    setPicked(i);
+    if (answered || listening) return;
+    mic.cancel(); // a microphone still opening must not record once there is an answer
+    setTapped(i);
     onAnswered({ correct: i === q.correct, revealed: false });
   };
   const onReveal = () => {
     if (answered) return;
-    cancelMic();
-    setPicked(q.correct);
+    mic.cancel();
+    setTapped(q.correct);
     setRevealed(true);
     onAnswered({ correct: false, revealed: true });
   };
-
-  async function startMic() {
-    if (startingRef.current || (micPhase !== "idle" && micPhase !== "no_match")) return;
-    startingRef.current = true;
-    const epoch = epochRef.current;
-    setLastTranscript("");
-    try {
-      const rec = await startMicRecording();
-      if (epoch !== epochRef.current) {
-        rec.cancel();
-        return;
-      }
-      recorderRef.current = rec;
-      recAnalyserRef.current = rec.analyser;
-      setMicPhase("recording");
-    } catch {
-      setMicPhase("idle");
-    } finally {
-      startingRef.current = false;
-    }
-  }
-
-  async function stopMic() {
-    const rec = recorderRef.current;
-    if (rec === null || micPhase !== "recording") return;
-    recorderRef.current = null;
-    recAnalyserRef.current = null;
-    setMicPhase("resolving");
-    try {
-      const blob = await rec.stop();
-      if (!blob || blob.size === 0) {
-        setMicPhase("no_match");
-        return;
-      }
-      const resp = await api.resolveMC(
-        story.id,
-        blob,
-        q.options,
-        story.target_language,
-      );
-      setLastTranscript(resp.transcript);
-      if (resp.picked_index !== null) {
-        setPicked(resp.picked_index);
-        onAnswered({ correct: resp.picked_index === q.correct, revealed: false });
-      } else {
-        setMicPhase("no_match");
-      }
-    } catch {
-      setMicPhase("no_match");
-    }
-  }
-
-  function tryAgain() {
-    setMicPhase("idle");
-    setLastTranscript("");
-  }
-
-  // Primary stop trigger: 1.5s of silence after the user has had ≥800ms
-  // to start speaking. Falls back to a 20s hard timeout in case the
-  // silence detector misbehaves (e.g. flaky mic feeding garbage samples).
-  useEffect(() => {
-    if (micPhase !== "recording" || !recAnalyserRef.current) return;
-    setMicLevel("silent");
-    const cleanupSilence = startSilenceDetector(
-      recAnalyserRef.current,
-      () => {
-        void stopMic();
-      },
-      { onLevel: setMicLevel },
-    );
-    const safety = window.setTimeout(() => void stopMic(), 20_000);
-    return () => {
-      cleanupSilence();
-      clearTimeout(safety);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [micPhase]);
-
-  useEffect(() => onAppPause(cancelMic), [cancelMic]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => cancelMic();
-  }, [cancelMic]);
 
   return (
     <article className="k-card k-card--flat" data-type="mc">
@@ -506,7 +418,7 @@ function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Elem
                   className="k-row k-row--boxed"
                   data-state={state}
                   onClick={() => onTap(i)}
-                  disabled={answered || micPhase === "recording" || micPhase === "resolving"}
+                  disabled={answered || listening}
                 >
                   <span className="k-row__n">{String.fromCharCode(65 + i)}</span>
                   <span className="k-row__title">{opt}</span>
@@ -525,46 +437,47 @@ function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Elem
         {/* La prosa vive en el cuerpo y los controles en el pie: el pie reparte
             a los extremos y una nota metida ahí se estrangula a tres palabras
             por línea. */}
-        {!answered && (micPhase === "idle" || micPhase === "no_match") && (
+        {!answered && !listening && !mic.error && (
           <p className="k-note k-note--bare">
-            {micPhase === "no_match"
-              ? lastTranscript
-                ? t("story.finish.quiz.mc.heardButNoMatch", { transcript: lastTranscript })
-                : t("story.finish.quiz.mc.noSpeech")
-              : t("story.finish.quiz.mc.readAloud")}
+            {!mic.result
+              ? t("story.finish.quiz.mc.readAloud")
+              : mic.result.transcript
+                ? t("story.finish.quiz.mc.heardButNoMatch", { transcript: mic.result.transcript })
+                : t("story.finish.quiz.mc.noSpeech")}
+          </p>
+        )}
+        {!answered && mic.error && (
+          <p className="k-error" role="alert">
+            {t(`pron.error.${mic.error.kind}`)}
           </p>
         )}
         {answered && q.after && <p className="k-note k-note--bare">{q.after}</p>}
       </div>
       <hr className="k-card__rule" />
       <footer className="k-card__foot">
-        {!answered && (micPhase === "idle" || micPhase === "no_match") && (
+        {!answered && !listening && (
           <>
             <button type="button" className="k-btn k-btn--text" onClick={onReveal}>
               {t("story.finish.quiz.reveal")}
             </button>
-            <button
-              type="button"
-              className="k-btn"
-              onClick={micPhase === "no_match" ? tryAgain : () => void startMic()}
-            >
-              {micPhase === "no_match"
-                ? t("story.finish.quiz.mc.tryAgain")
-                : t("story.finish.quiz.yourTurn")}
+            <button type="button" className="k-btn" onClick={() => void mic.start()}>
+              {mic.phase === "idle"
+                ? t("story.finish.quiz.yourTurn")
+                : t("story.finish.quiz.mc.tryAgain")}
             </button>
           </>
         )}
 
-        {micPhase === "recording" && (
+        {mic.phase === "recording" && (
           <>
-            <LiveCap label={t(micLevelKey(micLevel))} />
-            <button type="button" className="k-btn k-btn--ghost" onClick={() => void stopMic()}>
+            <LiveCap label={t(micLevelKey(mic.level))} />
+            <button type="button" className="k-btn k-btn--ghost" onClick={() => void mic.stop()}>
               {t("story.sentence.stop")}
             </button>
           </>
         )}
 
-        {micPhase === "resolving" && <LiveCap label={t("story.sentence.evaluating")} />}
+        {mic.phase === "scoring" && <LiveCap label={t("story.sentence.evaluating")} />}
 
         {answered && <NextBtn isLast={isLast} onNext={onNext} />}
       </footer>
@@ -584,7 +497,7 @@ interface ClozeProps {
   isLast: boolean;
 }
 
-function ClozeQuestion({
+export function ClozeQuestion({
   q,
   story,
   onAnswered,
@@ -596,6 +509,8 @@ function ClozeQuestion({
   const [revealed, setRevealed] = useState(false);
 
   const filled = revealed || (scorer.phase === "scored" && Boolean(scorer.result));
+  /** Nothing is being recorded or scored: the learner decides what comes next. */
+  const waiting = !filled && (scorer.phase === "idle" || scorer.phase === "error");
   // Cloze "correct" threshold: Azure pronunciation score >= 60 AND the
   // recognized word matches the answer (case-insensitive, accent-relaxed).
   const isCorrect =
@@ -630,7 +545,8 @@ function ClozeQuestion({
   ]);
 
   const onReveal = () => {
-    if (filled || scorer.phase !== "idle") return;
+    if (!waiting) return;
+    scorer.cancel(); // a microphone still opening must not record once there is an answer
     setRevealed(true);
     onAnswered({ correct: false, revealed: true });
   };
@@ -660,8 +576,11 @@ function ClozeQuestion({
           {q.sentence_post}
         </p>
         {q.en && <p className="k-note">{q.en}</p>}
-        {scorer.phase === "idle" && !filled && q.hint && (
-          <p className="k-note k-note--bare">{q.hint}</p>
+        {waiting && q.hint && <p className="k-note k-note--bare">{q.hint}</p>}
+        {waiting && scorer.error && (
+          <p className="k-error" role="alert">
+            {t(`pron.error.${scorer.error.kind}`)}
+          </p>
         )}
         {(filled || scorer.phase === "scored") && (
           <p className="k-note k-note--bare">
@@ -675,13 +594,15 @@ function ClozeQuestion({
       </div>
       <hr className="k-card__rule" />
       <footer className="k-card__foot">
-        {scorer.phase === "idle" && !filled && (
+        {waiting && (
           <>
             <button type="button" className="k-btn k-btn--text" onClick={onReveal}>
               {t("story.finish.quiz.reveal")}
             </button>
             <button type="button" className="k-btn" onClick={onMicClick}>
-              {t("story.finish.quiz.yourTurn")}
+              {scorer.phase === "idle"
+                ? t("story.finish.quiz.yourTurn")
+                : t("story.finish.quiz.mc.tryAgain")}
             </button>
           </>
         )}
@@ -712,7 +633,7 @@ interface ShadowProps {
   isLast: boolean;
 }
 
-function ShadowQuestion({
+export function ShadowQuestion({
   q,
   story,
   onAnswered,
@@ -809,6 +730,11 @@ function ShadowQuestion({
               : t("story.finish.quiz.shadow.listenFirst")}
           </p>
         )}
+        {scorer.error && (
+          <p className="k-error" role="alert">
+            {t(`pron.error.${scorer.error.kind}`)}
+          </p>
+        )}
         {scorer.phase === "scored" && bands && (
           <p className="k-note k-note--bare">
             {verdict}
@@ -839,6 +765,7 @@ function ShadowQuestion({
           className="k-rbtn k-rbtn--ink k-rbtn--md"
           data-done={played ? "true" : undefined}
           onClick={onPlay}
+          disabled={scorer.phase === "recording"}
           aria-label={
             played ? t("story.finish.quiz.shadow.replay") : t("story.finish.quiz.shadow.play")
           }
@@ -850,13 +777,24 @@ function ShadowQuestion({
             {t("story.finish.quiz.shadow.repeatBtn")}
           </button>
         )}
+        {scorer.phase === "error" && (
+          <div className="k-wrap">
+            {/* Without a take there is no answer: it is neither scored nor asked again. */}
+            <button type="button" className="k-btn k-btn--text" onClick={onNext}>
+              {isLast ? t("story.finish.quiz.toSummary") : t("story.finish.quiz.next")}
+            </button>
+            <button type="button" className="k-btn" onClick={onMicClick}>
+              {t("story.finish.quiz.mc.tryAgain")}
+            </button>
+          </div>
+        )}
         {scorer.phase === "recording" && (
-          <>
+          <div className="k-wrap">
             <LiveCap label={t(micLevelKey(scorer.level))} />
             <button type="button" className="k-btn k-btn--ghost" onClick={onMicClick}>
               {t("story.sentence.stop")}
             </button>
-          </>
+          </div>
         )}
         {scorer.phase === "scoring" && <LiveCap label={t("story.sentence.evaluating")} />}
         {scorer.phase === "scored" && bands && <NextBtn isLast={isLast} onNext={onNext} />}

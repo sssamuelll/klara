@@ -66,6 +66,15 @@ describe("quizSession", () => {
     expect(s.order).toHaveLength(MAX_RETRIES);
   });
 
+  it("a question passed without an answer is neither scored nor asked again", () => {
+    let s = play(initQuizSession(items), false);
+    s = quizSessionReducer(s, { type: "next" });
+    s = play(play(s, true), true);
+    expect(s.phase).toBe("retry");
+    expect(s.order).toEqual([0]);
+    expect(mainResults(s).map((r) => r.index)).toEqual([0, 2, 3]);
+  });
+
   it("doble answer en la misma posición se ignora", () => {
     let s = initQuizSession(items);
     s = quizSessionReducer(s, { type: "answer", correct: true, revealed: false });

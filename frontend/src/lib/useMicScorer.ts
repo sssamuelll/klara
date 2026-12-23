@@ -1,10 +1,10 @@
 /**
- * Single-shot mic recording + Azure pronunciation scoring.
+ * Single-shot mic recording, and Azure pronunciation scoring on top of it.
  *
- * Used by the Finish quiz cards (Cloze, Shadow) so each card doesn't need
- * to re-implement the recorder lifecycle. The Sentence view uses the lower-
- * level startMicRecording directly because its UX is richer (hold-to-talk
- * with M key, ESC cancel, evaluating state shared with the parent).
+ * Used by the Finish quiz cards so none of them re-implements the recorder
+ * lifecycle. The Sentence view uses the lower-level startMicRecording
+ * directly because its UX is richer (hold-to-talk with M key, ESC cancel,
+ * evaluating state shared with the parent).
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,6 +19,7 @@ import {
   type ScoreBand,
 } from "./pronunciation";
 import { startSilenceDetector, type MicLevel } from "./silenceDetector";
+import { stop as stopTTS } from "./tts";
 
 export type MicScorerPhase = "idle" | "recording" | "scoring" | "scored" | "error";
 
@@ -30,16 +31,17 @@ export interface MicScorerResult {
   raw: PronunciationScoreResponse;
 }
 
-export interface UseMicScorer {
+export interface UseMicTake<T> {
+  /** A take settles in "scored" or in "error": a card has to offer a way on from both. */
   phase: MicScorerPhase;
   analyser: AnalyserNode | null;
   /** Live capture-quality verdict while recording (issue #120, point 1). */
   level: MicLevel;
-  result: MicScorerResult | null;
+  result: T | null;
   error: PronunciationError | null;
   /** Start recording. No-op if already recording or scoring. */
   start: () => Promise<void>;
-  /** Stop recording and trigger Azure scoring. */
+  /** Stop recording and hand the audio over for scoring. */
   stop: () => Promise<void>;
   /** Cancel without scoring. */
   cancel: () => void;
@@ -53,14 +55,12 @@ export interface UseMicScorer {
 // upstream of the detector misbehaves.
 const HARD_TIMEOUT_MS = 20_000;
 
-export function useMicScorer(
-  referenceText: string,
-  language: string,
-): UseMicScorer {
+/** One recording at a time, handed to `score`, which must reject with a PronunciationError. */
+export function useMicTake<T>(score: (audio: Blob) => Promise<T>): UseMicTake<T> {
   const [phase, setPhase] = useState<MicScorerPhase>("idle");
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const [level, setLevel] = useState<MicLevel>("silent");
-  const [result, setResult] = useState<MicScorerResult | null>(null);
+  const [result, setResult] = useState<T | null>(null);
   const [error, setError] = useState<PronunciationError | null>(null);
   const recorderRef = useRef<MicRecorder | null>(null);
   const epochRef = useRef(0);
@@ -104,25 +104,14 @@ export function useMicScorer(
         setPhase("error");
         return;
       }
-      const resp = await scoreAudio(blob, referenceText, language);
-      setResult({
-        // Use pure phoneme accuracy, not Azure's `pronunciation` compositum
-        // (which blends accuracy + fluency + completeness). Compositum was
-        // penalising slow learners who paused between words — the user said
-        // the right phonemes but the score said otherwise. Issue #40.
-        overallScore: resp.scores.accuracy,
-        recognizedText: resp.recognized_text,
-        words: resp.words,
-        bands: bandsByTokenIndex(referenceText, resp.words),
-        raw: resp,
-      });
+      setResult(await score(blob));
       setError(null);
       setPhase("scored");
     } catch (e) {
       setError(e as PronunciationError);
       setPhase("error");
     }
-  }, [clearTimers, language, referenceText]);
+  }, [clearTimers, score]);
 
   const start = useCallback(async () => {
     if (
@@ -134,12 +123,14 @@ export function useMicScorer(
     const epoch = epochRef.current;
     setError(null);
     setResult(null);
+    stopTTS(); // never record over Klara's voice
     try {
       const rec = await startMicRecording();
       if (epoch !== epochRef.current) {
         rec.cancel();
         return;
       }
+      stopTTS(); // nor over what she was asked to say while the mic was opening
       recorderRef.current = rec;
       setAnalyser(rec.analyser);
       setPhase("recording");
@@ -202,4 +193,29 @@ export function useMicScorer(
     cancel,
     reset,
   };
+}
+
+/** A take scored against the text the learner had to say. */
+export function useMicScorer(
+  referenceText: string,
+  language: string,
+): UseMicTake<MicScorerResult> {
+  const score = useCallback(
+    async (audio: Blob): Promise<MicScorerResult> => {
+      const resp = await scoreAudio(audio, referenceText, language);
+      return {
+        // Use pure phoneme accuracy, not Azure's `pronunciation` compositum
+        // (which blends accuracy + fluency + completeness). Compositum was
+        // penalising slow learners who paused between words — the user said
+        // the right phonemes but the score said otherwise. Issue #40.
+        overallScore: resp.scores.accuracy,
+        recognizedText: resp.recognized_text,
+        words: resp.words,
+        bands: bandsByTokenIndex(referenceText, resp.words),
+        raw: resp,
+      };
+    },
+    [language, referenceText],
+  );
+  return useMicTake(score);
 }

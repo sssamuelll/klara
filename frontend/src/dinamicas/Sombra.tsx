@@ -8,7 +8,6 @@ import type { Evidencia } from "../api/types";
 import { aceptaRespuesta } from "../lib/dinamicas/eleccion";
 import { evaluarSombra, type ContenidoSombra } from "../lib/dinamicas/sombra";
 import { micLevelKey } from "../lib/silenceDetector";
-import { stop as callar } from "../lib/tts";
 import { useMicScorer } from "../lib/useMicScorer";
 import { Correccion, IcDetener, IcMic, IcOir, Prosa } from "./piezas";
 import type { PropsDinamica } from "./tipos";
@@ -31,12 +30,9 @@ export default function Sombra({ contenido: c, capacidades, onResultado }: Props
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // El modelo no puede sonar dentro del micrófono, ni el que se pidió mientras se abría.
   const grabandoDesde = useRef(0);
   useEffect(() => {
-    if (!grabando) return;
-    grabandoDesde.current = performance.now();
-    callar();
+    if (grabando) grabandoDesde.current = performance.now();
   }, [grabando]);
 
   const sinFonema = phase === "scored" && result !== null && evaluarSombra(c, result.words, 0) === null;
@@ -60,7 +56,6 @@ export default function Sombra({ contenido: c, capacidades, onResultado }: Props
     }
     if (respondida.current || !aceptaRespuesta(inicio.current, ahora)) return;
     ms.current ??= Math.round(ahora - inicio.current);
-    callar();
     void start();
   };
 
