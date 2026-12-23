@@ -4,6 +4,9 @@
 // Anki de 3 columnas metería la tercera dentro de `back` en silencio.
 
 const MAX_CARDS = 200;
+// The same limits as the server (schemas/taller.py): there, one side over them refuses the whole batch.
+const MAX_FRONT = 500;
+const MAX_BACK = 2000;
 
 export interface TallerCard {
   front: string;
@@ -13,6 +16,7 @@ export interface TallerCard {
 export interface RejectedLine {
   line: number;
   text: string;
+  tooLong?: true;
 }
 
 export interface ParseResult {
@@ -45,6 +49,11 @@ export function parse(text: string): ParseResult {
     const back = rawBack.trim();
     if (front === "" || back === "") {
       rejected.push({ line: i + 1, text: raw });
+      continue;
+    }
+
+    if ([...front].length > MAX_FRONT || [...back].length > MAX_BACK) {
+      rejected.push({ line: i + 1, text: raw, tooLong: true });
       continue;
     }
 

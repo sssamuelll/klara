@@ -1134,10 +1134,13 @@
         "noBack": "sin reverso — no se guarda"
       },
       "pasteTruncated_one": "Pegado recortado a 100 000 caracteres — se perdió {{count}} línea",
-      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas"
+      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas",
+      "overflow_one": "Van 200 por guardado — {{count}} línea se queda para el siguiente",
+      "overflow_other": "Van 200 por guardado — {{count}} líneas se quedan para el siguiente"
     },
     "rejected": {
-      "line": "línea {{line}}: {{text}}"
+      "line": "línea {{line}}: {{text}}",
+      "tooLong": "línea {{line}}: demasiado larga — hasta 500 caracteres en el anverso y 2000 en el reverso"
     },
     "empty": {
       "saved_one": "{{count}} tarjeta guardada",

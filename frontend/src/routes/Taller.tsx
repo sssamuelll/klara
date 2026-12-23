@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import type { RejectedLine, TallerCard } from "../lib/tallerParse";
 import { parse } from "../lib/tallerParse";
+import { errorText } from "../lib/errorText";
 import { loadDraft, saveDraft, truncatePaste } from "../lib/tallerDraft";
 import type { TallerOverview } from "../api/types";
 
@@ -52,18 +53,22 @@ export default function Taller() {
   const [addingTag, setAddingTag] = useState(false);
   const [newTag, setNewTag] = useState("");
   const [overview, setOverview] = useState<TallerOverview | null>(null);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [pasteNotice, setPasteNotice] = useState<number | null>(null);
   const [mode, setMode] = useState<Mode>("compose");
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tagInputRef = useRef<HTMLInputElement | null>(null);
+  // The same cards sent again keep their id: the server recognises a save whose first answer was lost.
+  const batch = useRef({ key: "", id: "" });
 
   const refreshOverview = useCallback(() => {
+    setOverviewError(null);
     api
       .tallerOverview()
       .then(setOverview)
-      .catch((err) => console.error("taller.overview", err));
+      .catch((err) => setOverviewError(errorText(err)));
   }, []);
 
   useEffect(() => {
@@ -78,6 +83,7 @@ export default function Taller() {
   const { cards, rejected, overflow } = useMemo(() => parse(text), [text]);
   const previewRows = useMemo(() => buildPreviewRows(cards, rejected), [cards, rejected]);
   const separateRejections = useMemo(() => hardRejections(rejected), [rejected]);
+  const leftOver = overflow.split("\n").filter((l) => l.trim() !== "").length;
 
   function updateText(next: string) {
     setText(next);
@@ -111,12 +117,14 @@ export default function Taller() {
     setSaving(true);
     setSaveError(null);
     try {
-      const batchId = crypto.randomUUID();
-      await api.createTallerCardsBulk(cards, tags, batchId);
-      // Solo quedan las líneas que no se guardaron: rechazadas + sobrante.
+      const key = JSON.stringify([cards, tags]);
+      if (batch.current.key !== key) batch.current = { key, id: crypto.randomUUID() };
+      await api.createTallerCardsBulk(cards, tags, batch.current.id);
+      batch.current.key = "";
+      // Solo quedan las líneas que no se guardaron: rechazadas + sobrante. Conservan sus etiquetas.
       const remainder = [...rejected.map((r) => r.text), overflow].filter((s) => s !== "").join("\n");
       updateText(remainder);
-      setTags([]);
+      if (remainder === "") setTags([]);
       refreshOverview();
     } catch (err) {
       console.error("taller.save", err);
@@ -147,6 +155,13 @@ export default function Taller() {
         placeholder={t("taller.compose.placeholder")}
         value={text}
         onChange={handleTextareaChange}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            handleSave();
+          }
+        }}
+        readOnly={saving}
       />
     </div>
   );
@@ -156,6 +171,7 @@ export default function Taller() {
     <input
       ref={tagInputRef}
       className="k-chip"
+      maxLength={32}
       value={newTag}
       onChange={(e) => setNewTag(e.target.value)}
       onBlur={commitNewTag}
@@ -186,9 +202,18 @@ export default function Taller() {
             <h1 className="k-hero__title">{t("taller.entry.link")}</h1>
           </span>
           <p className="k-topline__meta">
-            {overview
-              ? t("taller.masthead.total", { count: overview.total })
-              : t("common.loading")}
+            {overviewError ? (
+              <span role="alert">
+                {overviewError}{" "}
+                <button type="button" className="k-btn k-btn--text" onClick={refreshOverview}>
+                  {t("hoy.reintentar")}
+                </button>
+              </span>
+            ) : overview ? (
+              t("taller.masthead.total", { count: overview.total })
+            ) : (
+              t("common.loading")
+            )}
             {overview && overview.due > 0 && (
               <>
                 {" · "}
@@ -253,9 +278,10 @@ export default function Taller() {
                 {overview ? t("taller.empty.saved", { count: overview.total }) : ""}
               </span>
               <p className="k-hero__title">
-                {overview && overview.due > 0
-                  ? t("taller.empty.call", { count: overview.due })
-                  : t("taller.empty.callNone")}
+                {overview &&
+                  (overview.due > 0
+                    ? t("taller.empty.call", { count: overview.due })
+                    : t("taller.empty.callNone"))}
               </p>
             </div>
             {overview && overview.due > 0 && (
@@ -318,9 +344,17 @@ export default function Taller() {
             {separateRejections.length > 0 && (
               <ul className="k-error">
                 {separateRejections.map((r) => (
-                  <li key={r.line}>{t("taller.rejected.line", { line: r.line, text: r.text })}</li>
+                  <li key={r.line}>
+                    {r.tooLong
+                      ? t("taller.rejected.tooLong", { line: r.line })
+                      : t("taller.rejected.line", { line: r.line, text: r.text })}
+                  </li>
                 ))}
               </ul>
+            )}
+
+            {leftOver > 0 && (
+              <p className="k-note">{t("taller.compose.overflow", { count: leftOver })}</p>
             )}
 
             {saveError && (
@@ -330,7 +364,9 @@ export default function Taller() {
             )}
 
             <div className="k-wrap">
-              <kbd className="k-chip k-chip--static">⌘↵</kbd>
+              <kbd className="k-chip k-chip--static">
+                {navigator.platform.startsWith("Mac") ? "⌘↵" : "Ctrl ↵"}
+              </kbd>
               <button
                 type="button"
                 className="k-btn"
