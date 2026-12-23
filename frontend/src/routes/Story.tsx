@@ -75,6 +75,7 @@ export default function StoryView() {
     setError(null);
     setActive(null);
     setReviewIds(new Set());
+    setAddFailed(null);
     setFinished(false);
     practice.reset();
     api

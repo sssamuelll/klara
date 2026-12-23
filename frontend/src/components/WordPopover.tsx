@@ -31,7 +31,8 @@ const HUECO = 12;
 /** Suelo del tope de alto: por debajo de esto el globo deja de ser legible. */
 const TOPE_MIN = 160;
 
-export function useAnclaje(rect: DOMRect) {
+/** `content` changes whenever the card grows or shrinks from the inside, so that it is measured again. */
+export function useAnclaje(rect: DOMRect, content?: unknown) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [abajo, setAbajo] = useState(false);
   const [desborda, setDesborda] = useState(false);
@@ -47,6 +48,9 @@ export function useAnclaje(rect: DOMRect) {
   // más sitio y ahí lo remata el `max-height`, que le da scroll propio. El alto
   // solo se sabe una vez montado, y `useLayoutEffect` corre antes de pintar:
   // no hay salto visible.
+  // Never on every render: above the word the tail adds height to `scrollHeight`
+  // and below it does not, so measuring again after its own decision could flip
+  // sides for ever, and React would take the whole app down.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -57,7 +61,7 @@ export function useAnclaje(rect: DOMRect) {
     // recorta la cola, que vive fuera de la caja. En el caso normal el globo no
     // tiene ni tope ni scroll y la cola se ve.
     setDesborda(necesita > Math.max(TOPE_MIN, va ? sitioAbajo : sitioArriba));
-  }); // on every render: the card grows when adding the word fails
+  }, [rect, sitioArriba, sitioAbajo, content]);
 
   const centro = rect.left + rect.width / 2 + window.scrollX;
   const disponible = document.documentElement.clientWidth;
@@ -113,10 +117,10 @@ export default function WordPopover({
   onAdded,
 }: Props) {
   const { t } = useTranslation();
-  const { ref, abajo, desborda, style } = useAnclaje(anchorRect);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(!!alreadyAdded);
   const [failed, setFailed] = useState(false);
+  const { ref, abajo, desborda, style } = useAnclaje(anchorRect, failed);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {

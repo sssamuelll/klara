@@ -347,7 +347,7 @@ export const api = {
   finishStory: (storyId: string) =>
     request<{ finished_at: string; module_advanced: boolean }>(
       `/stories/${storyId}/finish`,
-      { method: "POST" }
+      { method: "POST", signal: AbortSignal.timeout(15_000) }
     ),
 
   listModuleStories: (moduleId: string, limit = 20) =>

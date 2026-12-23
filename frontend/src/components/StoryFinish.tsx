@@ -16,8 +16,8 @@
  *  - Hero: stats from this session (sentences pronounced, clarity %, quiz score).
  *  - Souvenir: a single sentence the user nailed today (heuristic on the
  *    in-memory scoresBySentence — best `good` count, tie-break longest).
- *  - Schedule: target words with a heuristic "next review" label
- *    (struggled-today gets bumped to próxima sesión).
+ *  - Schedule: target words with their real SRS bucket, and no date when it
+ *    could not be loaded.
  *  - Insight: LLM-generated linguistic note about the story; fetched async
  *    con una nota de carga (no un esqueleto); cached on the Story after first fetch.
  *  - NextSteps: Another story / Re-read / Home.
@@ -1180,7 +1180,7 @@ function Summary({
                           : t("story.end.words.add")}
                       </button>
                     )}
-                    {addFailed === w.id && (
+                    {!added && addFailed === w.id && (
                       <div className="k-wrap">
                         <p className="k-error" role="alert">{t("story.end.words.addFailed")}</p>
                       </div>

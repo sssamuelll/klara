@@ -439,6 +439,7 @@ export default function EstudiarView({
               className="k-rbtn k-rbtn--ink k-rbtn--lg"
               data-state={playing ? "playing" : undefined}
               aria-label={playing ? t("story.sentence.pauseAria") : t("story.sentence.playAria")}
+              disabled={recording}
               onClick={onPlayPause}
             >
               <IcPlay />

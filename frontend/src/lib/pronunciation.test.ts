@@ -34,6 +34,7 @@ describe("a connection that hangs does not keep the learner waiting forever", ()
     ["a scored take", () => api.scorePronunciation(audio, "Hallo", "de")],
     ["a spoken answer in the exam", () => api.resolveMC("s1", audio, ["Brot", "Käse"], "de")],
     ["the exam itself", () => api.getStoryQuiz("s1")],
+    ["saving that the story is finished", () => api.finishStory("s1")],
     ["an article in the exam", () => api.recordGenderAttempt("s1", { vocab_item_id: "v1", picked_article: "der" })],
     ["an article in the review", () => api.gradeGender({ vocab_item_id: "v1", picked_article: "der" })],
   ])("%s", async (_, send) => {
