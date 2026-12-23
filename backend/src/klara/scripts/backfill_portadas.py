@@ -32,6 +32,7 @@ from klara.i18n import language_label
 from klara.llm.base import LLMClient, Message
 from klara.llm.litellm_impl import LiteLLMClient
 from klara.models import Illustration, Story, StoryLibrary
+from klara.schemas.story import stored_line
 from klara.services.illustration import (
     COST_PER_IMAGE_USD,
     ensure_illustration,
@@ -60,7 +61,7 @@ async def portada_texts(
     llm: LLMClient, *, title: str, content: dict, target_language: str, native_language: str
 ) -> tuple[str | None, str | None]:
     sentences = "\n".join(
-        f"- {s.get('target', '')} ({s.get('native', '')})" for s in content.get("sentences") or []
+        "- {} ({})".format(*stored_line(s)) for s in content.get("sentences") or []
     )
     prompt = PORTADA_PROMPT.format(
         target_label=language_label(target_language),

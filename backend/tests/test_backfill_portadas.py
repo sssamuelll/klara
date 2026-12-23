@@ -16,7 +16,7 @@ from klara.config import get_settings
 from klara.llm.base import LLMResponse
 from klara.models import Illustration, Module, Story, StoryLibrary, User
 from klara.models.enums import CEFRLevel
-from klara.scripts.backfill_portadas import _informe, _run, backfill, main
+from klara.scripts.backfill_portadas import _informe, _run, backfill, main, portada_texts
 from klara.services.illustration import illustration_hash
 
 CONTENT = {
@@ -35,6 +35,7 @@ class TextosLLM:
         self, *, messages, model=None, max_tokens=1024, temperature=0.7, response_format=None
     ):
         self.llamadas += 1
+        self.asked = messages[0].content
         return LLMResponse(
             content=self.respuestas.pop(0), model="fake", provider="fake", cost_usd=0.0001
         )
@@ -347,6 +348,20 @@ async def test_only_library_tampoco_dibuja_las_escenas_de_las_historias(db_sessi
     ilustrador = Ilustrador()
     await _correr(db_session, TextosLLM([]), ilustrador, only_library=True)
     assert ilustrador.escenas == ["A small bakery at dawn."]
+
+
+@pytest.mark.asyncio
+async def test_a_line_stored_with_the_keys_of_a_word_reaches_the_model():
+    llm = TextosLLM([_textos("Una panadería.", "A small bakery at dawn.")])
+    line = {"word": "Der Bäcker öffnet um acht.", "translation": "El panadero abre a las ocho."}
+    await portada_texts(
+        llm,
+        title="Die Bäckerei",
+        content={"sentences": [line]},
+        target_language="de",
+        native_language="es",
+    )
+    assert "- Der Bäcker öffnet um acht. (El panadero abre a las ocho.)" in llm.asked
 
 
 def test_el_informe_cabe_en_cp1252_y_cuenta_el_costo():
