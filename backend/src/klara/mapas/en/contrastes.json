@@ -1,0 +1,620 @@
+{
+  "contrastes": [
+    {
+      "id": "ɪ-iː",
+      "titulo": "ship / sheep",
+      "explica": "El español tiene una sola «i» y el inglés, dos. No es solo cuestión de duración: la de *ship* se dice con la boca más floja.",
+      "lados": [
+        {
+          "fonema": "ɪ",
+          "como": "Corta y relajada, a medio camino entre la «i» y la «e» del español. La lengua no llega arriba."
+        },
+        {
+          "fonema": "i",
+          "como": "Como la «i» de «sí», más larga y tensa. Estira los labios, casi sonriendo."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "ship",
+            "audio": "ship.mp3"
+          },
+          {
+            "texto": "sheep",
+            "audio": "sheep.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "sit",
+            "audio": "sit.mp3"
+          },
+          {
+            "texto": "seat",
+            "audio": "seat.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "bit",
+            "audio": "bit.mp3"
+          },
+          {
+            "texto": "beat",
+            "audio": "beat.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "fill",
+            "audio": "fill.mp3"
+          },
+          {
+            "texto": "feel",
+            "audio": "feel.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "rich",
+            "audio": "rich.mp3"
+          },
+          {
+            "texto": "reach",
+            "audio": "reach.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "slip",
+            "audio": "slip.mp3"
+          },
+          {
+            "texto": "sleep",
+            "audio": "sleep.mp3"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "æ-ʌ",
+      "titulo": "cat / cut",
+      "explica": "Para el oído español, las dos suenan a «a». En inglés cambian la palabra: *cat* es un gato y *cut*, cortar.",
+      "lados": [
+        {
+          "fonema": "æ",
+          "como": "Entre la «a» y la «e». Abre bien la boca y baja la mandíbula, con la lengua adelante."
+        },
+        {
+          "fonema": "ʌ",
+          "como": "Una «a» corta y sin fuerza. La boca apenas se abre y la lengua queda en el centro."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "cat",
+            "audio": "cat.mp3"
+          },
+          {
+            "texto": "cut",
+            "audio": "cut.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "bag",
+            "audio": "bag.mp3"
+          },
+          {
+            "texto": "bug",
+            "audio": "bug.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "cap",
+            "audio": "cap.mp3"
+          },
+          {
+            "texto": "cup",
+            "audio": "cup.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "hat",
+            "audio": "hat.mp3"
+          },
+          {
+            "texto": "hut",
+            "audio": "hut.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "ran",
+            "audio": "ran.mp3"
+          },
+          {
+            "texto": "run",
+            "audio": "run.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "match",
+            "audio": "match.mp3"
+          },
+          {
+            "texto": "much",
+            "audio": "much.mp3"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "æ-ɑ",
+      "titulo": "hat / hot",
+      "explica": "En inglés americano la *o* de *hot* no suena a «o»: es una «a» dicha desde atrás.",
+      "lados": [
+        {
+          "fonema": "æ",
+          "como": "Entre la «a» y la «e», con la lengua adelante y los labios estirados."
+        },
+        {
+          "fonema": "ɑ",
+          "como": "Una «a» abierta y larga, como cuando el médico te pide «aaa». La lengua va abajo y atrás."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "hat",
+            "audio": "hat.mp3"
+          },
+          {
+            "texto": "hot",
+            "audio": "hot.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "cap",
+            "audio": "cap.mp3"
+          },
+          {
+            "texto": "cop",
+            "audio": "cop.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "sack",
+            "audio": "sack.mp3"
+          },
+          {
+            "texto": "sock",
+            "audio": "sock.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "black",
+            "audio": "black.mp3"
+          },
+          {
+            "texto": "block",
+            "audio": "block.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "map",
+            "audio": "map.mp3"
+          },
+          {
+            "texto": "mop",
+            "audio": "mop.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "tap",
+            "audio": "tap.mp3"
+          },
+          {
+            "texto": "top",
+            "audio": "top.mp3"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "b-v",
+      "titulo": "berry / very",
+      "explica": "En español «b» y «v» suenan igual. En inglés son dos sonidos y se hacen en sitios distintos de la boca.",
+      "lados": [
+        {
+          "fonema": "b",
+          "como": "Junta los dos labios y suéltalos de golpe, como en «hambre»."
+        },
+        {
+          "fonema": "v",
+          "como": "Apoya los dientes de arriba en el labio de abajo y deja salir el aire con voz: tiene que vibrar."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "berry",
+            "audio": "berry.mp3"
+          },
+          {
+            "texto": "very",
+            "audio": "very.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "ban",
+            "audio": "ban.mp3"
+          },
+          {
+            "texto": "van",
+            "audio": "van.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "best",
+            "audio": "best.mp3"
+          },
+          {
+            "texto": "vest",
+            "audio": "vest.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "boat",
+            "audio": "boat.mp3"
+          },
+          {
+            "texto": "vote",
+            "audio": "vote.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "bet",
+            "audio": "bet.mp3"
+          },
+          {
+            "texto": "vet",
+            "audio": "vet.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "curb",
+            "audio": "curb.mp3"
+          },
+          {
+            "texto": "curve",
+            "audio": "curve.mp3"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s-z",
+      "titulo": "sip / zip",
+      "explica": "La *z* del inglés es una «s» con voz. Ponte la mano en la garganta: con *sip* no vibra al empezar y con *zip*, sí. Al final de la palabra también se dicen enteras: *bus*, *buzz*.",
+      "lados": [
+        {
+          "fonema": "s",
+          "como": "La «s» de «sopa»: solo aire, sin voz."
+        },
+        {
+          "fonema": "z",
+          "como": "La misma «s», pero con la garganta vibrando, como el zumbido de una abeja."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "sip",
+            "audio": "sip.mp3"
+          },
+          {
+            "texto": "zip",
+            "audio": "zip.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "bus",
+            "audio": "bus.mp3"
+          },
+          {
+            "texto": "buzz",
+            "audio": "buzz.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "ice",
+            "audio": "ice.mp3"
+          },
+          {
+            "texto": "eyes",
+            "audio": "eyes.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "price",
+            "audio": "price.mp3"
+          },
+          {
+            "texto": "prize",
+            "audio": "prize.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "rice",
+            "audio": "rice.mp3"
+          },
+          {
+            "texto": "rise",
+            "audio": "rise.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "sue",
+            "audio": "sue.mp3"
+          },
+          {
+            "texto": "zoo",
+            "audio": "zoo.mp3"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ʃ-tʃ",
+      "titulo": "ship / chip",
+      "explica": "La «ch» ya la tienes. Lo nuevo es la *sh*: el mismo sitio, pero sin el golpe del principio.",
+      "lados": [
+        {
+          "fonema": "ʃ",
+          "como": "Como cuando pides silencio: «shhh». El aire sale seguido, sin golpe."
+        },
+        {
+          "fonema": "tʃ",
+          "como": "La «ch» de «chico»: la lengua toca el paladar y se suelta de golpe."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "ship",
+            "audio": "ship.mp3"
+          },
+          {
+            "texto": "chip",
+            "audio": "chip.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "share",
+            "audio": "share.mp3"
+          },
+          {
+            "texto": "chair",
+            "audio": "chair.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "wash",
+            "audio": "wash.mp3"
+          },
+          {
+            "texto": "watch",
+            "audio": "watch.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "shoes",
+            "audio": "shoes.mp3"
+          },
+          {
+            "texto": "choose",
+            "audio": "choose.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "sheep",
+            "audio": "sheep.mp3"
+          },
+          {
+            "texto": "cheap",
+            "audio": "cheap.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "cash",
+            "audio": "cash.mp3"
+          },
+          {
+            "texto": "catch",
+            "audio": "catch.mp3"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "θ-t",
+      "titulo": "three / tree",
+      "explica": "La *th* de *three* se hace con la lengua entre los dientes, como la «z» de buena parte de España. Si la cambias por una «t», *three* se vuelve *tree*.",
+      "lados": [
+        {
+          "fonema": "θ",
+          "como": "Asoma la punta de la lengua entre los dientes y sopla, sin voz."
+        },
+        {
+          "fonema": "t",
+          "como": "La lengua toca detrás de los dientes de arriba, en la encía, y suelta un poco de aire."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "three",
+            "audio": "three.mp3"
+          },
+          {
+            "texto": "tree",
+            "audio": "tree.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "thin",
+            "audio": "thin.mp3"
+          },
+          {
+            "texto": "tin",
+            "audio": "tin.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "thank",
+            "audio": "thank.mp3"
+          },
+          {
+            "texto": "tank",
+            "audio": "tank.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "thigh",
+            "audio": "thigh.mp3"
+          },
+          {
+            "texto": "tie",
+            "audio": "tie.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "math",
+            "audio": "math.mp3"
+          },
+          {
+            "texto": "mat",
+            "audio": "mat.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "both",
+            "audio": "both.mp3"
+          },
+          {
+            "texto": "boat",
+            "audio": "boat.mp3"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "dʒ-j",
+      "titulo": "jet / yet",
+      "explica": "El español mezcla estos dos sonidos: «yo» se puede decir de las dos maneras. En inglés, *jet* y *yet* son palabras distintas.",
+      "lados": [
+        {
+          "fonema": "dʒ",
+          "como": "Una «ch» con voz: la lengua toca el paladar y se suelta con golpe."
+        },
+        {
+          "fonema": "j",
+          "como": "Una «i» rápida que se pega a la vocal siguiente, como en «bien». La lengua no toca nada."
+        }
+      ],
+      "pares": [
+        [
+          {
+            "texto": "jet",
+            "audio": "jet.mp3"
+          },
+          {
+            "texto": "yet",
+            "audio": "yet.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "joke",
+            "audio": "joke.mp3"
+          },
+          {
+            "texto": "yolk",
+            "audio": "yolk.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "jam",
+            "audio": "jam.mp3"
+          },
+          {
+            "texto": "yam",
+            "audio": "yam.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "jello",
+            "audio": "jello.mp3"
+          },
+          {
+            "texto": "yellow",
+            "audio": "yellow.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "Jess",
+            "audio": "jess.mp3"
+          },
+          {
+            "texto": "yes",
+            "audio": "yes.mp3"
+          }
+        ],
+        [
+          {
+            "texto": "jeer",
+            "audio": "jeer.mp3"
+          },
+          {
+            "texto": "year",
+            "audio": "year.mp3"
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -381,7 +381,7 @@ La pantalla es `routes/Sesion.tsx`, y su reducer, `lib/sesion.ts`, se prueba con
 - **El rótulo del modo** es un `k-cap k-cap--center` que dice «Nuevo», «Práctica», «Prueba» o «Repaso». «Repaso» es una prueba que llega por la cola de repasos.
 - **Avance.** Si aciertas todo, la sesión sigue sola después de `AUTO_AVANCE_MS` (700). Si algo falla, la corrección se queda en pantalla hasta que tocas «Seguir». Dos entradas esperan 350 ms (`ENTRADA_MIN_MS`) desde que aparece su actividad: el «Ahora tú →» de una presentación (también con Enter o Espacio) y las opciones de `eleccion` (también con su tecla de número). El segundo toque de un doble toque, o el pulgar que seguía tocando cuando la anterior avanzó sola, caería sobre ellas (en `comprobar`, moviendo FSRS). `trazo` y `emparejar` aceptan la entrada desde que aparecen.
 - **Una actividad de práctica que fallas** vuelve una sola vez, tres actividades después.
-- **Saltar.** «Ahora no puedo escuchar», «Ahora no puedo hablar» y «Ahora no puedo escribir» apagan esa capacidad por el resto de la sesión. Las actividades que la necesitan quedan `skipped` y no dejan evidencia. Si no hay permiso de micrófono o Azure está caído, pasa lo mismo que con «hablar».
+- **Saltar.** «Ahora no puedo escuchar», «Ahora no puedo hablar» y «Ahora no puedo escribir» apagan esa capacidad por el resto de la sesión. Las actividades que la necesitan quedan `skipped` y no dejan evidencia. Si no hay permiso de micrófono o Azure está caído, se muestra el error sin registrar evidencia: se puede grabar otra vez o tocar «Ahora no puedo hablar».
 - **Teclado** (en escritorio): 1–5 eligen una opción; Enter o Espacio siguen.
 - **Envíos.** La evidencia sale al responder. Si un envío falla, se reintenta una vez, y si vuelve a fallar se cuenta. Al final aparece «N respuestas no se guardaron», como en Repaso.
 - **Final.** Muestra:
@@ -532,7 +532,7 @@ El contenido va solo en español, que es la lengua de Samuel. Por los 6 idiomas 
 | Una evidencia con `ms` de más de una hora | Se recorta a una hora y cuenta (en `comprobar`, nota `hard`). |
 | Una evidencia repetida | `ON CONFLICT DO NOTHING`: no cuenta dos veces. |
 | Un envío que falla | Se reintenta una vez; si vuelve a fallar, entra en el aviso del final. |
-| No hay micrófono, Azure o TTS | Esas actividades quedan `skipped` y la sesión sigue. |
+| No hay micrófono, Azure o TTS | Se muestra el error, sin evidencia. Se puede reintentar, o apagar esa capacidad: sus actividades quedan `skipped` y la sesión sigue. |
 | Falla `GET /today` | Aparece `k-error` con «Reintentar», como hoy. |
 | Falla `GET /sesiones` | El reproductor muestra el error, con «Reintentar» y «Salir». |
 | Cierras la app a mitad de una lección | La corrida queda abierta. La próxima vez la lección empieza de nuevo, y lo que ya se registró se queda. |
