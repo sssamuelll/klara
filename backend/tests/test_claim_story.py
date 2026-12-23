@@ -134,6 +134,65 @@ async def test_claim_same_entry_by_two_users(client, seed_invite, db_session):
 
 
 @pytest.mark.asyncio
+async def test_claim_opens_an_entry_whose_lines_carry_the_breakdown_keys(
+    client, seed_invite, db_session
+):
+    """Entries stored before generation checked its lines keep that shape; the
+    text is all there, so they open."""
+    module = Module(
+        id=uuid.uuid4(),
+        language="de",
+        cefr_level=CEFRLevel.A1,
+        sequence_order=1,
+        title="En el café",
+        can_dos=[],
+        grammatical_focus=[],
+    )
+    db_session.add(module)
+    await db_session.flush()
+    db_session.add(
+        StoryLibrary(
+            module_id=module.id,
+            language="de",
+            native_language="es",
+            level=CEFRLevel.A1,
+            title="Der Kaffee",
+            content={
+                "sentences": [
+                    CONTENT["sentences"][0],
+                    {
+                        "word": "Er ist heiß.",
+                        "translation": "Está caliente.",
+                        "breakdown": [{"word": "Er", "translation": "él"}, {"word": "ist"}],
+                    },
+                    {"word": "Ich warte.", "native": "Espero."},
+                ],
+            },
+            target_vocab_item_ids=[],
+            source="seed",
+            content_hash="e" * 64,
+        )
+    )
+    await db_session.commit()
+
+    cookie = await _register_and_login(client, seed_invite)
+    resp = await client.post(f"/api/v1/modules/{module.id}/story", headers={"Cookie": cookie})
+    assert resp.status_code == 201, resp.text
+    lines = resp.json()["content"]["sentences"]
+    assert [(s["target"], s["native"]) for s in lines] == [
+        ("Ich trinke Kaffee.", "Bebo café."),
+        ("Er ist heiß.", "Está caliente."),
+        ("Ich warte.", "Espero."),
+    ]
+    assert [w["word"] for w in lines[1]["breakdown"]] == ["Er"]
+
+    # And again later, from the learner's own list.
+    again = await client.get(f"/api/v1/stories/{resp.json()['id']}", headers={"Cookie": cookie})
+    assert again.status_code == 200, again.text
+    assert again.json()["content"] == resp.json()["content"]
+
+
+@pytest.mark.asyncio
 async def test_claim_unknown_module_404(client, seed_invite):
     cookie = await _register_and_login(client, seed_invite)
     resp = await client.post(f"/api/v1/modules/{uuid.uuid4()}/story", headers={"Cookie": cookie})

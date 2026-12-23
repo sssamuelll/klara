@@ -25,8 +25,7 @@
     "backHome": "← Retour à l'accueil",
     "exit": "← Quitter",
     "loading": "Chargement…",
-    "klaraWriting": "Klara écrit…",
-    "unknownError": "Erreur inconnue"
+    "klaraWriting": "Klara écrit…"
   },
   "home": {
     "sub": "Trois minutes. Sans hâte.",
@@ -101,7 +100,9 @@
     "storiesDone": "{{count}} sur {{total}} histoires terminées",
     "mastered": "{{count}} sur {{total}} mots maîtrisés",
     "gender": "der·die·das {{count}} sur {{total}}",
-    "claimError": "Impossible d'ouvrir l'histoire. Réessaie."
+    "claimError": "Impossible d'ouvrir l'histoire. Réessaie.",
+    "loadError": "Impossible de charger le module.",
+    "storiesError": "Impossible de charger tes histoires."
   },
   "newstory": {
     "kicker": "Demande à Klara",
@@ -124,7 +125,8 @@
     "generate": "Générer l'histoire",
     "generating": "Klara écrit…",
     "surprise": "Surprends-moi",
-    "klaraAdapts": "Klara écrit à ton niveau"
+    "klaraAdapts": "Klara écrit à ton niveau",
+    "ready": "Lire une histoire déjà prête"
   },
   "story": {
     "step": {

@@ -25,8 +25,7 @@
     "backHome": "← Back home",
     "exit": "← Exit",
     "loading": "Loading…",
-    "klaraWriting": "Klara is writing…",
-    "unknownError": "Unknown error"
+    "klaraWriting": "Klara is writing…"
   },
   "home": {
     "sub": "Three minutes. No rush.",
@@ -101,7 +100,9 @@
     "storiesDone": "{{count}} of {{total}} stories completed",
     "mastered": "{{count}} of {{total}} words mastered",
     "gender": "der·die·das {{count}} of {{total}}",
-    "claimError": "Couldn't open the story. Try again."
+    "claimError": "Couldn't open the story. Try again.",
+    "loadError": "Couldn't load the module.",
+    "storiesError": "Couldn't load your stories."
   },
   "newstory": {
     "kicker": "Request to Klara",
@@ -124,7 +125,8 @@
     "generate": "Generate story",
     "generating": "Klara is writing…",
     "surprise": "Surprise me",
-    "klaraAdapts": "Klara writes at your level"
+    "klaraAdapts": "Klara writes at your level",
+    "ready": "Read a ready-made story"
   },
   "story": {
     "step": {

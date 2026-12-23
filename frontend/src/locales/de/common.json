@@ -25,8 +25,7 @@
     "backHome": "← Zurück zum Start",
     "exit": "← Verlassen",
     "loading": "Lädt…",
-    "klaraWriting": "Klara schreibt…",
-    "unknownError": "Unbekannter Fehler"
+    "klaraWriting": "Klara schreibt…"
   },
   "home": {
     "sub": "Drei Minuten. Ohne Eile.",
@@ -101,7 +100,9 @@
     "storiesDone": "{{count}} von {{total}} Geschichten abgeschlossen",
     "mastered": "{{count}} von {{total}} Wörtern gemeistert",
     "gender": "der·die·das {{count}} von {{total}}",
-    "claimError": "Geschichte konnte nicht geöffnet werden. Versuch es noch einmal."
+    "claimError": "Geschichte konnte nicht geöffnet werden. Versuch es noch einmal.",
+    "loadError": "Das Modul konnte nicht geladen werden.",
+    "storiesError": "Deine Geschichten konnten nicht geladen werden."
   },
   "newstory": {
     "kicker": "Anfrage an Klara",
@@ -124,7 +125,8 @@
     "generate": "Geschichte erzeugen",
     "generating": "Klara schreibt…",
     "surprise": "Überrasch mich",
-    "klaraAdapts": "Klara schreibt auf deinem Niveau"
+    "klaraAdapts": "Klara schreibt auf deinem Niveau",
+    "ready": "Eine fertige Geschichte lesen"
   },
   "story": {
     "step": {

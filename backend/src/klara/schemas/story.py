@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field, OnErrorOmit
 
 from klara.models.enums import CEFRLevel, PartOfSpeech
 
@@ -28,14 +28,16 @@ class WordBreakdown(BaseModel):
 
     word: str = Field(..., min_length=1, max_length=80)
     translation: str = Field(..., min_length=1, max_length=120)
-    pos: str | None = Field(default=None, max_length=20)
+    pos: str | None = None
 
 
 class StorySentenceOut(BaseModel):
-    target: str
-    native: str
-    new_words: list[str] = Field(default_factory=list)
-    breakdown: list[WordBreakdown] | None = None
+    # The model sometimes names a whole line with the keys of its breakdown. The
+    # text is all there, so the line is read under either name.
+    target: str = Field(validation_alias=AliasChoices("target", "word"))
+    native: str = Field(validation_alias=AliasChoices("native", "translation"))
+    new_words: list[OnErrorOmit[str]] | None = None
+    breakdown: list[OnErrorOmit[WordBreakdown]] | None = None
 
 
 class ComprehensionQuestionOut(BaseModel):
@@ -46,8 +48,16 @@ class ComprehensionQuestionOut(BaseModel):
 
 
 class StoryContent(BaseModel):
-    sentences: list[StorySentenceOut]
-    comprehension_questions: list[ComprehensionQuestionOut] = Field(default_factory=list)
+    """What is stored of a generated story, and what its readers receive.
+
+    A word or a question that cannot be read is left out: the story stands
+    without it. A sentence never is, because attempts are stored by its position.
+    """
+
+    sentences: list[StorySentenceOut] = Field(default_factory=list)
+    comprehension_questions: list[OnErrorOmit[ComprehensionQuestionOut]] = Field(
+        default_factory=list
+    )
 
 
 class StoryOut(BaseModel):

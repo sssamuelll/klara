@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import type { Story, StoryWord, WordBreakdown } from "../api/types";
 import BreakdownPopover from "../components/BreakdownPopover";
 import EstudiarView from "../components/EstudiarView";
@@ -9,7 +9,9 @@ import SessTop from "../components/SessTop";
 import StoryFinish from "../components/StoryFinish";
 import WordPopover from "../components/WordPopover";
 import { autoFscaleStep } from "../lib/autoFscale";
+import { errorText } from "../lib/errorText";
 import { useFontScale } from "../lib/preferences";
+import { useAlive } from "../lib/useAlive";
 import { useSentencePractice } from "../lib/useSentencePractice";
 
 // Tap state for the in-sentence popovers. Two flavours:
@@ -26,6 +28,8 @@ export default function StoryView() {
   const { t } = useTranslation();
   const [story, setStory] = useState<Story | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loads, setLoads] = useState(0);
+  const alive = useAlive();
   const [fontScale] = useFontScale();
   const [active, setActive] = useState<ActivePopover | null>(null);
   const [reviewIds, setReviewIds] = useState<Set<string>>(new Set());
@@ -81,10 +85,13 @@ export default function StoryView() {
     api
       .getStory(id)
       .then((s) => {
-        if (!cancelled) setStory(s);
+        if (cancelled) return;
+        // Without a sentence there is nothing to read, and every control of the screen lives in one.
+        if (s.content.sentences.length > 0) setStory(s);
+        else setError(t("module.claimError"));
       })
       .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : t("common.unknownError"));
+        if (!cancelled) setError(errorText(e));
       });
     return () => {
       cancelled = true;
@@ -93,7 +100,7 @@ export default function StoryView() {
     // practice.reset / stopAudio are stable callbacks; depending on `id`/`t`
     // matches the original effect (which re-ran only when story id changed).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, t]);
+  }, [id, t, loads]);
 
   const total = sentences.length;
   const current = sentences[practice.currentIndex];
@@ -171,7 +178,10 @@ export default function StoryView() {
         <div className="k-band">
           <p className="k-error" role="alert">{error}</p>
           <div className="k-wrap">
-            <button className="k-btn k-btn--ghost k-btn--block" onClick={salir}>{t("common.exit")}</button>
+            <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={salir}>{t("common.exit")}</button>
+            <button type="button" className="k-btn k-btn--block" onClick={() => setLoads((n) => n + 1)}>
+              {t("hoy.reintentar")}
+            </button>
           </div>
         </div>
       </div>
@@ -212,11 +222,14 @@ export default function StoryView() {
             ? async () => {
                 try {
                   const next = await api.claimModuleStory(story.module_id!);
+                  if (!alive.current) return;
                   navigate(`/estudiar/${next.id}`, { state: { from: exitTo } });
                   setFinished(false);
                   practice.reset();
-                } catch {
-                  navigate(`/story/new?module=${story.module_id}`);
+                } catch (e) {
+                  // The library has no more: write one. Any other failure is the summary's to tell.
+                  if (!(e instanceof ApiError && e.detail === "library.empty")) throw e;
+                  if (alive.current) navigate(`/story/new?module=${story.module_id}`);
                 }
               }
             : undefined

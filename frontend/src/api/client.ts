@@ -342,7 +342,7 @@ export const api = {
   mapa: (idioma: string) => request<MapaDetalle>(`/mapas/${encodeURIComponent(idioma)}`),
 
   claimModuleStory: (moduleId: string) =>
-    request<Story>(`/modules/${moduleId}/story`, { method: "POST" }),
+    request<Story>(`/modules/${moduleId}/story`, { method: "POST", signal: AbortSignal.timeout(15_000) }),
 
   finishStory: (storyId: string) =>
     request<{ finished_at: string; module_advanced: boolean }>(

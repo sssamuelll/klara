@@ -25,8 +25,7 @@
     "backHome": "← Voltar ao início",
     "exit": "← Sair",
     "loading": "Carregando…",
-    "klaraWriting": "A Klara está a escrever…",
-    "unknownError": "Erro desconhecido"
+    "klaraWriting": "A Klara está a escrever…"
   },
   "home": {
     "sub": "Três minutos. Sem pressa.",
@@ -101,7 +100,9 @@
     "storiesDone": "{{count}} de {{total}} histórias concluídas",
     "mastered": "{{count}} de {{total}} palavras dominadas",
     "gender": "der·die·das {{count}} de {{total}}",
-    "claimError": "Não foi possível abrir a história. Tente de novo."
+    "claimError": "Não foi possível abrir a história. Tente de novo.",
+    "loadError": "Não foi possível carregar o módulo.",
+    "storiesError": "Não foi possível carregar as histórias."
   },
   "newstory": {
     "kicker": "Pedido à Klara",
@@ -124,7 +125,8 @@
     "generate": "Gerar história",
     "generating": "A Klara está a escrever…",
     "surprise": "Surpreende-me",
-    "klaraAdapts": "A Klara escreve ao teu nível"
+    "klaraAdapts": "A Klara escreve ao teu nível",
+    "ready": "Ler uma história já pronta"
   },
   "story": {
     "step": {

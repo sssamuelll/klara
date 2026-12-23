@@ -64,12 +64,10 @@ from klara.schemas.finish import (
 )
 from klara.schemas.gender import GenderAttemptIn, GenderAttemptOut
 from klara.schemas.story import (
-    ComprehensionQuestionOut,
     StoryContent,
     StoryCreateRequest,
     StoryListItem,
     StoryOut,
-    StorySentenceOut,
     StoryWordOut,
 )
 from klara.services.finish_lessons import (
@@ -89,9 +87,6 @@ log = structlog.get_logger(__name__)
 
 
 def _serialize_story(story: Story, words: list[VocabItem], native_language: str) -> StoryOut:
-    content = story.content or {}
-    sentences = [StorySentenceOut(**s) for s in content.get("sentences", [])]
-    questions = [ComprehensionQuestionOut(**q) for q in content.get("comprehension_questions", [])]
     target = [
         StoryWordOut(
             id=w.id,
@@ -120,7 +115,7 @@ def _serialize_story(story: Story, words: list[VocabItem], native_language: str)
         target_language=story.target_language,
         native_language=story.native_language,
         title=story.title,
-        content=StoryContent(sentences=sentences, comprehension_questions=questions),
+        content=StoryContent.model_validate(story.content or {}),
         target_words=target,
         generated_by_provider=story.generated_by_provider,
         generated_by_model=story.generated_by_model,

@@ -25,8 +25,7 @@
     "backHome": "← ホームへ戻る",
     "exit": "← 退出",
     "loading": "読み込み中…",
-    "klaraWriting": "Klaraが書いています…",
-    "unknownError": "不明なエラー"
+    "klaraWriting": "Klaraが書いています…"
   },
   "home": {
     "sub": "3分。急がずに。",
@@ -101,7 +100,9 @@
     "storiesDone": "完了ストーリー {{count}} / {{total}}",
     "mastered": "習得単語 {{count}} / {{total}}",
     "gender": "der·die·das {{count}} / {{total}}",
-    "claimError": "ストーリーを開けませんでした。もう一度お試しください。"
+    "claimError": "ストーリーを開けませんでした。もう一度お試しください。",
+    "loadError": "モジュールを読み込めませんでした。",
+    "storiesError": "ストーリーを読み込めませんでした。"
   },
   "newstory": {
     "kicker": "Klaraへのリクエスト",
@@ -124,7 +125,8 @@
     "generate": "物語を生成",
     "generating": "Klaraが書いています…",
     "surprise": "おまかせ",
-    "klaraAdapts": "Klaraはあなたのレベルで書きます"
+    "klaraAdapts": "Klaraはあなたのレベルで書きます",
+    "ready": "用意されたストーリーを読む"
   },
   "story": {
     "step": {

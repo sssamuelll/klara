@@ -5,6 +5,7 @@ from uuid import UUID
 
 import structlog
 from json_repair import repair_json
+from pydantic import ValidationError
 from sqlalchemy import case, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,7 @@ from klara.llm.base import LLMClient, Message
 from klara.llm.prompts import build_story_system_prompt, build_story_user_prompt
 from klara.models import Story, VocabItem
 from klara.models.enums import CEFRLevel, PartOfSpeech
+from klara.schemas.story import StoryContent
 from klara.services.finish_lessons import usable_quiz_items
 from klara.services.story_lint import gender_article_violations
 
@@ -147,6 +149,22 @@ def _extract_json(text: str) -> dict[str, Any]:
         raise StoryGenerationError(f"Malformed JSON in LLM response: {exc}") from exc
 
 
+def _read_content(data: dict[str, Any]) -> dict[str, Any]:
+    """The text of the story, in the one shape that every later reader expects."""
+    try:
+        content = StoryContent.model_validate(
+            {field: data.get(field) or [] for field in StoryContent.model_fields}
+        )
+    except ValidationError as exc:
+        first = exc.errors(include_url=False, include_input=False)[0]
+        raise StoryGenerationError(
+            f"Unreadable story in LLM response: {first['loc']} {first['msg']}"
+        ) from exc
+    if not content.sentences:
+        raise StoryGenerationError("No sentences in LLM response")
+    return content.model_dump()
+
+
 async def _upsert_vocab_items(
     db: AsyncSession,
     target_words: list[dict[str, Any]],
@@ -268,10 +286,11 @@ async def generate_story_draft(
         module_objective=module_objective,
     )
 
-    # The LLM occasionally returns malformed JSON despite json_object mode.
-    # Retry once before surfacing a clean error so a single bad generation
-    # doesn't 500 the request.
-    data: dict[str, Any] | None = None
+    # The LLM occasionally returns malformed JSON despite json_object mode, or
+    # valid JSON without a readable story in it. Retry once before surfacing a
+    # clean error so a single bad generation doesn't 500 the request.
+    data: dict[str, Any] = {}
+    content: dict[str, Any] | None = None
     last_error: StoryGenerationError | None = None
     for attempt in range(2):
         response = await llm.complete(
@@ -283,16 +302,15 @@ async def generate_story_draft(
         )
         try:
             data = _extract_json(response.content)
+            content = _read_content(data)
             break
         except StoryGenerationError as exc:
             last_error = exc
             log.warning("story_gen.parse_retry", attempt=attempt, error=str(exc))
-    if data is None:
+    if content is None:
         raise last_error or StoryGenerationError("story generation failed")
 
     title = (data.get("title") or "Eine kleine Geschichte").strip()
-    sentences = data.get("sentences") or []
-    questions = data.get("comprehension_questions") or []
     target_words_raw = data.get("target_words") or []
     # quiz_items and insight are newer fields. They may be missing from
     # historical prompts or trimmed by the LLM; downstream code treats them
@@ -318,7 +336,6 @@ async def generate_story_draft(
         native_language=native_language,
     )
 
-    content = {"sentences": sentences, "comprehension_questions": questions}
     covered = verify_coverage(content, [w.lemma for w in target_words], target_language)
     kept_words = [w for w in target_words if canonical_lemma(w.lemma, target_language) in covered]
     dropped = [

@@ -1,52 +1,32 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
-import type { ModulePathItem, StoryListItem } from "../api/types";
+import { useAlive } from "../lib/useAlive";
+import { useCarga } from "../lib/useCarga";
 
 export default function Module() {
-  const { id } = useParams<{ id: string }>();
+  const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [mod, setMod] = useState<ModulePathItem | null | undefined>(undefined);
-  const [stories, setStories] = useState<StoryListItem[]>([]);
+  const alive = useAlive();
+  // ponytail: 8 modules — fetch the list and find; a by-id endpoint can
+  // come when a language ships enough modules to matter.
+  const modules = useCarga(() => api.listModules(), []);
+  const stories = useCarga(() => api.listModuleStories(id), [id]);
+  const mod = modules.datos?.find((m) => m.id === id);
   const [claiming, setClaiming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        // ponytail: 8 modules — fetch the list and find; a by-id endpoint can
-        // come when a language ships enough modules to matter.
-        const mods = await api.listModules();
-        if (cancelled) return;
-        setMod(mods.find((m) => m.id === id) ?? null);
-      } catch {
-        if (!cancelled) setMod(null);
-      }
-      try {
-        if (id) {
-          const list = await api.listModuleStories(id);
-          if (!cancelled) setStories(list);
-        }
-      } catch {
-        /* list stays empty */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
-
   async function readStory() {
-    if (!id || claiming) return;
+    if (claiming) return;
     setClaiming(true);
     setError(null);
     try {
       const story = await api.claimModuleStory(id);
-      navigate(`/estudiar/${story.id}`, { state: { from: `/module/${id}` } });
+      if (alive.current) navigate(`/estudiar/${story.id}`, { state: { from: `/module/${id}` } });
     } catch (e) {
+      if (!alive.current) return;
       if (e instanceof ApiError && e.detail === "library.empty") {
         navigate(`/story/new?module=${id}`);
       } else {
@@ -63,18 +43,22 @@ export default function Module() {
     </button>
   );
 
-  if (mod === undefined) {
-    return (
-      <main className="k-page">
-        <span className="k-spinner" role="status" aria-label={t("common.loading")} />
-      </main>
-    );
-  }
-  if (mod === null) {
+  if (!mod) {
     return (
       <main className="k-page">
         {back}
-        <p className="k-error" role="alert">{t("module.claimError")}</p>
+        {modules.datos || modules.fallo ? (
+          <p className="k-error" role="alert">
+            {t("module.loadError")}{" "}
+            {modules.fallo && (
+              <button type="button" className="k-btn k-btn--text" onClick={modules.reintentar}>
+                {t("hoy.reintentar")}
+              </button>
+            )}
+          </p>
+        ) : (
+          <span className="k-spinner" role="status" aria-label={t("common.loading")} />
+        )}
       </main>
     );
   }
@@ -148,11 +132,19 @@ export default function Module() {
         </button>
       </div>
 
-      {stories.length > 0 && (
+      {stories.fallo && (
+        <p className="k-error" role="alert">
+          {t("module.storiesError")}{" "}
+          <button type="button" className="k-btn k-btn--text" onClick={stories.reintentar}>
+            {t("hoy.reintentar")}
+          </button>
+        </p>
+      )}
+      {stories.datos && stories.datos.length > 0 && (
         <>
           <p className="k-cap">{t("module.yourStories")}</p>
           <ul>
-            {stories.map((s) => (
+            {stories.datos.map((s) => (
               <li key={s.id}>
                 <button
                   type="button"
