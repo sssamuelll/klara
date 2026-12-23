@@ -1304,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Fertig",
+      "sinHacer": "Nicht gemacht",
+      "vuelve": "Komm wieder, wenn es passt.",
       "resumen_one": "{{count}} Übung",
       "resumen_other": "{{count}} Übungen",
       "tanteo": "Am Anfang hast du {{antes}} von {{total}} Artikeln erraten. Im Test waren es {{despues}}.",

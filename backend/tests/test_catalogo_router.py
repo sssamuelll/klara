@@ -117,6 +117,8 @@ async def test_abrir_y_cerrar_una_corrida(client, seed_invite, db_session, catal
     )
     assert r.status_code == 201, r.text
     run_id = r.json()["id"]
+    practica = {"evidencias": [{**_evidencia(run_id), "modo": "practicar"}]}
+    assert (await client.post("/api/v1/evidencias", json=practica, headers=h)).status_code == 200
     r2 = await client.post(f"/api/v1/lesson-runs/{run_id}/fin", headers=h)
     assert r2.status_code == 200, r2.text
     assert r2.json() == {"manana": 0}
@@ -127,6 +129,37 @@ async def test_abrir_y_cerrar_una_corrida(client, seed_invite, db_session, catal
     await client.post(f"/api/v1/lesson-runs/{run_id}/fin", headers=h)
     await db_session.refresh(run)
     assert run.finished_at == primera
+
+
+# Sin poder oír ni hablar, o con un frontend viejo que no conoce la dinámica, se salta entera.
+@pytest.mark.parametrize("repasos_contestados", [0, 1])
+async def test_una_leccion_saltada_entera_no_queda_hecha(
+    client, seed_invite, catalogo_mini, repasos_contestados
+):
+    h = await _cabeceras(client, seed_invite)
+    corrida = {"idioma": "ja", "leccion_id": "ja/hiragana/a", "origen": "hoy", "repasos": 1}
+    run_id = (await client.post("/api/v1/lesson-runs", json=corrida, headers=h)).json()["id"]
+    if repasos_contestados:
+        repaso = {"evidencias": [_evidencia(run_id)]}
+        assert (await client.post("/api/v1/evidencias", json=repaso, headers=h)).status_code == 200
+    assert (await client.post(f"/api/v1/lesson-runs/{run_id}/fin", headers=h)).status_code == 200
+    s = (await client.get("/api/v1/sesiones/ja", headers=h)).json()
+    assert s["leccion"]["id"] == "ja/hiragana/a"
+
+
+@pytest.mark.parametrize("contestados", [0, 1])
+async def test_una_corrida_solo_de_repasos_cuenta_si_se_contesto_alguno(
+    client, seed_invite, db_session, catalogo_mini, contestados
+):
+    h = await _cabeceras(client, seed_invite)
+    corrida = {"idioma": "ja", "origen": "hoy", "repasos": 2}
+    run_id = (await client.post("/api/v1/lesson-runs", json=corrida, headers=h)).json()["id"]
+    if contestados:
+        repaso = {"evidencias": [_evidencia(run_id)]}
+        assert (await client.post("/api/v1/evidencias", json=repaso, headers=h)).status_code == 200
+    assert (await client.post(f"/api/v1/lesson-runs/{run_id}/fin", headers=h)).status_code == 200
+    run = (await db_session.execute(select(LessonRun))).scalar_one()
+    assert (run.finished_at is not None) == bool(contestados)
 
 
 async def test_corrida_con_leccion_o_idioma_que_no_existen(client, seed_invite, catalogo_mini):

@@ -26,6 +26,7 @@ import {
   inicialSesion,
   necesita,
   porReforzar,
+  quedoHecha,
   sesionReducer,
   sigueSolo,
   type Marca,
@@ -93,6 +94,9 @@ export default function Sesion(): JSX.Element {
   const carga = useRef<{ clave: string; promesa: Promise<Carga> } | null>(null);
   // Cuándo entró la actividad que está a la vista (ver ENTRADA_MIN_MS).
   const entroEn = useRef<{ id: string; t: number } | null>(null);
+  // Las respuestas que van en camino. El cierre las espera: el servidor decide con lo que ya guardó si la
+  // corrida cuenta y qué toca mañana.
+  const envios = useRef<Promise<unknown>>(Promise.resolve());
   // El cierre de la corrida en vuelo, si lo hay: uno a la vez, y «Otra lección» lo espera.
   const cierre = useRef<Promise<void> | null>(null);
   const montada = useRef(true);
@@ -139,8 +143,8 @@ export default function Sesion(): JSX.Element {
     if (id === null) return Promise.resolve();
     if (cierre.current) return cierre.current;
     setCierreFallido(false);
-    const enVuelo = api
-      .cerrarRun(id)
+    const enVuelo = envios.current
+      .then(() => api.cerrarRun(id))
       .catch(() => api.cerrarRun(id))
       .then(
         (r) => {
@@ -221,10 +225,11 @@ export default function Sesion(): JSX.Element {
         modo: actividad.modo,
       }));
       // Mismo lote, mismos ids: el reintento no cuenta doble (idempotente en el servidor).
-      api
+      const envio = api
         .evidencias(lote)
         .catch(() => api.evidencias(lote))
         .catch(() => dispatch({ tipo: "envioFallido" }));
+      envios.current = Promise.all([envios.current, envio]);
     },
     [actividad],
   );
@@ -338,7 +343,7 @@ export default function Sesion(): JSX.Element {
     const tanteo = balanceTanteo(estado);
     const nombrar = (item: string) => etiquetaItem(item, sesion?.etiquetas);
     const filas = Object.entries(estado.resumen);
-    const hechas = estado.cola.length - estado.saltadas.length;
+    const hecha = quedoHecha(estado);
     return (
       <div className="k-app">
         <SessTop titulo={nombre} tituloLang={idioma} right="" onExit={salirDelFin} />
@@ -347,12 +352,16 @@ export default function Sesion(): JSX.Element {
             <header className="k-hero k-hero--quiet">
               <span className="k-hero__tag">
                 <span lang={idioma}>{nombre}</span>
-                <span>{t("sesion.fin.hecho")}</span>
+                <span>{t(hecha ? "sesion.fin.hecho" : "sesion.fin.sinHacer")}</span>
               </span>
               <h1 className="k-hero__title" lang={sesion?.leccion ? idioma : undefined}>
                 {sesion?.leccion?.titulo ?? t("sesion.repaso")}
               </h1>
-              <p className="k-hero__dek">{t("sesion.fin.resumen", { count: hechas })}</p>
+              <p className="k-hero__dek">
+                {hecha
+                  ? t("sesion.fin.resumen", { count: estado.cola.length - estado.saltadas.length })
+                  : t("sesion.fin.vuelve")}
+              </p>
             </header>
             {tanteo && <p className="k-note">{t("sesion.fin.tanteo", tanteo)}</p>}
             {filas.length > 0 && (
@@ -377,7 +386,7 @@ export default function Sesion(): JSX.Element {
             {reforzar.length > 0 && (
               <p className="k-note">{t("sesion.fin.reforzar", { items: reforzar.map(nombrar).join(" · ") })}</p>
             )}
-            {manana !== null && <p className="k-note">{t("sesion.fin.manana", { count: manana })}</p>}
+            {manana ? <p className="k-note">{t("sesion.fin.manana", { count: manana })}</p> : null}
             {cierreFallido && (
               <p className="k-error" role="alert">
                 {t("sesion.fin.noCerrada")}{" "}
@@ -393,7 +402,8 @@ export default function Sesion(): JSX.Element {
         </div>
         <div className="k-dock">
           <div className="k-wrap">
-            {!repetir && sesion?.leccion && (
+            {/* Sin hacer, «otra» volvería a ser esta. */}
+            {!repetir && hecha && sesion?.leccion && (
               <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={otraLeccion}>
                 {t("sesion.fin.otra")}
               </button>
@@ -417,8 +427,8 @@ export default function Sesion(): JSX.Element {
   // Adivinar mal antes de aprender no es un error que corregir: el dock no lo llama así.
   const veredicto =
     actividad.modo === "tantear"
-      ? t(estado.todoBien ? "sesion.tanteo.si" : "sesion.tanteo.no")
-      : t(estado.todoBien ? "sesion.bien" : "sesion.mira");
+      ? t(estado.acertoTodo ? "sesion.tanteo.si" : "sesion.tanteo.no")
+      : t(estado.acertoTodo ? "sesion.bien" : "sesion.mira");
 
   return (
     <div className="k-app">

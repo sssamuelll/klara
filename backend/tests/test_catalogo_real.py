@@ -37,6 +37,14 @@ def test_cada_kana_con_sus_trazos_y_su_audio():
             assert cabecera == b"ID3" or sincronia, k.audio
 
 
+def test_toda_leccion_trae_algo_que_practicar():
+    # Los repasos llegan en `comprobar`: una lección que solo probara nunca quedaría hecha.
+    for idioma in (cat := cargar_catalogo()).mapas:
+        for lec in cat.lecciones_de(idioma):
+            modos = {a.modo for a in lec.leccion.actividades}
+            assert modos & {"tantear", "practicar"}, lec.id
+
+
 def test_o_y_wo_suenan_igual_y_se_escriben_distinto():
     cat = cargar_catalogo()
     assert cat.items["ja:kana:お"].sonido == cat.items["ja:kana:を"].sonido == "o"

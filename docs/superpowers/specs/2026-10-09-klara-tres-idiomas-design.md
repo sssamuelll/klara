@@ -169,6 +169,7 @@ Las agrega la migración `20261009_0024`, que solo suma tablas y no toca las exi
 - `origen`: `hoy` o `mapa`.
 - `repasos`: cuántas actividades de repaso traía la sesión (de 0 a `CAP_REPASOS`; lo manda el teléfono al abrir la corrida). Es lo único de la sesión que guarda la corrida, y es para Hoy: la fila hecha dice lo que hiciste («6 repasos · か き く け こ») sumando las corridas del día, sin contar evidencias.
 - `started_at` y `finished_at` (este último es null mientras la corrida no termina).
+- Una corrida se termina al llegar al final si se contestó algo de la lección o, si solo traía repasos, alguno. Saltarse la lección entera (sin poder oír ni hablar, o con un frontend viejo que no conoce su dinámica) es como salir a mitad: sigue pendiente. Lo decide el servidor con las evidencias que guardó: los repasos llegan siempre en `comprobar` y toda lección trae práctica, así que lo que no es `comprobar` es de la lección.
 - De esta tabla salen dos cosas:
   - Una lección está hecha si tiene una corrida terminada con `origen = hoy`. De ahí se calcula la posición en el mapa.
   - Lo mismo define si una línea de Hoy está hecha (5.1).
@@ -387,11 +388,13 @@ La pantalla es `routes/Sesion.tsx`, y su reducer, `lib/sesion.ts`, se prueba con
 - **Final.** Muestra:
   - una tabla ítem × faceta con lo que cambió;
   - una nota con lo que quedó por reforzar;
-  - los repasos de mañana (los devuelve `…/fin`).
+  - los repasos de mañana (los devuelve `…/fin`), si hay.
 
   Abajo van «Otra lección», si queda alguna, y «Volver a Hoy».
-- **El cierre de la corrida** se reintenta una vez, y el reproductor guarda su id hasta que el servidor lo confirma. Si falla, el final lo dice (`k-error`: «No se pudo guardar el final de la lección.») con «Reintentar»; «Volver a Hoy» lo vuelve a pedir sin esperarlo, y «Otra lección» lo espera. Sin el cierre la lección no queda hecha: mañana volverían la misma lección y su prueba.
-- **Una dinámica que el frontend no conoce** (un frontend viejo en caché, con un catálogo nuevo) se avisa y se salta con «Seguir»: queda `skipped` y no deja evidencia.
+
+  Si te saltaste la lección entera, el rótulo dice «Sin hacer» en vez de «Hecho», la bajada «Vuelve cuando puedas.», y no sale «Otra lección», que volvería a ser la misma.
+- **El cierre de la corrida** espera las respuestas que van en camino, porque el servidor decide con lo que ya guardó. Se reintenta una vez, y el reproductor guarda su id hasta que el servidor lo confirma. Si falla, el final lo dice (`k-error`: «No se pudo guardar el final de la lección.») con «Reintentar»; «Volver a Hoy» lo vuelve a pedir sin esperarlo, y «Otra lección» lo espera. Sin el cierre la lección no queda hecha: mañana volverían la misma lección y su prueba.
+- **Una dinámica que el frontend no conoce** (un frontend viejo en caché, con un catálogo nuevo) se avisa y se salta con «Seguir»: queda `skipped` y no deja evidencia. Si toda la lección es así, no queda hecha (2.2).
 - **Si cierras a mitad**, la corrida queda sin `finished_at`. La próxima vez la sesión se compone de nuevo, y lo que ya se registró se queda.
 
 ### 5.5 Trazo

@@ -1304,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Hecho",
+      "sinHacer": "Sin hacer",
+      "vuelve": "Vuelve cuando puedas.",
       "resumen_one": "{{count}} actividad",
       "resumen_other": "{{count}} actividades",
       "tanteo": "Al empezar adivinaste {{antes}} de {{total}} artículos. En la prueba, {{despues}}.",

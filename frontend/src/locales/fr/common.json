@@ -1304,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Terminé",
+      "sinHacer": "Pas fait",
+      "vuelve": "Reviens quand tu pourras.",
       "resumen_one": "{{count}} activité",
       "resumen_other": "{{count}} activités",
       "tanteo": "Au début, tu as deviné {{antes}} articles sur {{total}}. Au test, {{despues}}.",

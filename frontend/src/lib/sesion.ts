@@ -18,7 +18,10 @@ export interface EstadoSesion {
   saltadas: string[];
   /** Ids originales que ya volvieron una vez: no vuelven dos. */
   reintentadas: string[];
+  /** Acertó todo y sin pistas: la sesión sigue sola. */
   todoBien: boolean;
+  /** Acertó todo, aunque fuera con pistas: no hay nada que corregir. */
+  acertoTodo: boolean;
   /** Lo que pasó en las pruebas, por ítem y faceta; se queda con lo peor. */
   resumen: Record<string, Partial<Record<Faceta, Marca>>>;
   /** Lo que se adivinó antes de enseñarse, por ítem: con la prueba, dice cuánto enseñó la lección. */
@@ -62,6 +65,7 @@ export const inicialSesion: EstadoSesion = {
   saltadas: [],
   reintentadas: [],
   todoBien: false,
+  acertoTodo: false,
   resumen: {},
   tanteo: {},
   enviosFallidos: 0,
@@ -93,8 +97,8 @@ function marcaDe(e: Evidencia): Marca {
 }
 
 /**
- * Avanza a `desde` y salta lo que pide una capacidad apagada. Limpia `todoBien`,
- * que era de la actividad que se deja.
+ * Avanza a `desde` y salta lo que pide una capacidad apagada. Limpia `todoBien` y
+ * `acertoTodo`, que eran de la actividad que se deja.
  */
 function avanzar(e: EstadoSesion, desde: number): EstadoSesion {
   let i = desde;
@@ -105,7 +109,7 @@ function avanzar(e: EstadoSesion, desde: number): EstadoSesion {
     saltadas.push(e.cola[i].id);
     i++;
   }
-  return { ...e, idx: i, saltadas, todoBien: false, fase: i >= e.cola.length ? "fin" : "actividad" };
+  return { ...e, idx: i, saltadas, todoBien: false, acertoTodo: false, fase: i >= e.cola.length ? "fin" : "actividad" };
 }
 
 export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
@@ -149,6 +153,7 @@ export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
         resumen,
         tanteo,
         todoBien: a.evidencias.every((ev) => ev.acierto && ev.pistas === 0),
+        acertoTodo: a.evidencias.every((ev) => ev.acierto),
         fase: "resultado",
       };
     }
@@ -171,6 +176,16 @@ export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
 /** Acertó todo y sigue solo. Tras un tanteo no: lo que importa es leer lo que viene con la respuesta. */
 export function sigueSolo(e: EstadoSesion): boolean {
   return e.fase === "resultado" && e.todoBien && e.cola[e.idx].modo !== "tantear";
+}
+
+/**
+ * Si al llegar al final la sesión cuenta como hecha, con la misma regla con la que el servidor cierra la
+ * corrida: contestó algo de la lección o, si solo traía repasos, alguno.
+ */
+export function quedoHecha(e: EstadoSesion): boolean {
+  const contestadas = e.cola.filter((a) => a.modo !== "presentar" && !e.saltadas.includes(a.id));
+  const soloRepasos = e.cola.every((a) => a.repaso);
+  return contestadas.some((a) => soloRepasos || !a.repaso);
 }
 
 /** Cuántos acertó adivinando y cuántos de esos mismos en la prueba; null si no hubo las dos cosas. */

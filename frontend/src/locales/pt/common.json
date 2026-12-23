@@ -1255,7 +1255,7 @@
       "sono": "O que tocou foi <en>{{palabra}}</en>, com /{{fonema}}/."
     },
     "sombra": {
-      "di": "Diga a palavra",
+      "di": "Diz a palavra",
       "puntos": "O som /{{fonema}}/: {{puntos}} de 100."
     }
   },
@@ -1304,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Feito",
+      "sinHacer": "Por fazer",
+      "vuelve": "Volta quando puderes.",
       "resumen_one": "{{count}} atividade",
       "resumen_other": "{{count}} atividades",
       "tanteo": "No início adivinhaste {{antes}} de {{total}} artigos. No teste, {{despues}}.",

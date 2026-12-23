@@ -1304,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Done",
+      "sinHacer": "Not done",
+      "vuelve": "Come back when you can.",
       "resumen_one": "{{count}} activity",
       "resumen_other": "{{count}} activities",
       "tanteo": "At the start you guessed {{antes}} of {{total}} articles. In the test, {{despues}}.",
