@@ -74,15 +74,18 @@ interface Props {
   scoresBySentence: Record<number, PronScores>;
   reviewIds: Set<string>;
   adding: string | null;
+  /** The word that could not be added to review, until the next try. */
+  addFailed: string | null;
   onToggleReview: (word: StoryWord) => void;
   onRestart: () => void;
   onNew: () => void;
   onNextInModule?: () => void;
   onHome: () => void;
-  /** Fired once per transition into the summary view (spec §4/§9: the
-   * "historia completada" event fires at the Finish SUMMARY, not at quiz
-   * entry). Backend is idempotent, so a StrictMode double-invoke is fine. */
-  onSummaryShown?: () => void;
+  /** Records the story as finished, once per transition into the summary view
+   * (spec §4/§9: the "historia completada" event fires at the Finish SUMMARY,
+   * not at quiz entry) and again if the learner retries a failed save. Backend
+   * is idempotent, so a StrictMode double-invoke is fine. */
+  onSummaryShown: () => Promise<unknown>;
 }
 
 interface QuizResult {
@@ -97,6 +100,7 @@ export default function StoryFinish({
   scoresBySentence,
   reviewIds,
   adding,
+  addFailed,
   onToggleReview,
   onRestart,
   onNew,
@@ -107,43 +111,45 @@ export default function StoryFinish({
   const { t } = useTranslation();
   const [view, setView] = useState<"quiz" | "summary">("quiz");
   const [quizItems, setQuizItems] = useState<QuizItem[] | null>(null);
-  const [quizError, setQuizError] = useState<boolean>(false);
+  const [quizFailed, setQuizFailed] = useState(false);
+  const [quizLoads, setQuizLoads] = useState(0);
   const [quizResults, setQuizResults] = useState<QuizResult[]>([]);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  const save = () => {
+    setSaveFailed(false);
+    onSummaryShown().catch(() => setSaveFailed(true));
+  };
 
   // Fire once per transition into the summary view. Deliberately not
   // depending on onSummaryShown (Story.tsx passes an inline callback, so its
   // identity changes on every parent re-render) — only `view` flipping to
   // "summary" should re-fire this.
   useEffect(() => {
-    if (view === "summary") onSummaryShown?.();
+    if (view === "summary") save();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 
-  // Load quiz items on mount. If the backend returns an empty list (LLM
-  // gen failed for some reason), skip directly to the summary.
+  // Load quiz items on mount, and again when the learner asks: the model may be
+  // writing them right now, and that can fail.
   useEffect(() => {
     let cancelled = false;
+    setQuizFailed(false);
     api
       .getStoryQuiz(story.id)
       .then((r) => {
         if (cancelled) return;
-        if (!r.items || r.items.length === 0) {
-          setView("summary");
-          setQuizError(true);
-          return;
-        }
-        setQuizItems(r.items);
+        if (r.items.length > 0) setQuizItems(r.items);
+        else setQuizFailed(true);
       })
       .catch(() => {
-        if (cancelled) return;
-        setQuizError(true);
-        setView("summary");
+        if (!cancelled) setQuizFailed(true);
       });
     return () => {
       cancelled = true;
       stopTTS();
     };
-  }, [story.id]);
+  }, [story.id, quizLoads]);
 
   if (view === "summary") {
     return (
@@ -151,15 +157,17 @@ export default function StoryFinish({
         story={story}
         scoresBySentence={scoresBySentence}
         quizResults={quizResults}
-        quizSkipped={quizError}
+        saveFailed={saveFailed}
+        onSave={save}
         reviewIds={reviewIds}
         adding={adding}
+        addFailed={addFailed}
         onToggleReview={onToggleReview}
         onRestart={onRestart}
         onNew={onNew}
         onNextInModule={onNextInModule}
         onHome={onHome}
-        onBackToQuiz={quizError ? null : () => setView("quiz")}
+        onRepeatQuiz={quizItems && (() => setView("quiz"))}
       />
     );
   }
@@ -169,8 +177,31 @@ export default function StoryFinish({
       <div className="k-app">
         <SessTop titulo={story.title} right="" onExit={onHome} />
         <div className="k-fill">
-          <span className="k-spinner" role="status" aria-label={t("common.loading")} />
+          {!quizFailed && (
+            <span className="k-spinner" role="status" aria-label={t("common.loading")} />
+          )}
         </div>
+        {quizFailed && (
+          <div className="k-band">
+            <p className="k-error" role="alert">{t("story.finish.quiz.loadFailed")}</p>
+            <div className="k-wrap">
+              <button
+                type="button"
+                className="k-btn k-btn--ghost k-btn--block"
+                onClick={() => setView("summary")}
+              >
+                {t("story.finish.quiz.toSummary")}
+              </button>
+              <button
+                type="button"
+                className="k-btn k-btn--block"
+                onClick={() => setQuizLoads((n) => n + 1)}
+              >
+                {t("story.finish.quiz.mc.tryAgain")}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -881,30 +912,35 @@ interface SummaryProps {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
   quizResults: QuizResult[];
-  quizSkipped: boolean;
+  saveFailed: boolean;
+  onSave: () => void;
   reviewIds: Set<string>;
   adding: string | null;
+  addFailed: string | null;
   onToggleReview: (word: StoryWord) => void;
   onRestart: () => void;
   onNew: () => void;
   onNextInModule?: () => void;
   onHome: () => void;
-  onBackToQuiz: (() => void) | null;
+  /** Null when the exam never loaded. */
+  onRepeatQuiz: (() => void) | null;
 }
 
 function Summary({
   story,
   scoresBySentence,
   quizResults,
-  quizSkipped,
+  saveFailed,
+  onSave,
   reviewIds,
   adding,
+  addFailed,
   onToggleReview,
   onRestart,
   onNew,
   onNextInModule,
   onHome,
-  onBackToQuiz,
+  onRepeatQuiz,
 }: SummaryProps): JSX.Element {
   const { t } = useTranslation();
   const sentences = story.content.sentences;
@@ -998,9 +1034,10 @@ function Summary({
     };
   }, [story.id]);
 
-  // Schedule: real SRS state per target word. While loading, fall back to
-  // the heuristic so the section doesn't pop in late.
+  // Schedule: real SRS state per target word. Without it a word shows no date,
+  // and after a failure it can still be added (adding a card twice is harmless).
   const [schedule, setSchedule] = useState<Map<string, ScheduleEntry> | null>(null);
+  const [scheduleFailed, setScheduleFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
     api
@@ -1010,7 +1047,7 @@ function Summary({
         setSchedule(new Map(r.entries.map((e) => [e.vocab_item_id, e])));
       })
       .catch(() => {
-        // best-effort: stays on heuristic labels
+        if (!cancelled) setScheduleFailed(true);
       });
     return () => {
       cancelled = true;
@@ -1066,7 +1103,7 @@ function Summary({
                   </span>
                 </>
               )}
-              {!quizSkipped && quizTotal > 0 && (
+              {quizTotal > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
@@ -1078,6 +1115,17 @@ function Summary({
               )}
             </p>
           </header>
+
+          {saveFailed && (
+            <>
+              <p className="k-error" role="alert">{t("story.finish.summary.notSaved")}</p>
+              <div className="k-wrap">
+                <button type="button" className="k-btn k-btn--ghost" onClick={onSave}>
+                  {t("story.finish.quiz.mc.tryAgain")}
+                </button>
+              </div>
+            </>
+          )}
 
           <DifficultyTap story={story} />
 
@@ -1105,10 +1153,7 @@ function Summary({
                 const article = story.target_language === "de" ? w.gender : null;
                 const added = reviewIds.has(w.id);
                 const entry = schedule?.get(w.id) ?? null;
-                const label = scheduleLabel(t, entry, {
-                  struggled: isStruggled,
-                  justAdded: added,
-                });
+                const label = scheduleLabel(t, entry, added);
                 return (
                   <li key={w.id} className="k-row k-row--quiet">
                     {article && (
@@ -1121,9 +1166,9 @@ function Summary({
                         {t("story.finish.summary.schedule.struggled")}
                       </span>
                     )}
-                    <span className="k-row__meta">{label}</span>
+                    {label && <span className="k-row__meta">{label}</span>}
                     {w.translation && <span className="k-row__sub">{w.translation}</span>}
-                    {!added && entry && !entry.has_card && (
+                    {!added && (entry ? !entry.has_card : scheduleFailed) && (
                       <button
                         type="button"
                         className="k-btn k-btn--text"
@@ -1135,29 +1180,35 @@ function Summary({
                           : t("story.end.words.add")}
                       </button>
                     )}
+                    {addFailed === w.id && (
+                      <div className="k-wrap">
+                        <p className="k-error" role="alert">{t("story.end.words.addFailed")}</p>
+                      </div>
+                    )}
                   </li>
                 );
               })}
             </ul>
           </section>
 
-          <hr className="k-hairline" />
-
-          <section aria-label={t("story.finish.summary.insight.title")}>
-            <p className="k-cap">{t("story.finish.summary.insight.title")}</p>
-            {insightLoading ? (
-              <p className="k-note">{t("common.loading")}</p>
-            ) : insight ? (
-              <div className="k-note">
-                <p className="k-note__body">
-                  <strong>{insight.title}</strong>
-                </p>
-                <p className="k-note__body">{insight.body}</p>
-              </div>
-            ) : (
-              <p className="k-note">{t("story.finish.summary.insight.unavailable")}</p>
-            )}
-          </section>
+          {(insightLoading || insight) && (
+            <>
+              <hr className="k-hairline" />
+              <section aria-label={t("story.finish.summary.insight.title")}>
+                <p className="k-cap">{t("story.finish.summary.insight.title")}</p>
+                {insight ? (
+                  <div className="k-note">
+                    <p className="k-note__body">
+                      <strong>{insight.title}</strong>
+                    </p>
+                    <p className="k-note__body">{insight.body}</p>
+                  </div>
+                ) : (
+                  <p className="k-note">{t("common.loading")}</p>
+                )}
+              </section>
+            </>
+          )}
 
           {l1Notes.length > 0 && (
             <>
@@ -1222,10 +1273,10 @@ function Summary({
             {t("story.end.cta.reread")}
           </button>
         </div>
-        {onBackToQuiz && (
+        {onRepeatQuiz && (
           <div className="k-wrap">
-            <button type="button" className="k-btn k-btn--text" onClick={onBackToQuiz}>
-              {t("story.finish.summary.backToQuiz")}
+            <button type="button" className="k-btn k-btn--text" onClick={onRepeatQuiz}>
+              {t("story.finish.summary.repeatQuiz")}
             </button>
           </div>
         )}
@@ -1264,22 +1315,17 @@ function countBand(bands: Record<number, ScoreBand>, band: ScoreBand): number {
  *
  * Priority (overrides cascade down):
  *   1. Just-added in this session   → "Añadida"
- *   2. Schedule data not yet loaded → fall back to the in-session heuristic
- *      (struggled → "Próxima sesión" else "Pendiente")
+ *   2. Schedule data not loaded     → nothing: when it comes back is not known
  *   3. No SRS card at all           → "+ Añadir a repaso" CTA caller renders
  *   4. Real bucket from the backend → localised label per bucket
  */
 function scheduleLabel(
   t: (key: TKey) => string,
   entry: ScheduleEntry | null,
-  ctx: { struggled: boolean; justAdded: boolean },
-): string {
-  if (ctx.justAdded) return t("story.finish.summary.schedule.added");
-  if (entry === null) {
-    return ctx.struggled
-      ? t("story.finish.summary.schedule.nextSession")
-      : t("story.finish.summary.schedule.later");
-  }
+  justAdded: boolean,
+): string | null {
+  if (justAdded) return t("story.finish.summary.schedule.added");
+  if (entry === null) return null;
   if (!entry.has_card) {
     return t("story.finish.summary.schedule.notInSrs");
   }

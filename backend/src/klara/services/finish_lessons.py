@@ -13,14 +13,18 @@ import re
 from uuid import UUID
 
 import structlog
+from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from klara.curriculum.gender_eligibility import is_gender_eligible
 from klara.i18n import language_label
 from klara.llm.base import LLMClient, Message
 from klara.models import Story, VocabItem
+from klara.schemas.finish import ClozeQuizItem, MCQuizItem, ShadowQuizItem
 
 log = structlog.get_logger(__name__)
+
+_WRITTEN_ITEM = TypeAdapter(MCQuizItem | ClozeQuizItem | ShadowQuizItem)
 
 
 _QUIZ_PROMPT = """Eres Klara, profesora de {target_label}. El estudiante terminó esta historia y necesita un quiz de 4 preguntas interleaved para fijar lo aprendido.
@@ -183,6 +187,22 @@ def build_gender_cloze(
     }
 
 
+def usable_quiz_items(raw: object) -> list[dict]:
+    """The questions the exam can show. The model writes them, and stored as they came
+    a single malformed one failed the whole exam every time the story was finished."""
+    written = raw if isinstance(raw, list) else []
+    usable = []
+    for item in written:
+        try:
+            _WRITTEN_ITEM.validate_python(item)
+        except ValidationError:
+            continue
+        usable.append(item)
+    if len(usable) < len(written):
+        log.warning("finish.quiz.items_dropped", kept=len(usable), written=len(written))
+    return usable
+
+
 async def ensure_quiz_items(
     db: AsyncSession,
     story: Story,
@@ -191,8 +211,8 @@ async def ensure_quiz_items(
     lemmas: list[str],
 ) -> list[dict] | None:
     """Return the story's quiz_items, generating + persisting them once if missing."""
-    if story.quiz_items:
-        return story.quiz_items
+    if stored := usable_quiz_items(story.quiz_items):
+        return stored
 
     target_label = language_label(story.target_language)
     native_label = language_label(story.native_language)
@@ -211,8 +231,8 @@ async def ensure_quiz_items(
             response_format={"type": "json_object"},
         )
         data = _extract_json(resp.content)
-        items = data.get("quiz_items")
-        if not isinstance(items, list) or not items:
+        items = usable_quiz_items(data.get("quiz_items"))
+        if not items:
             log.warning("finish.quiz.bad_shape", story_id=str(story.id))
             return None
     except Exception as e:

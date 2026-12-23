@@ -207,7 +207,8 @@
         "title": "Palabras para repasar",
         "added": "✓ En repaso",
         "adding": "Añadiendo…",
-        "add": "+ Repaso"
+        "add": "+ Repaso",
+        "addFailed": "No se pudo añadir. Inténtalo de nuevo."
       },
       "cta": {
         "another": "Otra historia",
@@ -217,7 +218,8 @@
     },
     "finish": {
       "quiz": {
-        "title": "Antes de cerrar, cuatro preguntas.",
+        "title": "Antes de cerrar, unas preguntas.",
+        "loadFailed": "No se pudieron cargar las preguntas.",
         "sub": "Una para fijar la comprensión, otra para producirla. Si no la tienes a mano, puedes ver la respuesta.",
         "retry": {
           "cap": "Repaso rápido",
@@ -276,7 +278,8 @@
         "sentencesPronounced": "oraciones pronunciadas",
         "clear": "claras",
         "questions": "preguntas",
-        "backToQuiz": "Ver mis respuestas",
+        "repeatQuiz": "Repetir las preguntas",
+        "notSaved": "No se pudo guardar que terminaste esta historia.",
         "difficulty": {
           "title": "¿Cómo se sintió esta historia?",
           "tooEasy": "Muy fácil",
@@ -292,7 +295,6 @@
           "count_one": "{{count}} palabra",
           "count_other": "{{count}} palabras",
           "struggled": "se atascó hoy",
-          "nextSession": "Próxima sesión",
           "later": "Más adelante",
           "added": "En repaso",
           "dueNow": "Para hoy",
@@ -302,8 +304,7 @@
           "notInSrs": "Sin añadir"
         },
         "insight": {
-          "title": "Una cosa a notar",
-          "unavailable": "Klara no encontró un patrón claro esta vez."
+          "title": "Una cosa a notar"
         },
         "note": {
           "aria": "Nota de Klara"

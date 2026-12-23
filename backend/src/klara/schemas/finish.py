@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # ---- Quiz item types (discriminated by `type`) ---------------------------
 # Stored as JSONB inside Story.quiz_items, served as a polymorphic list to
@@ -17,10 +17,16 @@ from pydantic import BaseModel, Field
 class MCQuizItem(BaseModel):
     type: Literal["mc"]
     cap: str
-    prompt: str
+    prompt: str = Field(..., min_length=1)
     options: list[str] = Field(..., min_length=2, max_length=4)
-    correct: int
+    correct: int = Field(..., ge=0)
     after: str | None = None
+
+    @model_validator(mode="after")
+    def _correct_is_an_option(self) -> Self:
+        if self.correct >= len(self.options):
+            raise ValueError("correct is not one of the options")
+        return self
 
 
 class ClozeQuizItem(BaseModel):
@@ -28,7 +34,7 @@ class ClozeQuizItem(BaseModel):
     cap: str
     sentence_pre: str
     sentence_post: str = ""
-    answer: str
+    answer: str = Field(..., min_length=1)
     en: str | None = None
     hint: str | None = None
 
@@ -36,7 +42,7 @@ class ClozeQuizItem(BaseModel):
 class ShadowQuizItem(BaseModel):
     type: Literal["shadow"]
     cap: str
-    sentence: str
+    sentence: str = Field(..., min_length=1)
     en: str | None = None
     after: str | None = None
 

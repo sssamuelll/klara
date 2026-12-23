@@ -57,7 +57,7 @@ export function useAnclaje(rect: DOMRect) {
     // recorta la cola, que vive fuera de la caja. En el caso normal el globo no
     // tiene ni tope ni scroll y la cola se ve.
     setDesborda(necesita > Math.max(TOPE_MIN, va ? sitioAbajo : sitioArriba));
-  }, [rect, sitioArriba, sitioAbajo]);
+  }); // on every render: the card grows when adding the word fails
 
   const centro = rect.left + rect.width / 2 + window.scrollX;
   const disponible = document.documentElement.clientWidth;
@@ -116,6 +116,7 @@ export default function WordPopover({
   const { ref, abajo, desborda, style } = useAnclaje(anchorRect);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(!!alreadyAdded);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -135,12 +136,13 @@ export default function WordPopover({
   async function handleAdd() {
     if (added || adding) return;
     setAdding(true);
+    setFailed(false);
     try {
       await api.addCard(word.id);
       setAdded(true);
       onAdded?.(word.id);
     } catch {
-      // swallow — UI already shows non-added state; optional toast later
+      setFailed(true);
     } finally {
       setAdding(false);
     }
@@ -196,6 +198,8 @@ export default function WordPopover({
       {word.frequency_rank != null && (
         <p className="k-cap">{t("wpop.freq", { rank: word.frequency_rank })}</p>
       )}
+
+      {failed && <p className="k-error" role="alert">{t("story.end.words.addFailed")}</p>}
 
       <div className="k-card__foot">
         <button

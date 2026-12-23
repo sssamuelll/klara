@@ -17,6 +17,7 @@ from klara.llm.base import LLMClient, Message
 from klara.llm.prompts import build_story_system_prompt, build_story_user_prompt
 from klara.models import Story, VocabItem
 from klara.models.enums import CEFRLevel, PartOfSpeech
+from klara.services.finish_lessons import usable_quiz_items
 from klara.services.story_lint import gender_article_violations
 
 log = structlog.get_logger(__name__)
@@ -296,7 +297,6 @@ async def generate_story_draft(
     # quiz_items and insight are newer fields. They may be missing from
     # historical prompts or trimmed by the LLM; downstream code treats them
     # as best-effort and lazily backfills via dedicated endpoints.
-    quiz_items_raw = data.get("quiz_items") or None
     insight_raw = data.get("insight") or None
     insight_title = None
     insight_body = None
@@ -354,7 +354,7 @@ async def generate_story_draft(
         content=content,
         target_words=kept_words,
         dropped_lemmas=dropped,
-        quiz_items=quiz_items_raw if isinstance(quiz_items_raw, list) else None,
+        quiz_items=usable_quiz_items(data.get("quiz_items")) or None,
         insight_title=insight_title,
         insight_body=insight_body,
         provider=response.provider,

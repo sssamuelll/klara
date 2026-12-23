@@ -207,7 +207,8 @@
         "title": "Wörter zum Wiederholen",
         "added": "✓ In Wiederholung",
         "adding": "Wird hinzugefügt…",
-        "add": "+ Wiederholung"
+        "add": "+ Wiederholung",
+        "addFailed": "Das Wort konnte nicht hinzugefügt werden. Versuche es noch einmal."
       },
       "cta": {
         "another": "Eine andere Geschichte",
@@ -217,7 +218,8 @@
     },
     "finish": {
       "quiz": {
-        "title": "Bevor wir Schluss machen, vier Fragen.",
+        "title": "Bevor wir Schluss machen, ein paar Fragen.",
+        "loadFailed": "Die Fragen konnten nicht geladen werden.",
         "sub": "Eine für das Verständnis, eine für die Produktion. Wenn du sie nicht hast, kannst du die Antwort aufdecken.",
         "retry": {
           "cap": "Kurzes Nachspiel",
@@ -276,7 +278,8 @@
         "sentencesPronounced": "Sätze ausgesprochen",
         "clear": "klar",
         "questions": "Fragen",
-        "backToQuiz": "Meine Antworten ansehen",
+        "repeatQuiz": "Fragen wiederholen",
+        "notSaved": "Es konnte nicht gespeichert werden, dass du diese Geschichte beendet hast.",
         "difficulty": {
           "title": "Wie war diese Geschichte für dich?",
           "tooEasy": "Zu leicht",
@@ -292,7 +295,6 @@
           "count_one": "{{count}} Wort",
           "count_other": "{{count}} Wörter",
           "struggled": "heute hängen geblieben",
-          "nextSession": "Nächste Sitzung",
           "later": "Später",
           "added": "Im Repertoire",
           "dueNow": "Heute fällig",
@@ -302,8 +304,7 @@
           "notInSrs": "Noch nicht"
         },
         "insight": {
-          "title": "Eine Sache zum Beachten",
-          "unavailable": "Klara hat dieses Mal kein klares Muster gefunden."
+          "title": "Eine Sache zum Beachten"
         },
         "note": {
           "aria": "Klaras Notiz"

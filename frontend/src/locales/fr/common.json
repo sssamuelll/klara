@@ -207,7 +207,8 @@
         "title": "Mots à réviser",
         "added": "✓ En révision",
         "adding": "Ajout…",
-        "add": "+ Révision"
+        "add": "+ Révision",
+        "addFailed": "Impossible de l'ajouter. Réessaye."
       },
       "cta": {
         "another": "Une autre histoire",
@@ -217,7 +218,8 @@
     },
     "finish": {
       "quiz": {
-        "title": "Avant de conclure, quatre questions.",
+        "title": "Avant de conclure, quelques questions.",
+        "loadFailed": "Impossible de charger les questions.",
         "sub": "Une pour fixer la compréhension, une pour la produire. Si tu ne l’as pas, tu peux voir la réponse.",
         "retry": {
           "cap": "Révision rapide",
@@ -276,7 +278,8 @@
         "sentencesPronounced": "phrases prononcées",
         "clear": "claires",
         "questions": "questions",
-        "backToQuiz": "Voir mes réponses",
+        "repeatQuiz": "Refaire les questions",
+        "notSaved": "Impossible d'enregistrer que tu as terminé cette histoire.",
         "difficulty": {
           "title": "Cette histoire, tu l'as trouvée comment ?",
           "tooEasy": "Trop facile",
@@ -292,7 +295,6 @@
           "count_one": "{{count}} mot",
           "count_other": "{{count}} mots",
           "struggled": "coincé aujourd’hui",
-          "nextSession": "Prochaine séance",
           "later": "Plus tard",
           "added": "En révision",
           "dueNow": "Aujourd’hui",
@@ -302,8 +304,7 @@
           "notInSrs": "Pas encore"
         },
         "insight": {
-          "title": "Une chose à remarquer",
-          "unavailable": "Klara n’a pas trouvé de motif clair cette fois."
+          "title": "Une chose à remarquer"
         },
         "note": {
           "aria": "Note de Klara"

@@ -35,6 +35,14 @@ MESSAGES: dict[str, dict[str, str]] = {
         "ja": "物語が見つかりません",
         "pt": "História não encontrada",
     },
+    "errors.quiz_unavailable": {
+        "es": "No pudimos preparar las preguntas. Inténtalo de nuevo.",
+        "en": "We couldn't prepare the questions. Try again.",
+        "de": "Wir konnten die Fragen nicht vorbereiten. Versuche es noch einmal.",
+        "fr": "Impossible de préparer les questions. Réessaye.",
+        "ja": "問題を用意できませんでした。もう一度お試しください。",
+        "pt": "Não conseguimos preparar as perguntas. Tenta novamente.",
+    },
     "errors.tts_text_too_long": {
         "es": "Texto demasiado largo (>{max} caracteres)",
         "en": "Text too long (>{max} chars)",

@@ -30,6 +30,7 @@ export default function StoryView() {
   const [active, setActive] = useState<ActivePopover | null>(null);
   const [reviewIds, setReviewIds] = useState<Set<string>>(new Set());
   const [adding, setAdding] = useState<string | null>(null);
+  const [addFailed, setAddFailed] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
 
   // Entries pass { state: { from: <pathname> } }; exits go back there.
@@ -146,6 +147,7 @@ export default function StoryView() {
   async function toggleReview(word: StoryWord) {
     if (reviewIds.has(word.id) || adding === word.id) return;
     setAdding(word.id);
+    setAddFailed(null);
     try {
       await api.addCard(word.id);
       setReviewIds((s) => {
@@ -154,7 +156,7 @@ export default function StoryView() {
         return n;
       });
     } catch {
-      // silent
+      setAddFailed(word.id);
     } finally {
       setAdding(null);
     }
@@ -194,6 +196,7 @@ export default function StoryView() {
         story={story}
         reviewIds={reviewIds}
         adding={adding}
+        addFailed={addFailed}
         scoresBySentence={practice.scoresBySentence}
         onRestart={() => {
           practice.reset();
@@ -202,9 +205,7 @@ export default function StoryView() {
         onNew={() => navigate("/story/new")}
         onHome={() => navigate("/")}
         onToggleReview={toggleReview}
-        onSummaryShown={() => {
-          api.finishStory(story.id).catch(() => {});
-        }}
+        onSummaryShown={() => api.finishStory(story.id)}
         onNextInModule={
           story.module_id
             ? async () => {

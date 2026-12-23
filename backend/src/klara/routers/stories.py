@@ -306,7 +306,13 @@ async def get_story_quiz(
     story = await _load_or_404(db, story_id, user.id, locale)
     words = await _load_words(db, list(story.target_vocab_item_ids or []))
     lemmas = [w.lemma for w in words]
-    items = list(await ensure_quiz_items(db, story, llm, lemmas=lemmas) or [])
+    written = await ensure_quiz_items(db, story, llm, lemmas=lemmas)
+    if written is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=t("errors.quiz_unavailable", locale),
+        )
+    items = list(written)
     prefer = await gender_weakness_order(db, user_id=user.id, vocab_item_ids=[w.id for w in words])
     gender_cloze = build_gender_cloze(
         words, native_language=user.native_language, prefer_order=prefer

@@ -447,8 +447,9 @@ export const api = {
     }),
 
   // --- finish quiz + insight + attempts ---
+  // A minute, because the model may have to write it now.
   getStoryQuiz: (storyId: string) =>
-    request<QuizResponse>(`/stories/${storyId}/quiz`),
+    request<QuizResponse>(`/stories/${storyId}/quiz`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryInsight: (storyId: string) =>
     request<InsightResponse | null>(`/stories/${storyId}/insight`),
@@ -475,6 +476,7 @@ export const api = {
     request<GenderAttemptOut>(`/stories/${storyId}/gender/attempts`, {
       method: "POST",
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     }),
 
   setStoryDifficulty: (storyId: string, value: StoryDifficultyValue) =>
@@ -489,6 +491,7 @@ export const api = {
     request<GenderAttemptOut>("/gender/attempts", {
       method: "POST",
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     }),
 
   getStorySchedule: (storyId: string) =>
