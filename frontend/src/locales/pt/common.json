@@ -90,17 +90,17 @@
     "empty": "Ainda não há percurso para esta língua. Entretanto, gera histórias livres."
   },
   "module": {
-    "back": "Voltar à trilha",
+    "back": "Voltar ao percurso",
     "canDo": "Você vai conseguir",
     "grammarFocus": "Foco gramatical",
     "readStory": "Ler uma história",
     "createStory": "Criar minha própria história",
-    "noLibrary": "Nenhuma história pronta — crie a sua",
+    "noLibrary": "Nenhuma história pronta — cria a tua",
     "yourStories": "Suas histórias deste módulo",
     "storiesDone": "{{count}} de {{total}} histórias concluídas",
     "mastered": "{{count}} de {{total}} palavras dominadas",
     "gender": "der·die·das {{count}} de {{total}}",
-    "claimError": "Não foi possível abrir a história. Tente de novo.",
+    "claimError": "Não foi possível abrir a história. Tenta de novo.",
     "loadError": "Não foi possível carregar o módulo.",
     "storiesError": "Não foi possível carregar as histórias."
   },
@@ -428,8 +428,8 @@
       "note": "As que erraste voltam daqui a pouco; as outras, quando estiverem quase esquecidas. Não há sequência para quebrar — a caixa espera por ti amanhã.",
       "sign": "— K",
       "home": "Voltar a hoje",
-      "unsaved_one": "{{count}} não foi guardada — volta na próxima vez.",
-      "unsaved_other": "{{count}} não foram guardadas — voltam na próxima vez."
+      "unsaved_one": "{{count}} não foi guardada — voltará na próxima vez.",
+      "unsaved_other": "{{count}} não foram guardadas — voltarão na próxima vez."
     }
   },
   "wpop": {
@@ -468,9 +468,11 @@
       "audio_undecodable": "Não foi possível processar o áudio. Tenta novamente.",
       "service_unavailable": "A avaliação de pronúncia não está disponível neste momento.",
       "scoring_failed": "A avaliação falhou do nosso lado. Aguarda um momento e tenta novamente.",
-      "network": "Parece que estás offline. Verifica a tua ligação e tenta novamente.",
+      "network": "Sem ligação à Klara. Verifica a tua rede e tenta novamente.",
       "unknown": "Algo correu mal. Tenta novamente."
-    }
+    },
+    "unscored_one": "Não conseguimos avaliar uma frase.",
+    "unscored_other": "Não conseguimos avaliar {{count}} frases."
   },
   "speak": {
     "gate": {
@@ -863,7 +865,8 @@
         "anotado": "O que a Klara anotou",
         "pie": "A Klara vai afinar isto com o uso. Podes ler e corrigir quando quiseres, em Perfil.",
         "entendido": "Entendido",
-        "corregir": "Corrigir uma resposta"
+        "corregir": "Corrigir uma resposta",
+        "otherAnswers": "Há outras respostas guardadas. Se tentares de novo, estas vão substituí-las."
       },
       "fila": {
         "titulo": "Como aprendes",

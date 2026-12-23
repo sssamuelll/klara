@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import { setLanguage } from "../i18n";
 import { errorText } from "./errorText";
 
-const NETWORK = "Sin conexión. Revisa tu red e inténtalo de nuevo.";
+const NETWORK = "No pudimos conectar con Klara. Revisa tu red e inténtalo de nuevo.";
 const UNKNOWN = "Algo salió mal. Inténtalo de nuevo.";
 
 /** What the screen says when the server answers this. */
@@ -33,7 +33,8 @@ describe("errorText", () => {
     expect(await said(502, '{"detail":"Story generation failed. Please try again."}')).toBe(UNKNOWN);
   });
 
-  it("blames the connection only when the request never came back", async () => {
+  // In the phone it is also what fetch() throws at the proxy's own 502 page, which has no CORS headers.
+  it("without an answer to read, blames neither side for sure", async () => {
     expect(await saidWhenItRejects(new TypeError("Failed to fetch"))).toBe(NETWORK);
     expect(await saidWhenItRejects(new DOMException("signal timed out", "TimeoutError"))).toBe(UNKNOWN);
   });

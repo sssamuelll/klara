@@ -72,6 +72,8 @@ function IcPlay(): JSX.Element {
 interface Props {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
+  /** How many sentences were said and could not be scored. */
+  unscored: number;
   reviewIds: Set<string>;
   adding: string | null;
   /** The word that could not be added to review, until the next try. */
@@ -99,6 +101,7 @@ interface QuizResult {
 export default function StoryFinish({
   story,
   scoresBySentence,
+  unscored,
   reviewIds,
   adding,
   addFailed,
@@ -157,6 +160,7 @@ export default function StoryFinish({
       <Summary
         story={story}
         scoresBySentence={scoresBySentence}
+        unscored={unscored}
         quizResults={quizResults}
         saveFailed={saveFailed}
         onSave={save}
@@ -914,6 +918,7 @@ function DifficultyTap({ story }: { story: Story }): JSX.Element {
 interface SummaryProps {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
+  unscored: number;
   quizResults: QuizResult[];
   saveFailed: boolean;
   onSave: () => void;
@@ -933,6 +938,7 @@ interface SummaryProps {
 function Summary({
   story,
   scoresBySentence,
+  unscored,
   quizResults,
   saveFailed,
   onSave,
@@ -1121,6 +1127,8 @@ function Summary({
               )}
             </p>
           </header>
+
+          {unscored > 0 && <p className="k-error" role="alert">{t("pron.unscored", { count: unscored })}</p>}
 
           {saveFailed && (
             <>

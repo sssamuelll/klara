@@ -468,9 +468,11 @@
       "audio_undecodable": "Impossible de traiter l'audio. Réessaye.",
       "service_unavailable": "L'évaluation de la prononciation n'est pas disponible pour le moment.",
       "scoring_failed": "L'évaluation a échoué de notre côté. Patiente un instant et réessaye.",
-      "network": "Tu sembles hors ligne. Vérifie ta connexion et réessaye.",
+      "network": "Impossible de joindre Klara. Vérifie ta connexion et réessaye.",
       "unknown": "Quelque chose s'est mal passé. Réessaye."
-    }
+    },
+    "unscored_one": "Impossible d'évaluer une phrase.",
+    "unscored_other": "Impossible d'évaluer {{count}} phrases."
   },
   "speak": {
     "gate": {
@@ -521,7 +523,7 @@
       "noSpeech": "Je ne t'ai pas entendu. Réessaye, un peu plus fort.",
       "lowConfidence": "Je ne t'ai pas bien compris. Redis-le, calmement.",
       "thinking": "Je réfléchis en allemand…",
-      "noReply": "J'ai compris, mais je n'ai pas pu répondre. Redis-le-moi."
+      "noReply": "J'ai bien entendu, mais je n'ai pas pu répondre. Redis-le-moi."
     },
     "summary": {
       "kicker": "FIN DE LA CONVERSATION",
@@ -863,7 +865,8 @@
         "anotado": "Ce que Klara a noté",
         "pie": "Klara va affiner ça avec l'usage. Tu peux le relire et le corriger quand tu veux, depuis Profil.",
         "entendido": "Compris",
-        "corregir": "Corriger une réponse"
+        "corregir": "Corriger une réponse",
+        "otherAnswers": "D'autres réponses sont enregistrées. Si tu réessaies, celles-ci les remplaceront."
       },
       "fila": {
         "titulo": "Comment tu apprends",
@@ -1331,6 +1334,6 @@
       "otra": "Une autre leçon"
     },
     "solvedWithHelp": "Bien, avec de l’aide",
-    "noSound": "L’audio ne s’est pas lancé"
+    "noSound": "Audio indisponible"
   }
 }

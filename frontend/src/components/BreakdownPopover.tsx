@@ -24,6 +24,8 @@ interface Props {
   entry: WordBreakdown;
   anchorRect: DOMRect;
   targetLanguage: LanguageCode;
+  /** As in WordPopover. */
+  recording?: boolean;
   onClose: () => void;
 }
 
@@ -31,6 +33,7 @@ export default function BreakdownPopover({
   entry,
   anchorRect,
   targetLanguage,
+  recording,
   onClose,
 }: Props) {
   const { t } = useTranslation();
@@ -73,6 +76,7 @@ export default function BreakdownPopover({
           type="button"
           className="k-rbtn k-rbtn--sm"
           aria-label={t("wpop.audio.aria")}
+          disabled={recording}
           onClick={(e) => {
             e.stopPropagation();
             speak(entry.word, targetLanguage);

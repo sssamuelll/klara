@@ -8,6 +8,8 @@ interface Props {
   word: StoryWord;
   anchorRect: DOMRect;
   targetLanguage: LanguageCode;
+  /** With the microphone open she cannot be made to speak: her voice would end up in the take. */
+  recording?: boolean;
   alreadyAdded?: boolean;
   onClose: () => void;
   onAdded?: (wordId: string) => void;
@@ -112,6 +114,7 @@ export default function WordPopover({
   word,
   anchorRect,
   targetLanguage,
+  recording,
   alreadyAdded,
   onClose,
   onAdded,
@@ -182,6 +185,7 @@ export default function WordPopover({
           type="button"
           className="k-rbtn k-rbtn--sm"
           aria-label={t("wpop.audio.aria")}
+          disabled={recording}
           onClick={(e) => {
             e.stopPropagation();
             speak(word.lemma, targetLanguage);

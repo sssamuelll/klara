@@ -87,7 +87,7 @@
     "startAnyway": "Start here anyway",
     "stories": "{{count}} of {{total}} stories",
     "words": "{{count}} of {{total}} words",
-    "empty": "No path for this language yet. Meanwhile, generate free stories."
+    "empty": "No path for this language yet. Meanwhile, generate stories on any topic."
   },
   "module": {
     "back": "Back to the path",
@@ -468,9 +468,11 @@
       "audio_undecodable": "We couldn't process the audio. Try again.",
       "service_unavailable": "Pronunciation scoring isn't available right now.",
       "scoring_failed": "Scoring failed on our side. Give it a moment and try again.",
-      "network": "You appear to be offline. Check your connection and retry.",
+      "network": "We couldn't reach Klara. Check your connection and try again.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "unscored_one": "We couldn't score one sentence.",
+    "unscored_other": "We couldn't score {{count}} sentences."
   },
   "speak": {
     "gate": {
@@ -679,7 +681,7 @@
         "inviteExpired": "This invitation link has expired.",
         "inviteUsed": "This invitation link has already been used.",
         "inviteRevoked": "This invitation link has been revoked.",
-        "accountExists": "Your account is already created. Log in with your email and password."
+        "accountExists": "Your account has been created. Sign in with your email and password."
       },
       "verifyEmailSent": "We sent you an email to confirm your address."
     },
@@ -863,7 +865,8 @@
         "anotado": "What Klara noted",
         "pie": "Klara will refine this with usage. You can read it and correct it whenever you want, from Profile.",
         "entendido": "Got it",
-        "corregir": "Correct an answer"
+        "corregir": "Correct an answer",
+        "otherAnswers": "Other answers are already saved. If you try again, these will replace them."
       },
       "fila": {
         "titulo": "How you learn",

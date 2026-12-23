@@ -21,7 +21,12 @@ type ActivePopover =
   | { kind: "target"; word: StoryWord; key: string; rect: DOMRect }
   | { kind: "breakdown"; entry: WordBreakdown; key: string; rect: DOMRect };
 
-export default function StoryView() {
+/** One screen per story, so that what the one before was waiting for finds it gone. */
+export default function StoryRoute() {
+  return <StoryView key={useParams().id} />;
+}
+
+function StoryView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -209,6 +214,7 @@ export default function StoryView() {
         adding={adding}
         addFailed={addFailed}
         scoresBySentence={practice.scoresBySentence}
+        unscored={practice.unscored}
         onRestart={() => {
           practice.reset();
           setFinished(false);
@@ -281,6 +287,7 @@ export default function StoryView() {
           word={active.word}
           anchorRect={active.rect}
           targetLanguage={story.target_language}
+          recording={practice.recording}
           alreadyAdded={reviewIds.has(active.word.id)}
           onClose={closePopover}
           onAdded={(id) =>
@@ -297,6 +304,7 @@ export default function StoryView() {
           entry={active.entry}
           anchorRect={active.rect}
           targetLanguage={story.target_language}
+          recording={practice.recording}
           onClose={closePopover}
         />
       )}

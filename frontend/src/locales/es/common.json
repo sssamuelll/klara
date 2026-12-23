@@ -428,8 +428,8 @@
       "note": "Las que fallaste vuelven en un rato; las demás, cuando estén a punto de olvidarse. No hay racha que romper — la caja te espera mañana.",
       "sign": "— K",
       "home": "Volver a hoy",
-      "unsaved_one": "{{count}} no se guardó — vuelve la próxima.",
-      "unsaved_other": "{{count}} no se guardaron — vuelven la próxima."
+      "unsaved_one": "{{count}} no se guardó — volverá la próxima vez.",
+      "unsaved_other": "{{count}} no se guardaron — volverán la próxima vez."
     }
   },
   "wpop": {
@@ -468,9 +468,11 @@
       "audio_undecodable": "No pudimos procesar el audio. Intenta de nuevo.",
       "service_unavailable": "La evaluación de pronunciación no está disponible ahora.",
       "scoring_failed": "La evaluación falló de nuestro lado. Espera un momento e inténtalo de nuevo.",
-      "network": "Sin conexión. Revisa tu red e inténtalo de nuevo.",
+      "network": "No pudimos conectar con Klara. Revisa tu red e inténtalo de nuevo.",
       "unknown": "Algo salió mal. Inténtalo de nuevo."
-    }
+    },
+    "unscored_one": "No pudimos evaluar una frase.",
+    "unscored_other": "No pudimos evaluar {{count}} frases."
   },
   "speak": {
     "gate": {
@@ -863,7 +865,8 @@
         "anotado": "Lo que Klara anotó",
         "pie": "Klara va a afinar esto con el uso. Puedes leerlo y corregirlo cuando quieras, desde Perfil.",
         "entendido": "Entendido",
-        "corregir": "Corregir una respuesta"
+        "corregir": "Corregir una respuesta",
+        "otherAnswers": "Hay otras respuestas guardadas. Si reintentas, se reemplazan por estas."
       },
       "fila": {
         "titulo": "Cómo aprendes",

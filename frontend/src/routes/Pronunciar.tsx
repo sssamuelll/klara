@@ -97,9 +97,9 @@ export default function Pronunciar(): JSX.Element | null {
   type SendState = "idle" | "sending" | "ok" | "failed";
   const [sendState, setSendState] = useState<SendState>("idle");
   const [rescheduled, setRescheduled] = useState<RescheduledCard[]>([]);
-  // Se marca al CONFIRMAR éxito (no al disparar): un fallo deja reintentar en vez
-  // de perder la reprogramación en silencio (spec §4.4).
-  const sessionSubmittedRef = useRef(false);
+  // Las frases de esta ronda que ya están enviadas. Se apuntan al CONFIRMAR éxito (no al disparar): un fallo
+  // deja reintentar en vez de perder la reprogramación en silencio (spec §4.4).
+  const sentRef = useRef(new Set<number>());
 
   // EstudiarView consumes StorySentence; map once.
   const sentences = useMemo(() => items.map(toStorySentence), [items]);
@@ -140,6 +140,8 @@ export default function Pronunciar(): JSX.Element | null {
   );
 
   const submitSession = useCallback(() => {
+    const sent = sentRef.current;
+    const idxs: number[] = [];
     const reviews: PronunciationReviewIn[] = [];
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
@@ -147,7 +149,8 @@ export default function Pronunciar(): JSX.Element | null {
       // Salta items sin carta, sin score, o con score vacío ({}) — este
       // último pasaría `!scores` pero no es una respuesta real (alineado con
       // tallySummary, que exige Object.keys(scores).length > 0).
-      if (!it.cardId || !scores || Object.keys(scores).length === 0) continue;
+      if (!it.cardId || !scores || Object.keys(scores).length === 0 || sent.has(i)) continue;
+      idxs.push(i);
       reviews.push({
         cardId: it.cardId,
         focusText: it.focusText,
@@ -155,33 +158,37 @@ export default function Pronunciar(): JSX.Element | null {
         wordBands: scores,
       });
     }
-    if (reviews.length === 0) {
-      sessionSubmittedRef.current = true;
-      setRescheduled([]);
-      setSendState("ok");
-      return;
-    }
+    if (reviews.length === 0) return;
     setSendState("sending");
     api
       .submitPronunciationReviews(reviews)
       .then((res) => {
-        sessionSubmittedRef.current = true; // marca al confirmar
-        setRescheduled(res.rescheduled);
+        if (sent !== sentRef.current) return; // another round by now
+        for (const i of idxs) sent.add(i);
+        setRescheduled((r) => [...r, ...res.rescheduled]);
         setSendState("ok");
       })
       .catch(() => {
-        // ref sigue en false → el botón «Reintentar» del bloque `failed` del
+        // Nada queda apuntado → el botón «Reintentar» del bloque `failed` del
         // resumen re-invoca este mismo submitSession sin duplicar ni rehacer
         // la sesión (spec §4.4: "ofrecer reintento").
-        setSendState("failed");
+        if (sent === sentRef.current) setSendState("failed");
       });
   }, [items, sentences, practice.scoresBySentence]);
 
+  // With the summary already open, a late score goes out too: that of a sentence left while it was being scored.
   useEffect(() => {
-    if (phase === "summary" && !sessionSubmittedRef.current && sendState === "idle") {
-      submitSession();
-    }
+    if (phase === "summary" && (sendState === "idle" || sendState === "ok")) submitSession();
   }, [phase, sendState, submitSession]);
+
+  /** To the first screen with nothing left of this round: no open microphone, no voice, no scores on their way. */
+  const toSetup = () => {
+    practice.reset();
+    sentRef.current = new Set();
+    setSendState("idle");
+    setRescheduled([]);
+    setPhase("setup");
+  };
 
   const titulo = t("practice.segment.pron.title");
 
@@ -257,13 +264,7 @@ export default function Pronunciar(): JSX.Element | null {
             <button
               type="button"
               className="k-btn k-btn--lg k-btn--block"
-              onClick={() => {
-                sessionSubmittedRef.current = false;
-                setSendState("idle");
-                setRescheduled([]);
-                practice.reset();
-                setPhase("session");
-              }}
+              onClick={() => setPhase("session")}
             >
               {t("practice.setup.start")}{" "}
               <span className="k-btn__arrow" aria-hidden="true">→</span>
@@ -306,7 +307,11 @@ export default function Pronunciar(): JSX.Element | null {
             </p>
           </header>
 
-          {sendState === "ok" && rescheduled.length > 0 && (
+          {practice.unscored > 0 && (
+            <p className="k-error" role="alert">{t("pron.unscored", { count: practice.unscored })}</p>
+          )}
+
+          {rescheduled.length > 0 && (
             <>
               <p className="k-cap">
                 {t("practice.summary.returns.title")}
@@ -330,11 +335,10 @@ export default function Pronunciar(): JSX.Element | null {
             </>
           )}
 
-          {/* En fallo NO fabricamos intervalos (spec §4.4): ocultamos la sección de
-              próximos repasos y ofrecemos reintentar el MISMO POST. submitSession
-              es idempotente desde aquí porque sessionSubmittedRef sigue en false
-              (solo se marca al confirmar éxito), así que reintentar no duplica ni
-              rehace la sesión — a diferencia de «Otra ronda». */}
+          {/* En fallo NO fabricamos intervalos (spec §4.4): arriba solo salen los
+              confirmados, y ofrecemos reintentar. submitSession manda lo que falta
+              por confirmar, así que reintentar no duplica ni rehace la sesión — a
+              diferencia de «Otra ronda». */}
           {sendState === "failed" && (
             <>
               <p className="k-error" role="alert">{t("practice.summary.send.failed")}</p>
@@ -351,13 +355,7 @@ export default function Pronunciar(): JSX.Element | null {
             <button
               type="button"
               className="k-btn k-btn--ghost k-btn--block"
-              onClick={() => {
-                sessionSubmittedRef.current = false;
-                setSendState("idle");
-                setRescheduled([]);
-                practice.reset();
-                setPhase("setup");
-              }}
+              onClick={toSetup}
             >
               {t("practice.summary.again")}
             </button>
@@ -377,7 +375,7 @@ export default function Pronunciar(): JSX.Element | null {
       {current && (
         <EstudiarView
           storyTitle={titulo}
-          onExit={() => setPhase("setup")}
+          onExit={toSetup}
           sentence={current}
           index={practice.currentIndex}
           total={total}
