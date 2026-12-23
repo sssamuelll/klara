@@ -308,8 +308,9 @@ export function useSentencePractice({
   );
 
   const startRecording = useCallback(async () => {
-    // Ignore if we're already recording or no sentence yet.
-    if (startingRef.current || recordingIndex !== null || !current) return;
+    // Ignore if we're already recording or no sentence yet, or if this one still waits for its score: the older
+    // take could land last and pass for the new one.
+    if (startingRef.current || recordingIndex !== null || evaluatingIndex === currentIndex || !current) return;
     startingRef.current = true;
     const epoch = epochRef.current;
     try {
@@ -371,7 +372,7 @@ export function useSentencePractice({
     } finally {
       startingRef.current = false;
     }
-  }, [clearFeedback, current, currentIndex, recordingIndex, targetLanguage, teardownStream]);
+  }, [clearFeedback, current, currentIndex, evaluatingIndex, recordingIndex, targetLanguage, teardownStream]);
 
   const stopRecording = useCallback(async () => {
     const rec = recorderRef.current;
@@ -446,8 +447,8 @@ export function useSentencePractice({
     } catch (e) {
       setFailedTake({ index: idxAtStart, error: e as PronunciationError });
     } finally {
-      setEvaluatingIndex(null);
-      setLiveBands({});
+      // Only its own: by now another sentence may be waiting for its score.
+      setEvaluatingIndex((cur) => (cur === idxAtStart ? null : cur));
     }
   }, [fetchAndStoreDiagnosis, fetchAndStoreHints, persistTargets, recordingIndex, sentences, targetLanguage]);
 
@@ -475,22 +476,19 @@ export function useSentencePractice({
   }, [recordingIndex, micAnalyser, stopRecording]);
 
   const goNext = useCallback(() => {
-    if (currentIndex >= total - 1) {
-      stop();
-      onFinish();
-      return;
-    }
+    const last = currentIndex >= total - 1;
+    // The round is sent when it ends: a score that arrives later would be left out.
+    if (last && evaluatingIndex === currentIndex) return;
     stop();
     cancelRecording();
-    setEvaluatingIndex(null);
-    setCurrentIndex((i) => i + 1);
-  }, [cancelRecording, currentIndex, onFinish, total]);
+    if (last) onFinish();
+    else setCurrentIndex((i) => i + 1);
+  }, [cancelRecording, currentIndex, evaluatingIndex, onFinish, total]);
 
   const goPrev = useCallback(() => {
     if (currentIndex <= 0) return;
     stop();
     cancelRecording();
-    setEvaluatingIndex(null);
     setCurrentIndex((i) => i - 1);
   }, [cancelRecording, currentIndex]);
 

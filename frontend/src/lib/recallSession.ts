@@ -19,6 +19,7 @@ export interface RecallState {
 export type RecallAction =
   | { type: "loaded"; cards: CardOut[] }
   | { type: "failed" }
+  | { type: "retry" }
   | { type: "flip" }
   | { type: "rate"; rating: ReviewRating }
   | { type: "rateFailed" };
@@ -43,6 +44,8 @@ export function recallReducer(state: RecallState, action: RecallAction): RecallS
       };
     case "failed":
       return { ...state, phase: "failed" };
+    case "retry":
+      return initialRecallState;
     case "flip":
       return state.phase === "prompt" ? { ...state, phase: "revealed" } : state;
     case "rateFailed":

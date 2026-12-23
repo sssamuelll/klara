@@ -568,6 +568,7 @@ export const api = {
     request<SpeakFinishResponse>("/speak/finish", {
       method: "POST",
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     }),
 
   // --- el taller (F0) ---

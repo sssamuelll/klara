@@ -370,7 +370,8 @@
         "retry": "Reintentar"
       },
       "again": "Otra ronda",
-      "home": "Volver al inicio"
+      "home": "Volver al inicio",
+      "title_zero": "Ninguna frase, esta vez."
     },
     "segment": {
       "title": "¿Qué repasas?",
@@ -423,9 +424,10 @@
       "again": "vuelven pronto",
       "rest": "descansan",
       "note": "Las que fallaste vuelven en un rato; las demás, cuando estén a punto de olvidarse. No hay racha que romper — la caja te espera mañana.",
-      "unsaved": "{{count}} no se guardaron — vuelven la próxima.",
       "sign": "— K",
-      "home": "Volver a hoy"
+      "home": "Volver a hoy",
+      "unsaved_one": "{{count}} no se guardó — vuelve la próxima.",
+      "unsaved_other": "{{count}} no se guardaron — vuelven la próxima."
     }
   },
   "wpop": {
@@ -516,7 +518,8 @@
       "speaking": "Klara te responde…",
       "noSpeech": "No te he oído. Prueba otra vez, un poco más fuerte.",
       "lowConfidence": "No te he entendido bien. Dilo otra vez, con calma.",
-      "thinking": "Pienso en alemán…"
+      "thinking": "Pienso en alemán…",
+      "noReply": "Te he oído, pero no he podido responder. Dímelo otra vez."
     },
     "summary": {
       "kicker": "FIN DE LA CHARLA",

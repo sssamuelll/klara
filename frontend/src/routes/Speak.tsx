@@ -326,7 +326,15 @@ export default function Speak() {
     };
   }, [releaseRecording]);
 
-  useEffect(() => onAppPause(releaseRecording), [releaseRecording]);
+  useEffect(
+    () =>
+      onAppPause(() => {
+        releaseRecording();
+        // Coming back to «Te escucho…» with the mic closed would be a lie.
+        if (stateRef.current === "listening") setState("idle");
+      }),
+    [releaseRecording, setState],
+  );
 
   // The column is the conversation — keep its tail in view as it grows.
   useEffect(() => {
@@ -361,11 +369,7 @@ export default function Speak() {
         // Only the owner of "thinking" may move the machine: if ✕ Terminar
         // already aborted us and set "summary", this rejection is stale.
         if (unmountedRef.current || stateRef.current !== "thinking") return;
-        const perr: PronunciationError =
-          e instanceof DOMException && (e.name === "AbortError" || e.name === "TimeoutError")
-            ? { kind: "network" }
-            : classifyScoreError(e);
-        setHint(t(`pron.error.${perr.kind}`));
+        setHint(t(`pron.error.${classifyScoreError(e).kind}`));
         setState("idle");
         return;
       } finally {
@@ -444,11 +448,16 @@ export default function Speak() {
         speak(reply.target, targetLanguage, {
           // Conversational reply: latency beats narration polish here.
           mode: "realtime",
-          // Transition ONLY if we still own the state — an interruption
-          // (mic tap, model-play button) means someone else moved it.
-          onDone: () => setState((s) => (s === "speaking" ? "idle" : s)),
+          onDone: (reason) => {
+            if (reason === "error") setHint(t("sesion.noSound"));
+            // Transition ONLY if we still own the state — an interruption
+            // (mic tap, model-play button) means someone else moved it.
+            setState((s) => (s === "speaking" ? "idle" : s));
+          },
         });
       } else {
+        // The turn was heard and noted, but the model that answers failed.
+        if (!reply) setHint(t("speak.hint.noReply"));
         setState("idle");
       }
     },
@@ -544,6 +553,25 @@ export default function Speak() {
     [startListening],
   );
 
+  /** Safe to repeat: the server adds each word to Práctica only once. */
+  const saveWords = useCallback(() => {
+    if (!focus) return;
+    setFinish(null);
+    api
+      .speakFinish({
+        language: targetLanguage,
+        focusSound: focus.sound,
+        clearCount: statsRef.current.clear,
+        totalCount: statsRef.current.total,
+        // The most the server takes. A chat left open for longer was refused with all its words.
+        durationSeconds: Math.min(7200, Math.round((Date.now() - sessionStartRef.current) / 1000)),
+        words: [...struggledRef.current.values()].slice(0, 100),
+        sessionId: sessionIdRef.current,
+      })
+      .then((r) => setFinish({ status: "saved", added: r.added, skipped: r.skipped }))
+      .catch(() => setFinish({ status: "failed" }));
+  }, [focus, targetLanguage]);
+
   const endSession = useCallback(() => {
     releaseRecording();
     stopTTS();
@@ -551,24 +579,9 @@ export default function Speak() {
     setState("summary");
     if (finishFiredRef.current || demoActive || !focus) return;
     finishFiredRef.current = true;
-    const words = [...struggledRef.current.values()].slice(0, 8);
-    if (words.length === 0) {
-      setFinish({ status: "saved", added: 0, skipped: 0 });
-      return;
-    }
-    api
-      .speakFinish({
-        language: targetLanguage,
-        focusSound: focus.sound,
-        clearCount: statsRef.current.clear,
-        totalCount: statsRef.current.total,
-        durationSeconds: Math.round((Date.now() - sessionStartRef.current) / 1000),
-        words,
-        sessionId: sessionIdRef.current,
-      })
-      .then((r) => setFinish({ status: "saved", added: r.added, skipped: r.skipped }))
-      .catch(() => setFinish({ status: "failed" }));
-  }, [demoActive, focus, releaseRecording, setState, targetLanguage]);
+    if (struggledRef.current.size === 0) setFinish({ status: "saved", added: 0, skipped: 0 });
+    else saveWords();
+  }, [demoActive, focus, releaseRecording, saveWords, setState]);
 
   const startOver = useCallback(() => {
     setTurns(
@@ -669,7 +682,10 @@ export default function Speak() {
               <em>{focus.sound}</em>
               {t("speak.summary.titlePost")}
             </h1>
-            <p className="k-hero__dek">{t("speak.summary.dek", { minutes, sound: focus.sound })}</p>
+            {/* It promises that the words come back in Práctica. */}
+            {saved?.status !== "failed" && (
+              <p className="k-hero__dek">{t("speak.summary.dek", { minutes, sound: focus.sound })}</p>
+            )}
             <p className="k-hero__meta">
               <strong>
                 {stats.clear}/{stats.total}
@@ -706,7 +722,10 @@ export default function Speak() {
 
           {saved?.status === "failed" && (
             <p className="k-error" role="alert">
-              {t("speak.summary.saveFailed")}
+              {t("speak.summary.saveFailed")}{" "}
+              <button type="button" className="k-btn k-btn--text" onClick={saveWords}>
+                {t("practice.summary.send.retry")}
+              </button>
             </p>
           )}
           {saved?.status === "saved" && saved.skipped > 0 && (
@@ -716,7 +735,8 @@ export default function Speak() {
 
         <div className="k-dock">
           <div className="k-wrap">
-            <button type="button" className="k-btn k-btn--block" onClick={startOver}>
+            {/* Another chat empties the words: not while these are on their way. */}
+            <button type="button" className="k-btn k-btn--block" onClick={startOver} disabled={!saved}>
               {t("speak.summary.again")}{" "}
               <span className="k-btn__arrow" aria-hidden="true">
                 →
@@ -831,11 +851,15 @@ export default function Speak() {
                         className="k-rbtn k-rbtn--sm"
                         aria-label={t("speak.note.playAria")}
                         disabled={state === "listening" || state === "thinking"}
-                        onClick={() =>
+                        onClick={() => {
+                          setHint(null);
                           speak(turn.note!.modelSentence ?? turn.note!.word, targetLanguage, {
                             mode: "realtime",
-                          })
-                        }
+                            onDone: (reason) => {
+                              if (reason === "error") setHint(t("sesion.noSound"));
+                            },
+                          });
+                        }}
                       >
                         <IcPlay />
                       </button>
@@ -902,6 +926,7 @@ export default function Speak() {
             className="k-rbtn k-rbtn--rec k-rbtn--ink k-rbtn--lg"
             data-on={state === "listening"}
             aria-pressed={state === "listening"}
+            aria-disabled={state === "thinking" || undefined}
             onClick={onMic}
             aria-label={t("speak.controls.micAria")}
           >

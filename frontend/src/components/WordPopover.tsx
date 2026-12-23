@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageCode, StoryWord } from "../api/types";
 import { api } from "../api/client";
-import { speak } from "../lib/tts";
+import { speak, useUnheard } from "../lib/tts";
 
 interface Props {
   word: StoryWord;
@@ -120,7 +120,8 @@ export default function WordPopover({
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(!!alreadyAdded);
   const [failed, setFailed] = useState(false);
-  const { ref, abajo, desborda, style } = useAnclaje(anchorRect, failed);
+  const unheard = useUnheard(word.lemma);
+  const { ref, abajo, desborda, style } = useAnclaje(anchorRect, `${failed} ${unheard}`);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -203,6 +204,7 @@ export default function WordPopover({
         <p className="k-cap">{t("wpop.freq", { rank: word.frequency_rank })}</p>
       )}
 
+      {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
       {failed && <p className="k-error" role="alert">{t("story.end.words.addFailed")}</p>}
 
       <div className="k-card__foot">

@@ -514,6 +514,18 @@ async def test_finish_skips_word_without_model_sentence(
 
 
 @pytest.mark.asyncio
+async def test_finish_takes_every_word_of_a_long_chat(client, app_settings, seed_invite):
+    """The summary promises each noted word a place in Practice, however many there were."""
+    cookie = await _register_and_login(client, app_settings, seed_invite)
+    noted = [{"word": f"wort{i}", "gloss": None, "modelSentence": None} for i in range(12)]
+    r = await client.post(
+        "/api/v1/speak/finish", headers={"Cookie": cookie}, json=_finish_payload(words=noted)
+    )
+    assert r.status_code == 200, r.text
+    assert r.json() == {"added": 0, "skipped": 12}
+
+
+@pytest.mark.asyncio
 async def test_finish_never_overwrites_existing_vocab(
     client, app_settings, seed_invite, db_session, clean_vocab
 ):

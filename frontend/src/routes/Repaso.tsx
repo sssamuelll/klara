@@ -12,7 +12,7 @@
  * es de esta pantalla.
  */
 
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -20,7 +20,7 @@ import { api } from "../api/client";
 import type { ReviewRating } from "../api/types";
 import SessTop from "../components/SessTop";
 import { tap } from "../lib/native";
-import { speak } from "../lib/tts";
+import { speak, useUnheard } from "../lib/tts";
 import { formatInterval } from "../lib/srsProjection";
 import { initialRecallState, recallReducer, restedCount } from "../lib/recallSession";
 
@@ -44,6 +44,7 @@ export default function Repaso(): JSX.Element {
   const navigate = useNavigate();
   const location = useLocation();
   const [state, dispatch] = useReducer(recallReducer, initialRecallState);
+  const [attempt, setAttempt] = useState(0);
   const shownAt = useRef<number>(0);
 
   // Igual que Story: quien entra pasa { state: { from } } y la salida vuelve ahí.
@@ -63,7 +64,7 @@ export default function Repaso(): JSX.Element {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
 
   // Reset the per-card timer whenever a new card comes on screen.
   useEffect(() => {
@@ -71,6 +72,7 @@ export default function Repaso(): JSX.Element {
   }, [state.idx, state.phase]);
 
   const card = state.cards[state.idx];
+  const unheard = useUnheard(card?.lemma);
 
   const rate = useCallback(
     (rating: ReviewRating) => {
@@ -116,7 +118,19 @@ export default function Repaso(): JSX.Element {
         <SessTop titulo={t("recall.title")} right="" onExit={salir} />
         <div className="k-fill">
           {failed ? (
-            <p className="k-error" role="alert">{t("recall.failed")}</p>
+            <p className="k-error" role="alert">
+              {t("recall.failed")}{" "}
+              <button
+                type="button"
+                className="k-btn k-btn--text"
+                onClick={() => {
+                  dispatch({ type: "retry" });
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                {t("hoy.reintentar")}
+              </button>
+            </p>
           ) : (
             <p className="k-note">{t("recall.empty")}</p>
           )}
@@ -249,9 +263,19 @@ export default function Repaso(): JSX.Element {
       <div className="k-dock">
         <div className="k-dock__status">
           <p className="k-cap k-cap--center">
-            {t(revealed ? "recall.rateHint" : "recall.flipHint")}
+            {unheard ? (
+              <span role="status">{t("sesion.noSound")}</span>
+            ) : (
+              t(revealed ? "recall.rateHint" : "recall.flipHint")
+            )}
           </p>
         </div>
+        {/* Here and not only at the end: whoever leaves half way has to know too. */}
+        {state.failedCount > 0 && (
+          <p className="k-error" role="alert">
+            {t("recall.done.unsaved", { count: state.failedCount })}
+          </p>
+        )}
         <div className="k-wrap">
           {revealed ? (
             RATINGS.map((r) => (

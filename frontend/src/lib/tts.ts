@@ -8,12 +8,14 @@ export interface TTSState {
   playing: boolean;
   progress: number;
   duration: number;
+  /** What Klara was last asked to say and could not, by any means. */
+  unheard: string | null;
 }
 
 type Listener = (state: TTSState) => void;
 
 const listeners = new Set<Listener>();
-let state: TTSState = { text: null, playing: false, progress: 0, duration: 0 };
+let state: TTSState = { text: null, playing: false, progress: 0, duration: 0, unheard: null };
 let audio: HTMLAudioElement | null = null;
 let activeLocale: string = "de-DE";
 
@@ -117,6 +119,11 @@ function settleDone(reason: TTSDoneReason): void {
   queueMicrotask(() => cb(reason));
 }
 
+function fail(text: string): void {
+  set({ text: null, playing: false, progress: 0, duration: 0, unheard: text });
+  settleDone("error");
+}
+
 export function getTTSState(): TTSState {
   return state;
 }
@@ -132,6 +139,14 @@ export function useTTS(): TTSState {
   const [s, setS] = useState<TTSState>(getTTSState);
   useEffect(() => subscribeTTS(setS), []);
   return s;
+}
+
+/** Whether `text` was asked for on this screen and never sounded. The button that asks for it says so; without
+ *  that, a tap with no sound looks like a dead button. */
+export function useUnheard(text: string | undefined): boolean {
+  const [unheard, setUnheard] = useState<string | null>(null);
+  useEffect(() => subscribeTTS((s) => setUnheard(s.unheard)), []);
+  return unheard !== null && unheard === text;
 }
 
 // ---- gesture-unlocked persistent element ----------------------------------
@@ -238,7 +253,7 @@ export function speak(
       // Never played → outright load failure: give Web Speech one shot (it
       // settles). Mid-stream failure → settle as error; restarting the whole
       // reply from zero in a different voice is worse than stopping.
-      if (started) settleDone("error");
+      if (started) fail(text);
       else tryFallback();
     },
     { signal: sig },
@@ -256,13 +271,12 @@ export function speak(
   a.addEventListener(
     "play",
     () => {
-      if (audio === a) {
-        started = true;
-        set({ playing: true });
-      }
+      if (audio === a) set({ playing: true });
     },
     { signal: sig },
   );
+  // Not `play`: a browser sends that one when it is asked to play, before the download, also when that fails.
+  a.addEventListener("playing", () => { started = true; }, { signal: sig });
   audio = a;
   set({ text, playing: false, progress: 0, duration: 0 });
   // Un archivo del catálogo suena por el mismo elemento y con el mismo respaldo
@@ -312,13 +326,13 @@ export function stop(): void {
   if (typeof window !== "undefined" && window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }
-  set({ text: null, playing: false, progress: 0, duration: 0 });
+  set({ text: null, playing: false, progress: 0, duration: 0, unheard: null });
   settleDone("interrupted");
 }
 
 function fallbackWebSpeech(text: string, locale: string, gen: number): void {
   if (typeof window === "undefined" || !window.speechSynthesis) {
-    settleDone("error");
+    fail(text);
     return;
   }
   const utter = new SpeechSynthesisUtterance(text);
@@ -338,7 +352,7 @@ function fallbackWebSpeech(text: string, locale: string, gen: number): void {
     if (gen === generation) settleDone("ended");
   };
   utter.onerror = () => {
-    if (gen === generation) settleDone("error");
+    if (gen === generation) fail(text);
   };
   window.speechSynthesis.speak(utter);
 }

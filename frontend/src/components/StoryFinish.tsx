@@ -53,7 +53,7 @@ import {
   quizSessionReducer,
 } from "../lib/quizSession";
 import { micLevelKey } from "../lib/silenceDetector";
-import { speak, stop as stopTTS } from "../lib/tts";
+import { speak, stop as stopTTS, useUnheard } from "../lib/tts";
 import { useMicScorer, useMicTake } from "../lib/useMicScorer";
 
 type PronScores = Record<number, ScoreBand>;
@@ -673,6 +673,7 @@ export function ShadowQuestion({
 }: ShadowProps): JSX.Element {
   const { t } = useTranslation();
   const [played, setPlayed] = useState(false);
+  const unheard = useUnheard(q.sentence);
   const scorer = useMicScorer(q.sentence, story.target_language);
 
   // Compute tokenized rendering with per-token scoring
@@ -761,6 +762,7 @@ export function ShadowQuestion({
               : t("story.finish.quiz.shadow.listenFirst")}
           </p>
         )}
+        {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
         {scorer.error && (
           <p className="k-error" role="alert">
             {t(`pron.error.${scorer.error.kind}`)}

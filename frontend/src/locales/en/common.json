@@ -370,7 +370,8 @@
         "retry": "Retry"
       },
       "again": "Another round",
-      "home": "Back home"
+      "home": "Back home",
+      "title_zero": "No lines, this time."
     },
     "segment": {
       "title": "What do you review?",
@@ -423,9 +424,10 @@
       "again": "coming back soon",
       "rest": "resting",
       "note": "The ones you missed come back shortly; the rest, right before you'd forget them. No streak to break — the box will be here tomorrow.",
-      "unsaved": "{{count}} didn't save — they'll come back next time.",
       "sign": "— K",
-      "home": "Back to today"
+      "home": "Back to today",
+      "unsaved_one": "{{count}} didn't save — it'll come back next time.",
+      "unsaved_other": "{{count}} didn't save — they'll come back next time."
     }
   },
   "wpop": {
@@ -516,7 +518,8 @@
       "speaking": "Klara is answering…",
       "noSpeech": "I didn't hear you. Try again, a little louder.",
       "lowConfidence": "I didn't quite get you. Say it again, calmly.",
-      "thinking": "Thinking in German…"
+      "thinking": "Thinking in German…",
+      "noReply": "I heard you, but I couldn't reply. Say it again."
     },
     "summary": {
       "kicker": "END OF THE CHAT",

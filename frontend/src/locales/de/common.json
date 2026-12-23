@@ -370,7 +370,8 @@
         "retry": "Erneut versuchen"
       },
       "again": "Noch eine Runde",
-      "home": "Zurück zum Start"
+      "home": "Zurück zum Start",
+      "title_zero": "Diesmal kein Satz."
     },
     "segment": {
       "title": "Was wiederholst du?",
@@ -423,9 +424,10 @@
       "again": "kommen bald zurück",
       "rest": "ruhen",
       "note": "Die, die du verfehlt hast, kommen bald zurück; die anderen, kurz bevor du sie vergisst. Keine Serie, die man brechen könnte — die Box wartet morgen auf dich.",
-      "unsaved": "{{count}} wurden nicht gespeichert — sie kommen beim nächsten Mal zurück.",
       "sign": "— K",
-      "home": "Zurück zu heute"
+      "home": "Zurück zu heute",
+      "unsaved_one": "{{count}} wurde nicht gespeichert — sie kommt beim nächsten Mal zurück.",
+      "unsaved_other": "{{count}} wurden nicht gespeichert — sie kommen beim nächsten Mal zurück."
     }
   },
   "wpop": {
@@ -516,7 +518,8 @@
       "speaking": "Klara antwortet…",
       "noSpeech": "Ich habe dich nicht gehört. Versuch es noch einmal, etwas lauter.",
       "lowConfidence": "Ich habe dich nicht ganz verstanden. Sag es noch einmal, in Ruhe.",
-      "thinking": "Ich denke auf Deutsch…"
+      "thinking": "Ich denke auf Deutsch…",
+      "noReply": "Ich habe dich gehört, konnte aber nicht antworten. Sag es noch einmal."
     },
     "summary": {
       "kicker": "ENDE DES GESPRÄCHS",

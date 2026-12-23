@@ -370,7 +370,8 @@
         "retry": "Réessayer"
       },
       "again": "Un autre tour",
-      "home": "Retour à l’accueil"
+      "home": "Retour à l’accueil",
+      "title_zero": "Aucune phrase, cette fois."
     },
     "segment": {
       "title": "Que révises-tu ?",
@@ -423,9 +424,10 @@
       "again": "reviennent bientôt",
       "rest": "se reposent",
       "note": "Celles que tu as ratées reviennent bientôt ; les autres, juste avant que tu les oublies. Pas de série à casser — la boîte t'attend demain.",
-      "unsaved": "{{count}} n'ont pas été enregistrées — elles reviendront la prochaine fois.",
       "sign": "— K",
-      "home": "Retour à aujourd'hui"
+      "home": "Retour à aujourd'hui",
+      "unsaved_one": "{{count}} n'a pas été enregistrée — elle reviendra la prochaine fois.",
+      "unsaved_other": "{{count}} n'ont pas été enregistrées — elles reviendront la prochaine fois."
     }
   },
   "wpop": {
@@ -516,7 +518,8 @@
       "speaking": "Klara te répond…",
       "noSpeech": "Je ne t'ai pas entendu. Réessaye, un peu plus fort.",
       "lowConfidence": "Je ne t'ai pas bien compris. Redis-le, calmement.",
-      "thinking": "Je réfléchis en allemand…"
+      "thinking": "Je réfléchis en allemand…",
+      "noReply": "J'ai compris, mais je n'ai pas pu répondre. Redis-le-moi."
     },
     "summary": {
       "kicker": "FIN DE LA CONVERSATION",

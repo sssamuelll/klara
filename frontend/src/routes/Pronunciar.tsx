@@ -30,9 +30,9 @@ import {
   loadPracticeQueue,
   countByReason,
   type PracticeItem,
-  type PracticeQueue,
 } from "../lib/practiceQueue";
 import { humanizeNextReview } from "../lib/srsTime";
+import { useCarga } from "../lib/useCarga";
 import { useSentencePractice, type PronScores } from "../lib/useSentencePractice";
 
 type Phase = "setup" | "session" | "summary";
@@ -85,21 +85,7 @@ export default function Pronunciar(): JSX.Element | null {
   const salir = useCallback(() => navigate(exitTo), [navigate, exitTo]);
 
   // Queue is fetched once on mount; stable for the lifetime of the screen.
-  const [queue, setQueue] = useState<PracticeQueue | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    loadPracticeQueue()
-      .then((q) => {
-        if (alive) setQueue(q);
-      })
-      .catch(() => {
-        if (alive) setLoadFailed(true);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const { datos: queue, fallo: loadFailed, reintentar } = useCarga(loadPracticeQueue, []);
 
   const items = useMemo(() => queue?.items ?? [], [queue]);
   const total = items.length;
@@ -208,7 +194,12 @@ export default function Pronunciar(): JSX.Element | null {
           {queue === null && !loadFailed ? (
             <span className="k-spinner" role="status" aria-label={t("practice.loading.wait")} />
           ) : loadFailed ? (
-            <p className="k-error" role="alert">{t("practice.loading.error")}</p>
+            <p className="k-error" role="alert">
+              {t("practice.loading.error")}{" "}
+              <button type="button" className="k-btn k-btn--text" onClick={reintentar}>
+                {t("practice.summary.send.retry")}
+              </button>
+            </p>
           ) : (
             <p className="k-note">{t("practice.loading.empty")}</p>
           )}
@@ -292,7 +283,7 @@ export default function Pronunciar(): JSX.Element | null {
 
   // ---- RESUMEN ------------------------------------------------------------
   if (phase === "summary") {
-    const { clear, mid, revisit } = tallySummary(items, sentences, practice.scoresBySentence);
+    const { clear, mid, revisit, answered } = tallySummary(items, sentences, practice.scoresBySentence);
     // Glosa local por palabra-foco (reusa focusTx del item; el contrato del backend
     // NO devuelve traducción — spec §4.3 "contrato mínimo").
     const txByFocus: Record<string, string> = {};
@@ -304,7 +295,7 @@ export default function Pronunciar(): JSX.Element | null {
         <div className="k-fill">
           <header className="k-hero k-hero--quiet">
             <span className="k-hero__tag">{t("practice.summary.kicker")}</span>
-            <h1 className="k-hero__title">{t("practice.summary.title", { count: total })}</h1>
+            <h1 className="k-hero__title">{t("practice.summary.title", { count: answered })}</h1>
             <p className="k-hero__dek">{t("practice.summary.dek")}</p>
             <p className="k-hero__meta">
               <strong>{clear}</strong> {t("practice.summary.stat.clear")}

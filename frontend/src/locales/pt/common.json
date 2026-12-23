@@ -370,7 +370,8 @@
         "retry": "Tentar de novo"
       },
       "again": "Outra ronda",
-      "home": "Voltar ao início"
+      "home": "Voltar ao início",
+      "title_zero": "Nenhuma frase, desta vez."
     },
     "segment": {
       "title": "O que revês?",
@@ -423,9 +424,10 @@
       "again": "voltam em breve",
       "rest": "descansam",
       "note": "As que erraste voltam daqui a pouco; as outras, quando estiverem quase esquecidas. Não há sequência para quebrar — a caixa espera por ti amanhã.",
-      "unsaved": "{{count}} não foram guardadas — voltam na próxima vez.",
       "sign": "— K",
-      "home": "Voltar a hoje"
+      "home": "Voltar a hoje",
+      "unsaved_one": "{{count}} não foi guardada — volta na próxima vez.",
+      "unsaved_other": "{{count}} não foram guardadas — voltam na próxima vez."
     }
   },
   "wpop": {
@@ -516,7 +518,8 @@
       "speaking": "A Klara está a responder…",
       "noSpeech": "Não te ouvi. Tenta outra vez, um pouco mais alto.",
       "lowConfidence": "Não te entendi bem. Di-lo outra vez, com calma.",
-      "thinking": "A pensar em alemão…"
+      "thinking": "A pensar em alemão…",
+      "noReply": "Ouvi-te, mas não consegui responder. Di-lo outra vez."
     },
     "summary": {
       "kicker": "FIM DA CONVERSA",

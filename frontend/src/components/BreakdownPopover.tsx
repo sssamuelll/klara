@@ -17,7 +17,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageCode, WordBreakdown } from "../api/types";
-import { speak } from "../lib/tts";
+import { speak, useUnheard } from "../lib/tts";
 import { IcPlay, useAnclaje } from "./WordPopover";
 
 interface Props {
@@ -34,7 +34,8 @@ export default function BreakdownPopover({
   onClose,
 }: Props) {
   const { t } = useTranslation();
-  const { ref, abajo, desborda, style } = useAnclaje(anchorRect);
+  const unheard = useUnheard(entry.word);
+  const { ref, abajo, desborda, style } = useAnclaje(anchorRect, unheard);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -81,6 +82,7 @@ export default function BreakdownPopover({
         </button>
       </div>
       <p className="k-card__tx">{entry.translation}</p>
+      {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
       {posLabel && (
         <div className="k-card__foot">
           <span className="k-cap">{posLabel}</span>
