@@ -455,6 +455,7 @@
     "error": {
       "mic_denied": "Precisamos de permissão para usar o microfone.",
       "mic_unavailable": "O teu navegador não suporta gravação de áudio.",
+      "mic_failed": "Não conseguimos abrir o microfone. Verifica se não está a ser usado por uma chamada ou por outra app e tenta novamente.",
       "no_speech": "Não detetámos voz. Fala mais alto e grava de novo.",
       "audio_too_short": "A gravação é demasiado curta. Prolonga um pouco a frase.",
       "audio_clipping": "O áudio está distorcido. Afasta-te um pouco do microfone e tenta de novo.",

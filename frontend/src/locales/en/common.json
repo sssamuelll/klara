@@ -455,6 +455,7 @@
     "error": {
       "mic_denied": "We need permission to use your microphone.",
       "mic_unavailable": "Your browser doesn't support audio recording.",
+      "mic_failed": "We couldn't open the microphone. Check that no call or other app is using it and try again.",
       "no_speech": "We didn't catch any speech. Speak louder and record again.",
       "audio_too_short": "The recording is too short. Hold the phrase a little longer.",
       "audio_clipping": "The audio sounds distorted. Move a little away from the mic and try again.",

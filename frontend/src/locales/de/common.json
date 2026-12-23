@@ -455,6 +455,7 @@
     "error": {
       "mic_denied": "Wir brauchen die Erlaubnis, dein Mikrofon zu nutzen.",
       "mic_unavailable": "Dein Browser unterstützt keine Audioaufnahme.",
+      "mic_failed": "Das Mikrofon ließ sich nicht öffnen. Prüfe, ob es gerade von einem Anruf oder einer anderen App benutzt wird, und versuche es noch einmal.",
       "no_speech": "Wir haben keine Stimme erkannt. Sprich lauter und nimm es noch einmal auf.",
       "audio_too_short": "Die Aufnahme ist zu kurz. Halte den Satz etwas länger.",
       "audio_clipping": "Das Audio klingt verzerrt. Geh etwas vom Mikrofon weg und versuche es erneut.",

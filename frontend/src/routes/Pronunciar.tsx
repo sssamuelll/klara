@@ -158,16 +158,10 @@ export default function Pronunciar(): JSX.Element | null {
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       const scores = practice.scoresBySentence[i];
-      // Salta items sin carta, simulados, sin score, o con score vacío ({}) — este
+      // Salta items sin carta, sin score, o con score vacío ({}) — este
       // último pasaría `!scores` pero no es una respuesta real (alineado con
       // tallySummary, que exige Object.keys(scores).length > 0).
-      if (
-        !it.cardId ||
-        !scores ||
-        Object.keys(scores).length === 0 ||
-        practice.simulatedIndices.has(i)
-      )
-        continue;
+      if (!it.cardId || !scores || Object.keys(scores).length === 0) continue;
       reviews.push({
         cardId: it.cardId,
         focusText: it.focusText,
@@ -195,7 +189,7 @@ export default function Pronunciar(): JSX.Element | null {
         // la sesión (spec §4.4: "ofrecer reintento").
         setSendState("failed");
       });
-  }, [items, sentences, practice.scoresBySentence, practice.simulatedIndices]);
+  }, [items, sentences, practice.scoresBySentence]);
 
   useEffect(() => {
     if (phase === "summary" && !sessionSubmittedRef.current && sendState === "idle") {

@@ -7,7 +7,7 @@
  *   - playback (TTS) play/pause + speed cycling
  *   - mic recording lifecycle (start / stop / cancel) + live analyser
  *   - silence-detector auto-stop wiring
- *   - Azure scoring → per-token bands, with a simulated fallback on 503
+ *   - Azure scoring → per-token bands
  *   - phonetic-hints fetch (best-effort)
  *   - feedback / evaluating state, keyed by sentence index
  *   - keyboard: SPACE play/pause · M hold-to-talk · ←/→ navigate · ESC cancel
@@ -64,7 +64,7 @@ const RATES = [0.7, 1] as const;
 export type Rate = (typeof RATES)[number];
 
 // Word-token regex shared with EstudiarView; used to extract bad-word
-// strings for the phonetic-hints request and the simulated fallback.
+// strings for the phonetic-hints request.
 const WORD_RE = /(\s+)|([.,!?;:„“”»«()¡¿—–\-]+)|([^\s.,!?;:„“”»«()¡¿—–\-]+)/g;
 
 function badWordsFromBands(text: string, bands: PronScores): string[] {
@@ -74,24 +74,6 @@ function badWordsFromBands(text: string, bands: PronScores): string[] {
   WORD_RE.lastIndex = 0;
   while ((m = WORD_RE.exec(text)) !== null) {
     if (m[3] && bands[i] === "bad") out.push(m[3]);
-    i++;
-  }
-  return out;
-}
-
-// Fallback used only if the backend signals it can't score (e.g. 503 because
-// no Azure key in dev). Produces simulated bands keyed by FULL token index
-// so the UI still feels alive.
-function simulatedBands(text: string): PronScores {
-  const out: PronScores = {};
-  let i = 0;
-  let m: RegExpExecArray | null;
-  WORD_RE.lastIndex = 0;
-  while ((m = WORD_RE.exec(text)) !== null) {
-    if (m[3]) {
-      const r = Math.random();
-      out[i] = r < 0.62 ? "good" : r < 0.88 ? "ok" : "bad";
-    }
     i++;
   }
   return out;
@@ -176,8 +158,6 @@ export interface UseSentencePractice {
 
   // Aggregate, for summary / finish screens.
   scoresBySentence: Record<number, PronScores>;
-  /** Índices cuyas bandas son simuladas (503) — excluir del cierre SRS. */
-  simulatedIndices: Set<number>;
 }
 
 export function useSentencePractice({
@@ -193,10 +173,6 @@ export function useSentencePractice({
   const [recordingIndex, setRecordingIndex] = useState<number | null>(null);
   const [evaluatingIndex, setEvaluatingIndex] = useState<number | null>(null);
   const [scoresBySentence, setScoresBySentence] = useState<Record<number, PronScores>>({});
-  // Índices (queue position) cuyas bandas son SIMULADAS (Math.random, fallback de
-  // 503 de Azure). Se EXCLUYEN del cierre de ciclo SRS — jamás reprograman cartas
-  // reales con ruido (spec §6.1).
-  const [simulatedIndices, setSimulatedIndices] = useState<Set<number>>(new Set());
   const [phoneticHintsBySentence, setPhoneticHintsBySentence] = useState<
     Record<number, Record<string, string>>
   >({});
@@ -291,12 +267,6 @@ export function useSentencePractice({
       if (!(currentIndex in s)) return s;
       const next = { ...s };
       delete next[currentIndex];
-      return next;
-    });
-    setSimulatedIndices((s) => {
-      if (!s.has(currentIndex)) return s;
-      const next = new Set(s);
-      next.delete(currentIndex);
       return next;
     });
   }, [currentIndex]);
@@ -474,17 +444,7 @@ export function useSentencePractice({
       void fetchAndStoreHints(idxAtStart, sentence.target, bands, targetLanguage);
       void fetchAndStoreDiagnosis(idxAtStart, resp.words, targetLanguage);
     } catch (e) {
-      const perr = e as PronunciationError;
-      if (perr.kind === "service_unavailable") {
-        const sentence = sentences[idxAtStart];
-        if (sentence) {
-          setScoresBySentence((s) => ({ ...s, [idxAtStart]: simulatedBands(sentence.target) }));
-          setSimulatedIndices((s) => new Set(s).add(idxAtStart));
-        }
-        setPronError(null);
-      } else {
-        setPronError(perr);
-      }
+      setPronError(e as PronunciationError);
     } finally {
       setEvaluatingIndex(null);
       setLiveBands({});
@@ -549,7 +509,6 @@ export function useSentencePractice({
     setPhoneticHintsBySentence({});
     setDiagnosisBySentence({});
     setDiagnosingIndex(null);
-    setSimulatedIndices(new Set());
     setPronError(null);
   }, [cancelRecording]);
 
@@ -649,6 +608,5 @@ export function useSentencePractice({
     reset,
     stopAudio,
     scoresBySentence,
-    simulatedIndices,
   };
 }
