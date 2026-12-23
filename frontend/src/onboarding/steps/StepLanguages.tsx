@@ -56,6 +56,7 @@ export default function StepLanguages({ data, setField, next, prev, whisper }: P
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -88,8 +89,6 @@ export default function StepLanguages({ data, setField, next, prev, whisper }: P
       </p>
 
       <p className="k-note">{TARGET_SUB[data.target]}</p>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
 
       {open === "native" && (
         <ObSelectSheet<NativeLang>

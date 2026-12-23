@@ -8,6 +8,8 @@ interface Props {
    *  columna que desaparecía bajo 860px, o sea en ningún teléfono; ahora cierra
    *  la columna del capítulo como lo que siempre fue: una nota al margen. */
   whisper?: string;
+  /** Why the step was not saved. In the dock too: the column can be taller than the screen. */
+  error?: string | null;
 }
 
 /**
@@ -16,7 +18,7 @@ interface Props {
  * hermanos e hijos directos de `.k-app`, así que ningún envoltorio puede
  * meterse en medio.
  */
-export default function ObStep({ children, nav, whisper }: Props) {
+export default function ObStep({ children, nav, whisper, error }: Props) {
   return (
     <>
       <div className="k-fill">
@@ -25,7 +27,12 @@ export default function ObStep({ children, nav, whisper }: Props) {
           {whisper && <p className="k-note">{whisper}</p>}
         </div>
       </div>
-      {nav && <div className="k-dock">{nav}</div>}
+      {nav && (
+        <div className="k-dock">
+          {error && <p className="k-error" role="alert">{error}</p>}
+          {nav}
+        </div>
+      )}
     </>
   );
 }

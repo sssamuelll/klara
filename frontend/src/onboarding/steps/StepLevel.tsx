@@ -32,6 +32,7 @@ export default function StepLevel({ data, setField, next, prev, whisper }: Props
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -67,8 +68,6 @@ export default function StepLevel({ data, setField, next, prev, whisper }: Props
           </button>
         ))}
       </div>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

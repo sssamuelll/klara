@@ -41,6 +41,7 @@ export default function StepPassword({ data, setField, next, prev, whisper }: Pr
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -77,8 +78,6 @@ export default function StepPassword({ data, setField, next, prev, whisper }: Pr
           disabled={submitting}
         />
       </ObField>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

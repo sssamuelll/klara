@@ -40,6 +40,7 @@ export default function StepContext({ data, setField, next, prev, whisper }: Pro
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -69,8 +70,6 @@ export default function StepContext({ data, setField, next, prev, whisper }: Pro
       <p className="k-cap">
         <span className="k-cap__count">{data.context.length} / 500</span>
       </p>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

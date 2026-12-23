@@ -115,9 +115,6 @@ export default function Settings() {
         <p className="k-hero__dek">{t("settings.sub")}</p>
       </header>
 
-      {error && <p className="k-error" role="alert">{error}</p>}
-      {saved && !error && <p className="k-cap" role="status">{t("settings.saved")}</p>}
-
       <form onSubmit={onSubmit}>
         <label className="k-field">
           <span className="k-field__label">{t("settings.field.name")}</span>
@@ -257,6 +254,9 @@ export default function Settings() {
           />
         </label>
 
+        {/* Next to the button: on a phone the top of the form is out of sight from here. */}
+        {error && <p className="k-error" role="alert">{error}</p>}
+        {saved && !error && <p className="k-cap" role="status">{t("settings.saved")}</p>}
         <div className="k-wrap">
           <button type="submit" className="k-btn" disabled={saving || sameLang}>
             {saving ? t("settings.button.saving") : t("settings.button.save")}

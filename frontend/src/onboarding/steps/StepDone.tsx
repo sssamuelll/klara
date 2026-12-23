@@ -47,6 +47,7 @@ export default function StepDone({ data, onCompleted }: Props) {
 
   return (
     <ObStep
+      error={error}
       nav={
         <div className="k-wrap">
           <button
@@ -89,8 +90,6 @@ export default function StepDone({ data, onCompleted }: Props) {
         </li>
       </ul>
       <hr className="k-hairline" />
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

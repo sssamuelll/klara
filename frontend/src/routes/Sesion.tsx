@@ -432,28 +432,28 @@ export default function Sesion(): JSX.Element {
               <p className="k-note">{t("sesion.fin.reforzar", { items: reforzar.map(nombrar).join(" · ") })}</p>
             )}
             {manana ? <p className="k-note">{t("sesion.fin.manana", { count: manana })}</p> : null}
-            {cierreFallido && (
-              <p className="k-error" role="alert">
-                {t("sesion.fin.noCerrada")}{" "}
-                <button type="button" className="k-btn k-btn--text" onClick={() => void cerrar()}>
-                  {t("sesion.reintentar")}
-                </button>
-              </p>
-            )}
-            {unsaved > 0 && (
-              <p className="k-error" role="alert">
-                {t("sesion.fin.noGuardadas", { count: unsaved })}{" "}
-                {/* Not for the ones that the server refused; and when the close failed, its own button sends these too. */}
-                {outbox.size > 0 && !cierreFallido && (
-                  <button type="button" className="k-btn k-btn--text" onClick={() => void cerrar()}>
-                    {t("sesion.reintentar")}
-                  </button>
-                )}
-              </p>
-            )}
           </div>
         </div>
         <div className="k-dock">
+          {cierreFallido && (
+            <p className="k-error" role="alert">
+              {t("sesion.fin.noCerrada")}{" "}
+              <button type="button" className="k-btn k-btn--text" onClick={() => void cerrar()}>
+                {t("sesion.reintentar")}
+              </button>
+            </p>
+          )}
+          {unsaved > 0 && (
+            <p className="k-error" role="alert">
+              {t("sesion.fin.noGuardadas", { count: unsaved })}{" "}
+              {/* Not for the ones that the server refused; and when the close failed, its own button sends these too. */}
+              {outbox.size > 0 && !cierreFallido && (
+                <button type="button" className="k-btn k-btn--text" onClick={() => void cerrar()}>
+                  {t("sesion.reintentar")}
+                </button>
+              )}
+            </p>
+          )}
           <div className="k-wrap">
             {/* Sin hacer, «otra» volvería a ser esta. */}
             {!repetir && hecha && sesion?.leccion && (

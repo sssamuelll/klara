@@ -38,6 +38,7 @@ export default function StepName({ data, setField, next, whisper }: Props) {
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={<ObNav onNext={() => void commit()} canNext={can} submitting={submitting} />}
     >
       <ObPrompt>¿Cómo te llamas?</ObPrompt>
@@ -67,8 +68,6 @@ export default function StepName({ data, setField, next, whisper }: Props) {
           {trimmed ? `Encantada, ${trimmed}.` : "Como prefieras que te llame."}
         </span>
       </label>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }
