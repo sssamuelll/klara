@@ -12,7 +12,7 @@ import { api, ApiError } from "../api/client";
 import type { LearnerProfileOut } from "../api/types";
 import { errorText } from "../lib/errorText";
 import { useUser } from "../lib/user";
-import { afterLooking, answersToSave, isFresh } from "./answers";
+import { afterLooking, answersToSave, holds, isFresh, longest } from "./answers";
 import { OB_PREGUNTAS } from "./catalog";
 import { acumular, iniciarReloj, type Reloj } from "./timings";
 import { Entrada, Opening, Pregunta, Sintesis, type Answers, type Phase, type Respuesta } from "./views";
@@ -118,14 +118,18 @@ export default function PerfilAprendizaje() {
     const mine = ++lastSave.current;
     const here = () => mine === lastSave.current; // neither left nor saved again since
     const sent = { answers: answersToSave(final), timings: timings.current };
-    const kept = (unsaved = { user: user?.id, answers: final, timings: timings.current, perfil: perfil ?? null });
+    // «Reintentar» may only be asking for the reading: then there is nothing here that is not stored.
+    const known = perfil && holds(perfil, sent);
+    const kept = known
+      ? null
+      : (unsaved = { user: user?.id, answers: final, timings: timings.current, perfil: perfil ?? null });
     let saved: LearnerProfileOut;
     setPantalla("sintesis");
     setPhase("saving");
     setError(null);
     try {
       const stored = again ? await api.getLearningProfile() : null;
-      const next = afterLooking(stored, sent, perfil?.version);
+      const next = afterLooking(stored, sent, perfil);
       if (stored && next === "tell") {
         // Told once: from here on this screen knows them, and trying again replaces them. Leaving now keeps them.
         if (here()) unsaved = null;
@@ -133,7 +137,11 @@ export default function PerfilAprendizaje() {
         setError(t("perfil.aprendizaje.sintesis.otherAnswers"));
         return;
       }
-      saved = stored && next === "saved" ? stored : await api.putLearningProfile(sent, (stored ?? perfil)?.version);
+      const last = stored ?? perfil;
+      saved =
+        stored && next === "saved"
+          ? stored
+          : await api.putLearningProfile({ ...sent, timings: longest(last?.timings ?? {}, sent.timings) }, last?.version);
     } catch (e) {
       // Refused: somebody has saved since this screen read the profile. With nobody here, coming back will look.
       if (here() && e instanceof ApiError && e.status === 409) return save(final, true);
@@ -143,6 +151,9 @@ export default function PerfilAprendizaje() {
     }
     if (unsaved === kept) unsaved = null;
     setPerfil(saved);
+    // What a later correction starts from.
+    setAnswers(saved.answers as Answers);
+    timings.current = { ...saved.timings };
     if (!isFresh(saved)) {
       setPhase("reading");
       // La síntesis llega después: se consulta hasta que sea la de esta versión.

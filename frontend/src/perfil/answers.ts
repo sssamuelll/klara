@@ -28,26 +28,35 @@ const inOrder = (sent: object) =>
 /** Whether what is stored is what this screen sends: the answers, or their times. */
 export const sameAnswers = (a: object, b: object) => inOrder(a) === inOrder(b);
 
+/** Times only add up: of two measures of a question the longer one holds the other. */
+export const longest = (a: Record<string, number>, b: Record<string, number>): Record<string, number> =>
+  Object.fromEntries(Object.keys({ ...a, ...b }).map((id) => [id, Math.max(a[id] ?? 0, b[id] ?? 0)]));
+
+/** Whether it has these answers, and no less time in any of them. */
+export const holds = (p: LearnerProfileOut, sent: LearnerProfileIn) =>
+  sameAnswers(p.answers, sent.answers) && sameAnswers(p.timings, longest(p.timings, sent.timings));
+
 /** The reading and the facts belong to these answers, not to the ones before the last save. */
 export const isFresh = (p: LearnerProfileOut) => p.derived_for_version === p.version;
 
 /**
- * Saving replaces everything, so whoever saves again looks first at what is stored. `known` is the version that this
- * screen has read.
+ * Saving replaces everything, so whoever saves again looks first at what is stored. `read` is the profile that this
+ * screen has.
  *
- * - saved: it is there already. The save that seemed to fail had arrived, or the reading came once nobody was asking.
+ * - saved: what is stored is what there is. The save that seemed to fail had arrived, the reading came once nobody was
+ *   asking, or it was all this screen wanted and somebody has saved since.
  * - tell: somebody has saved other answers since, and they are about to be lost.
- * - save: also when only the times are others. They cannot be measured again, and cost one more reading.
+ * - save: also when all it adds is time. It cannot be measured again, and costs one more reading.
  */
 export function afterLooking(
   stored: LearnerProfileOut | null,
   sent: LearnerProfileIn,
-  known: number | undefined,
+  read: LearnerProfileOut | null | undefined,
 ): "saved" | "tell" | "save" {
   if (!stored) return "save";
-  const moved = stored.version !== known;
-  const same = sameAnswers(stored.answers, sent.answers);
-  if (moved && !same) return "tell";
+  const moved = stored.version !== read?.version;
+  if (moved && read && holds(read, sent)) return "saved";
+  if (moved && !sameAnswers(stored.answers, sent.answers)) return "tell";
   const done = moved || (isFresh(stored) && stored.synthesis);
-  return done && same && sameAnswers(stored.timings, sent.timings) ? "saved" : "save";
+  return done && holds(stored, sent) ? "saved" : "save";
 }
