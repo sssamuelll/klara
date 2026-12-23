@@ -263,8 +263,9 @@ export function speak(
     () => {
       if (audio !== a) return;
       set({ playing: false });
-      // Nobody here pauses her: a call or another app took the sound. The pause a browser sends at the end is not one.
-      if (!a.ended) settleDone("interrupted");
+      // Nobody here pauses her: a call or another app took the sound. The pause a browser sends at the end is not
+      // one, and the one that comes before the first sound may be of what this element was playing until now.
+      if (started && !a.ended) settleDone("interrupted");
     },
     { signal: sig },
   );

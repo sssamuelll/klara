@@ -53,15 +53,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [expired, setExpired] = useState(false);
   const signedIn = useRef(false);
   signedIn.current = user !== null;
+  // One question at a time about whose session this is. The answer to an older one, from before signing in, would
+  // take the person out of the session that they have now.
+  const asking = useRef<AbortController | null>(null);
 
   const fetchMe = useCallback(async () => {
+    asking.current?.abort();
+    const mine = (asking.current = new AbortController());
+    const tooLong = setTimeout(() => mine.abort(), 30_000);
     try {
-      const u = await api.getMe();
+      const u = await api.getMe(mine.signal);
       setUser(u);
       writeCachedNativeLang(u.native_language);
       setError(null);
       setExpired(false);
     } catch (e) {
+      if (asking.current !== mine) return;
       if (e instanceof AuthRequiredError) {
         setUser(null);
         setError(null);
@@ -69,7 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setError(errorText(e));
       }
     } finally {
-      setLoading(false);
+      clearTimeout(tooLong);
+      if (asking.current === mine) setLoading(false);
     }
   }, []);
 

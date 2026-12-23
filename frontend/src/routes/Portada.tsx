@@ -29,8 +29,10 @@ export default function Portada() {
       <header className="k-hero k-hero--quiet">
         <h1 className="k-hero__title">{titulo}</h1>
       </header>
-      {/* If it cannot be read, no bar: an empty one would say 0 %. The rows work without it. */}
-      {!fallo && (
+      {modules?.length === 0 && <p className="k-note">{t("path.empty")}</p>}
+      {/* If it cannot be read, or the course has no modules, no bar: an empty one would say 0 %. The rows work
+          without it. */}
+      {!fallo && modules?.length !== 0 && (
         <div className="k-bar k-bar--fill">
           <div
             className="k-bar__track"

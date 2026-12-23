@@ -327,15 +327,18 @@ export default function Sesion(): JSX.Element {
   const otraLeccion = async () => {
     // El servidor elige la lección entre las que no tienen una corrida de Hoy terminada: sin el cierre de
     // esta, devolvería la misma. Se espera (y si había fallado, se pide otra vez) con la pantalla de carga,
-    // para que el botón responda ya. Si tampoco llega, se vuelve al final, que lo dice.
+    // para que el botón responda ya. Si tampoco llega, se vuelve al final, que lo dice; y lo mismo si quedan
+    // respuestas por llegar, porque sin ellas el servidor contesta al cierre sin dar la corrida por hecha.
     setWaiting(true);
     const cerrada = await cerrar();
     if (!montada.current) return;
     setWaiting(false);
-    if (!cerrada) return;
+    if (!cerrada || outbox.size > 0) return;
     dispatch({ tipo: "cargando" });
-    navigate(`/sesion/${idioma}?repasos=0`, { replace: true, state: { from: salirA } });
-    setIntento((n) => n + 1);
+    // One of the two: together they ask for two sessions, and the run of one stays open for good. A new address
+    // already asks again.
+    if (conRepasos) navigate(`/sesion/${idioma}?repasos=0`, { replace: true, state: { from: salirA } });
+    else setIntento((n) => n + 1);
   };
 
   const nombre = languageLabel(idioma);
@@ -526,7 +529,10 @@ export default function Sesion(): JSX.Element {
       <div className="k-dock">
         <div className="k-dock__status">
           <p className="k-cap k-cap--center" role="status">
-            {estado.fase === "resultado" ? veredicto : silentIn === actividad.id ? t("sesion.noSound") : ""}
+            {/* Both: in many activities the audio is that of the answer, and it fails with the verdict already here. */}
+            {[estado.fase === "resultado" && veredicto, silentIn === actividad.id && t("sesion.noSound")]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
         <div className="k-wrap">

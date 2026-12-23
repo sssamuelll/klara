@@ -99,10 +99,28 @@ describe("speak con un archivo", () => {
     const onDone = vi.fn();
     speak("Hallo", "de", { onDone });
     await tic();
-    ultimo().emitir("play");
-    ultimo().emitir("pause");
+    for (const e of ["play", "playing", "pause"]) ultimo().emitir(e);
     await tic();
     expect(onDone.mock.calls).toEqual([["interrupted"]]);
+  });
+
+  it("in the shell, the pause of what was sounding before does not count as the end of what is loading", async () => {
+    h.nativo = true;
+    const download = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("502"));
+    const own = window.speechSynthesis;
+    (window as { speechSynthesis?: unknown }).speechSynthesis = undefined;
+    try {
+      const onDone = vi.fn();
+      speak("Hallo", "de", { onDone });
+      // stop() paused the element that both share, and a browser sends that event later.
+      ultimo().emitir("pause");
+      await tic();
+      expect([getTTSState().unheard, onDone.mock.calls]).toEqual(["Hallo", [["error"]]]);
+    } finally {
+      (window as { speechSynthesis?: unknown }).speechSynthesis = own;
+      download.mockRestore();
+      h.nativo = false;
+    }
   });
 
   it("the pause a browser sends at the end is not an interruption", async () => {

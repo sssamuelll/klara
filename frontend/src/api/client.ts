@@ -246,7 +246,7 @@ export const api = {
     }),
 
   // --- protected ---
-  getMe: () => request<User>("/me"),
+  getMe: (signal?: AbortSignal) => request<User>("/me", signal && { signal }),
 
   updateMe: (patch: UserUpdate) =>
     request<User>("/me", {
