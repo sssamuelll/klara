@@ -2,6 +2,7 @@
 
 from urllib.parse import parse_qs, urlsplit
 
+import httpx
 import pytest
 
 CALLBACK = "/api/v1/auth/google/callback"
@@ -67,4 +68,16 @@ async def test_cancelling_on_googles_page_goes_back_to_the_login(google, client)
 @pytest.mark.asyncio
 async def test_an_expired_or_foreign_state_goes_to_the_login_with_a_failure(google, client):
     r = await client.get(CALLBACK, params={"code": "c", "state": "not-a-state"})
+    assert (r.status_code, r.headers["location"]) == (302, "/login?google=failed")
+
+
+@pytest.mark.asyncio
+async def test_an_error_nobody_caught_goes_to_the_login_too(google, client, monkeypatch):
+    from httpx_oauth.clients.google import GoogleOAuth2
+
+    async def no_answer(self, token):
+        raise httpx.ReadTimeout("no answer")
+
+    monkeypatch.setattr(GoogleOAuth2, "get_id_email", no_answer)
+    r = await _come_back(client)
     assert (r.status_code, r.headers["location"]) == (302, "/login?google=failed")

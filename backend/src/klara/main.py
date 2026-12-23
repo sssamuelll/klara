@@ -4,6 +4,7 @@ from uuid import uuid4
 import structlog
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -134,6 +135,19 @@ class LocaleMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+class UnhandledErrorMiddleware(BaseHTTPMiddleware):
+    """Starlette answers an exception nobody caught from outside every middleware: with
+    no CORS headers, which the phone reads as no connection, and past the redirect
+    below. Answered here, it goes through both."""
+
+    async def dispatch(self, request: Request, call_next):
+        try:
+            return await call_next(request)
+        except Exception:
+            log.exception("http.unhandled")
+            return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
+
+
 class OAuthCallbackRedirectMiddleware(BaseHTTPMiddleware):
     """The provider sends the browser back to this API URL, so every answer has to
     end in the SPA: fastapi-users' 204 + Set-Cookie would leave a blank page, and
@@ -164,6 +178,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    app.add_middleware(UnhandledErrorMiddleware)  # the innermost: inside CORS
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -234,7 +249,6 @@ def create_app() -> FastAPI:
         # (most common cause: People API not enabled in Google Cloud Console).
         # Without this handler the user sees a bare 500 and we have no clue
         # what status code Google returned.
-        from fastapi.responses import JSONResponse
         from httpx_oauth.exceptions import GetIdEmailError, GetProfileError
 
         async def _oauth_profile_error_handler(request: Request, exc: Exception) -> JSONResponse:
