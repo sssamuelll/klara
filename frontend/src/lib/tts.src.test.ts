@@ -104,7 +104,7 @@ describe("speak con un archivo", () => {
     expect(onDone.mock.calls).toEqual([["interrupted"]]);
   });
 
-  it("in the shell, the pause of what was sounding before does not count as the end of what is loading", async () => {
+  it.each(["pause", "ended"])("in the shell, the «%s» of what was sounding before is not the end of what is loading", async (event) => {
     h.nativo = true;
     const download = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("502"));
     const own = window.speechSynthesis;
@@ -112,12 +112,27 @@ describe("speak con un archivo", () => {
     try {
       const onDone = vi.fn();
       speak("Hallo", "de", { onDone });
-      // stop() paused the element that both share, and a browser sends that event later.
-      ultimo().emitir("pause");
+      // Both share one element, and a browser sends its events later.
+      ultimo().emitir(event);
       await tic();
       expect([getTTSState().unheard, onDone.mock.calls]).toEqual(["Hallo", [["error"]]]);
     } finally {
       (window as { speechSynthesis?: unknown }).speechSynthesis = own;
+      download.mockRestore();
+      h.nativo = false;
+    }
+  });
+
+  it("in the shell, what was sounding before does not count as the start of what is loading", async () => {
+    h.nativo = true;
+    const download = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("not audio"));
+    try {
+      speak("Hallo", "de");
+      ultimo().emitir("playing");
+      await vi.waitFor(() => expect(ultimo().src).toContain("blob:"));
+      ultimo().emitir("error");
+      expect(dichas.map((u) => u.text)).toEqual(["Hallo"]);
+    } finally {
       download.mockRestore();
       h.nativo = false;
     }

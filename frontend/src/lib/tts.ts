@@ -217,67 +217,39 @@ export function speak(
   // Las dos: load() devuelve playbackRate a defaultPlaybackRate, y el src se asigna (y se carga) después.
   a.defaultPlaybackRate = rate;
   a.playbackRate = rate;
-  a.addEventListener(
-    "loadedmetadata",
-    () => {
-      if (audio === a && Number.isFinite(a.duration)) set({ duration: a.duration });
-    },
-    { signal: sig },
-  );
-  a.addEventListener(
-    "timeupdate",
-    () => {
-      if (audio !== a) return;
-      const dur = a.duration || 1;
-      set({ progress: a.currentTime / dur, duration: a.duration || state.duration });
-    },
-    { signal: sig },
-  );
-  a.addEventListener(
-    "ended",
-    () => {
-      if (audio === a) {
-        set({ text: null, playing: false, progress: 0, duration: 0 });
-        settleDone("ended");
-      }
-    },
-    { signal: sig },
-  );
+  // Until it is given this clip, the element still sends the events of the one it had before.
+  let own = false;
+  const on = (event: string, react: () => void) =>
+    a.addEventListener(event, () => { if (own && audio === a) react(); }, { signal: sig });
+  on("loadedmetadata", () => {
+    if (Number.isFinite(a.duration)) set({ duration: a.duration });
+  });
+  on("timeupdate", () => {
+    const dur = a.duration || 1;
+    set({ progress: a.currentTime / dur, duration: a.duration || state.duration });
+  });
+  on("ended", () => {
+    set({ text: null, playing: false, progress: 0, duration: 0 });
+    settleDone("ended");
+  });
   let started = false;
-  a.addEventListener(
-    "error",
-    () => {
-      if (audio !== a) return;
-      audio = null;
-      set({ text: null, playing: false, progress: 0, duration: 0 });
-      // Never played → outright load failure: give Web Speech one shot (it
-      // settles). Mid-stream failure → settle as error; restarting the whole
-      // reply from zero in a different voice is worse than stopping.
-      if (started) fail(text);
-      else tryFallback();
-    },
-    { signal: sig },
-  );
-  a.addEventListener(
-    "pause",
-    () => {
-      if (audio !== a) return;
-      set({ playing: false });
-      // Nobody here pauses her: a call or another app took the sound. The pause a browser sends at the end is not
-      // one, and the one that comes before the first sound may be of what this element was playing until now.
-      if (started && !a.ended) settleDone("interrupted");
-    },
-    { signal: sig },
-  );
-  a.addEventListener(
-    "play",
-    () => {
-      if (audio === a) set({ playing: true });
-    },
-    { signal: sig },
-  );
+  on("error", () => {
+    audio = null;
+    set({ text: null, playing: false, progress: 0, duration: 0 });
+    // Never played → outright load failure: give Web Speech one shot (it
+    // settles). Mid-stream failure → settle as error; restarting the whole
+    // reply from zero in a different voice is worse than stopping.
+    if (started) fail(text);
+    else tryFallback();
+  });
+  on("pause", () => {
+    set({ playing: false });
+    // Nobody here pauses her: a call or another app took the sound. The pause a browser sends at the end is not one.
+    if (started && !a.ended) settleDone("interrupted");
+  });
+  on("play", () => set({ playing: true }));
   // Not `play`: a browser sends that one when it is asked to play, before the download, also when that fails.
-  a.addEventListener("playing", () => { started = true; }, { signal: sig });
+  on("playing", () => { started = true; });
   audio = a;
   set({ text, playing: false, progress: 0, duration: 0 });
   // Un archivo del catálogo suena por el mismo elemento y con el mismo respaldo
@@ -289,6 +261,7 @@ export function speak(
     .then((src) => {
       if (gen !== generation) return;
       a.src = src;
+      own = true;
       a.load();
       a.play().catch((err) => {
         // A pending play() rejects (AbortError) when stop() or a newer speak()
