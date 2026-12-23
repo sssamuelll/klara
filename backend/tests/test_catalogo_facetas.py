@@ -100,6 +100,7 @@ def test_lo_que_una_plantilla_comprueba_tiene_dinamica_de_repaso():
             "de:patron:sein",
             "de:frase:hola",
         ),
+        "contraste": ("en:contraste:ɪ-iː",),
     }
     assert set(muestras) == set(PLANTILLAS)
     for nombre, plantilla in PLANTILLAS.items():

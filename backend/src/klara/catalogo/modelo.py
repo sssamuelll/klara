@@ -185,8 +185,34 @@ class InventarioFrases(_Estricto):
     frases: tuple[Frase, ...]
 
 
-# El plan 3 suma Contraste.
-Item = Kana | Sustantivo | Caso | Patron | Frase
+# --- Inglés (plan 2026-12-23) ---
+
+
+class LadoContraste(_Estricto):
+    fonema: str  # IPA, como lo devuelve Azure
+    como: str  # cómo se articula, en español
+
+
+class PalabraSonora(_Estricto):
+    texto: str
+    audio: str = Field(pattern=r"^[a-z0-9_-]+\.mp3$")
+
+
+class Contraste(_Estricto):
+    id: str  # los dos fonemas unidos con guion; la clave es en:contraste:<id>
+    titulo: str  # "ship / sheep"
+    explica: str
+    lados: tuple[LadoContraste, LadoContraste]
+    # Seis pares: seis preguntas de práctica, cuatro de prueba y otras para el repaso.
+    # En cada par, el orden es el de `lados`.
+    pares: tuple[tuple[PalabraSonora, PalabraSonora], ...] = Field(min_length=6)
+
+
+class InventarioContrastes(_Estricto):
+    contrastes: tuple[Contraste, ...]
+
+
+Item = Kana | Sustantivo | Caso | Patron | Frase | Contraste
 
 
 def etiqueta(item: Item) -> str:

@@ -16,10 +16,12 @@ from klara.catalogo.modelo import (
     HUECO,
     Actividad,
     Catalogo,
+    Contraste,
     Frase,
     FraseConArticulo,
     Hueco,
     Kana,
+    PalabraSonora,
     Patron,
     Regla,
     Sustantivo,
@@ -35,7 +37,8 @@ TABLERO_SEGUNDOS = 45
 class Contexto:
     rng: random.Random
     conocidos: frozenset[str]
-    # Las frases que ya salieron en esta sesión: la misma dos veces se contesta de memoria.
+    # Las frases y palabras que ya salieron en esta sesión: la misma dos veces se contesta
+    # de memoria.
     usadas: set[str] = field(default_factory=set)
 
 
@@ -259,6 +262,56 @@ def ordenar(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:
     }
 
 
+def _palabra_al_azar(
+    c: Contraste, ctx: Contexto, dinamica: str
+) -> tuple[tuple[PalabraSonora, PalabraSonora], int]:
+    """Un par y uno de sus lados, con una palabra que esa dinámica no haya usado:
+    oírla no gasta decirla."""
+    lados = [(par, n) for par in c.pares for n in (0, 1)]
+    return _sin_usar(lados, ctx, lambda x: f"{dinamica}:{x[0][x[1]].texto}")
+
+
+def par_minimo(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:
+    item = act.items[0]
+    c: Contraste = cat.items[item]
+
+    def sonido(n: int, palabra: PalabraSonora) -> dict:
+        return {
+            "palabra": palabra.texto,
+            "fonema": c.lados[n].fonema,
+            "audio": _audio("en", palabra.audio),
+        }
+
+    if act.modo == "presentar":
+        return {
+            "item": item,
+            "titulo": c.titulo,
+            "explica": c.explica,
+            "lados": [{**sonido(n, p), "como": c.lados[n].como} for n, p in enumerate(c.pares[0])],
+        }
+    par, correcta = _palabra_al_azar(c, ctx, "par")
+    # Siempre en el orden del catálogo: cada sonido en su sitio.
+    return {
+        "item": item,
+        "faceta": act.faceta,
+        "par": [sonido(n, p) for n, p in enumerate(par)],
+        "correcta": correcta,
+    }
+
+
+def sombra(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:
+    c: Contraste = cat.items[act.items[0]]
+    par, n = _palabra_al_azar(c, ctx, "sombra")
+    return {
+        "item": act.items[0],
+        "faceta": act.faceta,
+        "palabra": par[n].texto,
+        "audio": _audio("en", par[n].audio),
+        "fonema": c.lados[n].fonema,
+        "como": c.lados[n].como,
+    }
+
+
 GENERADORES: dict[str, Callable[[Catalogo, Actividad, Contexto], dict]] = {
     "eleccion": eleccion,
     "trazo": trazo,
@@ -267,6 +320,8 @@ GENERADORES: dict[str, Callable[[Catalogo, Actividad, Contexto], dict]] = {
     "regla": regla,
     "hueco": hueco,
     "ordenar": ordenar,
+    "par-minimo": par_minimo,
+    "sombra": sombra,
 }
 
 

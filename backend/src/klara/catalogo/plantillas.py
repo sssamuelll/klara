@@ -91,4 +91,28 @@ def aleman(items: tuple[str, ...], mezcla: tuple[str, ...] = ()) -> tuple[Activi
     return tuple(acts)
 
 
-PLANTILLAS: dict[str, Callable[..., tuple[Actividad, ...]]] = {"kana": kana, "aleman": aleman}
+def contraste(items: tuple[str, ...], mezcla: tuple[str, ...] = ()) -> tuple[Actividad, ...]:
+    """Un contraste de sonidos (spec §6.3): se enseña, se practica oyendo y
+    diciendo, mezclado, y se prueba igual."""
+
+    def oir(item: str, modo: str) -> Actividad:
+        return _a("par-minimo", modo, [item], "oir")
+
+    def decir(item: str, modo: str) -> Actividad:
+        return _a("sombra", modo, [item], "pronunciar")
+
+    acts: list[Actividad] = []
+    for i in items:
+        acts.append(oir(i, "presentar"))
+        acts += intercalar([oir(i, "practicar")] * 6, [decir(i, "practicar")] * 3)
+        acts += intercalar([oir(i, "comprobar")] * 4, [decir(i, "comprobar")] * 2)
+    for i in mezcla:
+        acts += [oir(i, "comprobar"), decir(i, "comprobar")]
+    return tuple(acts)
+
+
+PLANTILLAS: dict[str, Callable[..., tuple[Actividad, ...]]] = {
+    "kana": kana,
+    "aleman": aleman,
+    "contraste": contraste,
+}

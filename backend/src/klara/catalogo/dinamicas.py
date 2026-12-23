@@ -1,8 +1,6 @@
 """Lo que el backend sabe de cada dinámica (spec §3): qué modos soporta, qué
 facetas ejercita por tipo de ítem, cuánto tiempo es «lento» y cuánto suele
-tardar. El contenido lo generan las funciones de `generar.py`, una por dinámica.
-
-El plan 3 agrega `par-minimo` y `sombra`."""
+tardar. El contenido lo generan las funciones de `generar.py`, una por dinámica."""
 
 from dataclasses import dataclass
 
@@ -87,6 +85,20 @@ DINAMICAS: dict[str, Dinamica] = {
         ms_lento=45_000,
         segundos={"presentar": 10, "practicar": 20, "comprobar": 20},
     ),
+    "par-minimo": Dinamica(
+        nombre="par-minimo",
+        modos=frozenset({"presentar", "practicar", "comprobar"}),
+        facetas={"en:contraste": frozenset({"oir"})},
+        ms_lento=8_000,
+        segundos={"presentar": 25, "practicar": 6, "comprobar": 6},
+    ),
+    "sombra": Dinamica(
+        nombre="sombra",
+        modos=frozenset({"practicar", "comprobar"}),
+        facetas={"en:contraste": frozenset({"pronunciar"})},
+        ms_lento=15_000,
+        segundos={"practicar": 12, "comprobar": 12},
+    ),
 }
 
 # Por ahora cada faceta se repasa con una dinámica fija (spec §3; el #129 podrá elegir).
@@ -100,6 +112,8 @@ DINAMICA_DE_REPASO: dict[tuple[str, str], str] = {
     ("de:patron", "aplicar"): "hueco",
     ("de:frase", "armar"): "ordenar",
     ("de:frase", "oir"): "ordenar",
+    ("en:contraste", "oir"): "par-minimo",
+    ("en:contraste", "pronunciar"): "sombra",
 }
 
 
