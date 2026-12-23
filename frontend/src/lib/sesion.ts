@@ -76,7 +76,8 @@ export function necesita(a: ActividadOut): Capacidad | null {
     case "ordenar":
       return a.faceta === "oir" ? "escuchar" : null;
     case "par-minimo":
-      return "escuchar";
+      // La presentación también se lee: sin ella, `sombra` probaría un sonido que nadie explicó.
+      return a.modo === "presentar" ? null : "escuchar";
     case "sombra":
       return "hablar";
     default:

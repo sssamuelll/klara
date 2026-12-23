@@ -147,20 +147,36 @@ def test_sombra(cat):
     assert fonemas == {"ɪ", "i"}
 
 
-def test_en_una_leccion_entera_no_se_repite_palabra(cat):
+def test_en_una_leccion_no_se_repite_lo_que_se_dice_y_se_oyen_todos_los_pares(cat):
     for semilla in range(20):
         ctx = _ctx(semilla)
-        oidas, dichas = [], []
+        pares, dichas = [], []
         for a in cat.lecciones[UNO].leccion.actividades:
             if a.modo == "presentar":
                 continue
             c = generar(cat, a, ctx)
             if a.dinamica == "par-minimo":
-                oidas.append(c["par"][c["correcta"]]["palabra"])
+                pares.append(c["par"][0]["palabra"])
             else:
                 dichas.append(c["palabra"])
-        assert len(set(oidas)) == len(oidas) == 10
+        assert len(pares) == 10
+        assert len(set(pares[:6])) == 6
         assert len(set(dichas)) == len(dichas) == 5
+
+
+def test_que_suene_una_palabra_no_dice_cual_sonara_despues(cat):
+    # Con el par ya usado, vuelve a salir cualquiera de los dos lados: hay que escuchar.
+    repetidas = {True: 0, False: 0}
+    for semilla in range(60):
+        ctx = _ctx(semilla)
+        sono: dict[str, int] = {}
+        for _ in range(12):
+            c = generar(cat, _act("par-minimo", "comprobar", "oir"), ctx)
+            par = c["par"][0]["palabra"]
+            if par in sono:
+                repetidas[sono[par] == c["correcta"]] += 1
+            sono[par] = c["correcta"]
+    assert 0.35 < repetidas[True] / sum(repetidas.values()) < 0.65
 
 
 def test_oir_una_palabra_no_gasta_decirla(cat):

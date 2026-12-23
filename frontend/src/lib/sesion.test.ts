@@ -298,6 +298,7 @@ describe("necesita", () => {
 
   it("par-minimo pide escuchar y sombra pide hablar", () => {
     expect(necesita(act("x", { dinamica: "par-minimo", faceta: "oir" }))).toBe("escuchar");
+    expect(necesita(act("x", { dinamica: "par-minimo", faceta: "oir", modo: "presentar" }))).toBeNull();
     expect(necesita(act("x", { dinamica: "sombra", faceta: "pronunciar" }))).toBe("hablar");
   });
 });

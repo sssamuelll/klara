@@ -32,8 +32,11 @@ export default function Sombra({ contenido: c, capacidades, onResultado }: Props
   }, []);
 
   // El modelo no puede sonar dentro del micrófono, ni el que se pidió mientras se abría.
+  const grabandoDesde = useRef(0);
   useEffect(() => {
-    if (grabando) callar();
+    if (!grabando) return;
+    grabandoDesde.current = performance.now();
+    callar();
   }, [grabando]);
 
   const sinFonema = phase === "scored" && result !== null && evaluarSombra(c, result.words, 0) === null;
@@ -48,11 +51,12 @@ export default function Sombra({ contenido: c, capacidades, onResultado }: Props
   }, [c, phase, result, onResultado]);
 
   const grabar = () => {
+    const ahora = performance.now();
     if (grabando) {
-      void stop();
+      // El segundo de un doble toque cortaría la grabación recién abierta.
+      if (aceptaRespuesta(grabandoDesde.current, ahora)) void stop();
       return;
     }
-    const ahora = performance.now();
     if (respondida.current || !aceptaRespuesta(inicio.current, ahora)) return;
     ms.current ??= Math.round(ahora - inicio.current);
     callar();

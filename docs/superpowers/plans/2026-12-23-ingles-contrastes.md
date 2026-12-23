@@ -24,7 +24,7 @@
 1. Grabar sin decir nada o con ruido (`no_speech`): no hay evidencia, se puede grabar otra vez. (Tarea 2)
 2. Azure responde sin el fonema objetivo: igual que no oír nada; nunca un fallo. (Tarea 2)
 3. Doble toque en una tarjeta o al detener la grabación: una sola evidencia. (Tarea 2)
-4. La misma palabra preguntada dos veces en una sesión se contesta de memoria: no se repite mientras queden otras. (Tarea 1)
+4. Una pregunta de oír que se contesta sin escuchar, por descarte de lo que ya sonó: el lado siempre sale a la suerte. (Tarea 1)
 5. Un par cuyas dos palabras comparten archivo, o un mp3 que falta: el servidor no arranca. (Tarea 1)
 
 ---
@@ -72,9 +72,9 @@ class InventarioContrastes(_Estricto):
 {"item", "faceta": "pronunciar", "palabra", "audio", "fonema", "como"}
 ```
 
-El orden de `par` es siempre el del catálogo (cada sonido en su sitio). La palabra se escoge con `_sin_usar`, con clave propia por dinámica (`"par:ship"`, `"sombra:ship"`): oír una palabra no gasta decirla.
+El orden de `par` es siempre el del catálogo (cada sonido en su sitio). `par-minimo` no repite par (`_sin_usar`, clave `"par:ship"`) y escoge el lado a la suerte: si la palabra no pudiera repetirse, la respuesta se deduciría. `sombra` no repite palabra (clave `"sombra:ship"`).
 
-- [ ] Tests primero: la plantilla (conteos 1/6/3/4/2, prueba después de la práctica, nada practicado sin comprobar); cada forma de contenido; en una lección entera las 10 preguntas de oír y las 5 de decir son palabras distintas; `correcta` sale 0 y 1 con semillas distintas; cada error del cargador; `minutos` del plan.
+- [ ] Tests primero: la plantilla (conteos 1/6/3/4/2, prueba después de la práctica, nada practicado sin comprobar); cada forma de contenido; en una lección las 6 primeras preguntas de oír son pares distintos y las 5 de decir, palabras distintas; `correcta` sale 0 y 1 con semillas distintas; cada error del cargador; `minutos` del plan.
 - [ ] `escribir_ingles_mini(raiz, datos=None)` e `ingles_mini()` en `catalogo_mini.py`, con el patrón del alemán.
 - [ ] Implementar; `uv run pytest tests/test_catalogo_ingles.py tests/test_catalogo_cargar.py tests/test_catalogo_generar.py tests/test_catalogo_facetas.py -q`, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
 
