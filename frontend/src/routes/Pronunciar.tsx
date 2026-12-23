@@ -296,7 +296,10 @@ export default function Pronunciar(): JSX.Element | null {
         <div className="k-fill">
           <header className="k-hero k-hero--quiet">
             <span className="k-hero__tag">{t("practice.summary.kicker")}</span>
-            <h1 className="k-hero__title">{t("practice.summary.title", { count: answered })}</h1>
+            {/* What was said, with a score or without one yet: the figures below only count the scored ones. */}
+            <h1 className="k-hero__title">
+              {t("practice.summary.title", { count: answered + practice.unscored + practice.pending })}
+            </h1>
             <p className="k-hero__dek">{t("practice.summary.dek")}</p>
             <p className="k-hero__meta">
               <strong>{clear}</strong> {t("practice.summary.stat.clear")}
@@ -310,6 +313,7 @@ export default function Pronunciar(): JSX.Element | null {
           {practice.unscored > 0 && (
             <p className="k-error" role="alert">{t("pron.unscored", { count: practice.unscored })}</p>
           )}
+          {practice.pending > 0 && <p className="k-note" role="status">{t("pron.evaluating")}</p>}
 
           {rescheduled.length > 0 && (
             <>

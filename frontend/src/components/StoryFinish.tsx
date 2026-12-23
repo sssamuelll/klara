@@ -1104,7 +1104,7 @@ function Summary({
             </span>
             <h1 className="k-hero__title">{story.title}.</h1>
             <p className="k-hero__meta">
-              <strong>{sentencesPracticed}</strong>
+              <strong>{sentencesPracticed + unscored}</strong>
               {" / "}
               <strong>{sentences.length}</strong> {t("story.finish.summary.sentencesPronounced")}
               {clarityPct !== null && (

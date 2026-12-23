@@ -62,6 +62,8 @@ export interface PracticeSentence {
 // tenía Story.tsx antes de la extracción.
 const RATES = [0.7, 1] as const;
 export type Rate = (typeof RATES)[number];
+/** The last one chosen. It goes from one story to the next, which is another screen. */
+let chosenRate: Rate = 1;
 
 // Word-token regex shared with EstudiarView; used to extract bad-word
 // strings for the phonetic-hints request.
@@ -148,6 +150,8 @@ export interface UseSentencePractice {
   pronError: PronunciationError | null;
   /** How many sentences were said and could not be scored, for the end to say it too. */
   unscored: number;
+  /** How many are still being scored. */
+  pending: number;
 
   // Handlers (wired straight into EstudiarView props)
   handlePlayPause: () => void;
@@ -193,7 +197,9 @@ export function useSentencePractice({
   // Each with its sentence: a take can fail when the learner is already on another one. It is said on coming back
   // and at the end, and stays until the sentence is said again.
   const [failedTakes, setFailedTakes] = useState<Record<number, PronunciationError>>({});
-  const [rate, setRate] = useState<Rate>(1);
+  // Apart from those: nothing was said, and it is over once the microphone opens or the learner moves on.
+  const [micFailure, setMicFailure] = useState<PronunciationError | null>(null);
+  const [rate, setRate] = useState<Rate>(chosenRate);
   const [micAnalyser, setMicAnalyser] = useState<AnalyserNode | null>(null);
   const [micLevel, setMicLevel] = useState<MicLevel>("silent");
 
@@ -224,6 +230,7 @@ export function useSentencePractice({
     recorderRef.current = null;
     setRecordingIndex(null);
     setMicAnalyser(null);
+    setMicFailure(null);
     teardownStream();
   }, [teardownStream]);
 
@@ -261,6 +268,7 @@ export function useSentencePractice({
   const cycleSpeed = useCallback(() => {
     const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
     setRate(next);
+    chosenRate = next;
     setPlaybackRate(next); // the sentence that is already sounding, too
   }, [rate]);
 
@@ -319,6 +327,7 @@ export function useSentencePractice({
       stop(); // any Klara playback stops when the mic opens
       clearFeedback();
       setFailedTakes((s) => without(s, currentIndex));
+      setMicFailure(null);
       const rec = await startMicRecording();
       if (epoch !== epochRef.current) {
         rec.cancel();
@@ -370,8 +379,7 @@ export function useSentencePractice({
         }
       }
     } catch (e) {
-      // Given up while the microphone was opening: there was no take to fail.
-      if (epoch === epochRef.current) setFailedTakes((s) => ({ ...s, [currentIndex]: e as PronunciationError }));
+      if (epoch === epochRef.current) setMicFailure(e as PronunciationError);
     } finally {
       startingRef.current = false;
     }
@@ -461,7 +469,7 @@ export function useSentencePractice({
     }
   }, [fetchAndStoreDiagnosis, fetchAndStoreHints, persistTargets, recordingIndex, sentences, targetLanguage]);
 
-  /** Gives up the take that is being recorded, or dismisses what the last one failed with. */
+  /** Gives up the take that is being recorded, or dismisses what failed. */
   const cancelRecording = useCallback(() => {
     abandonRecording();
     setFailedTakes((s) => without(s, currentIndex));
@@ -603,8 +611,9 @@ export function useSentencePractice({
     sentencePlaying,
     progress: sentencePlaying ? tts.progress : 0,
     duration: tts.duration,
-    pronError: failedTakes[currentIndex] ?? null,
+    pronError: micFailure ?? failedTakes[currentIndex] ?? null,
     unscored: Object.keys(failedTakes).length,
+    pending: evaluatingIdxs.length,
     handlePlayPause,
     handleListenFromFeedback,
     cycleSpeed,
