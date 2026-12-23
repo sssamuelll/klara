@@ -202,7 +202,7 @@ Literales justificados: **15px** de cuerpo (la escala salta de `--t-mark` 14 a `
 - **reposo**: contorno — fondo `--paper`, borde 1px `--rule`, color `--ink`. Con `--ink`: fondo y borde `--ink`, color `--paper`.
 - `data-on="true"` (**activo**): fondo `--paper-2` y borde `--ink` (control encendido, p. ej. el silencio de Speak). El borde es la segunda señal: en oscuro `--paper-2` sobre `--paper` no se ve.
 - `.k-rbtn--rec[data-on="true"]` (**grabando**): fondo y borde `--accent`, color `--on-accent`, y `.k-rbtn__ring` visible —`inset: -8px`, borde 1px `--accent`— latiendo con `klara-breath` a `--dur-breath`.
-- `:disabled` (**deshabilitado**): `opacity: 0.45`, `cursor: default`, `pointer-events: none`.
+- `:disabled` (**deshabilitado**): `opacity: 0.45`, `cursor: default`, `pointer-events: none`. `aria-disabled="true"` se ve igual y es para una espera corta del control que tiene el foco (el micrófono mientras evalúa): con `disabled` el foco se perdería. El `onClick` tiene que ignorar el toque.
 - `:hover`: `transform: scale(1.04)`, y en el contorno `border-color: var(--ink)`. Entra por el mismo criterio que el `:active` del átomo 1 (aparece en cuatro hojas: sentence-view.css:234, finish.css:534, speak.css:27, speak.css:246).
 - `:active`: `transform: scale(0.95)`.
 - `data-done="true"`: ya sonó — el botón **se apaga**: contorno con borde `--rule` y color `--ink-3`, también sobre `--ink` (es la memoria de `.qcard__play[data-on]`, que en su hoja significaba «ya lo escuchaste», no «está sonando»; allí invertía a contorno de tinta plena y el estado gastado pesaba más que el disponible — aquí pesa menos). El mismo atributo significa otra cosa en la barra de progreso, y eso es deliberado (gramática 3).
@@ -1523,7 +1523,9 @@ Lo acompañan dos variantes de otros átomos: `.k-chip--palabra` (con `.k-chip--
 
 **Elementos:** no hay caja propia; sus piezas van sueltas en una `.k-frase`: `.k-regla__titulo`, `.k-regla__explica`, `.k-regla__tabla` (una `<table>` de dos o tres columnas con filete entre filas) y `.k-regla__ejemplos`, una lista de `.k-regla__ejemplo`: el redondo de oír (`.k-rbtn--sm`), la frase (`__de`) y su traducción (`__es`).
 
-**Trampas:** la lista lleva `role="list"`, porque con `list-style: none` Safari le quita la semántica. Lo alemán dentro de la prosa va en `<em lang="de">`: cursivo en la explicación, recto en la tabla y en las notas, que ya son cursivas.
+**Trampas:** la lista lleva `role="list"`, porque con `list-style: none` Safari le quita la semántica. Lo alemán o inglés dentro de la prosa va en `<em lang="de">` / `<em lang="en">`: cursivo en la explicación, recto en la tabla, en las notas y en `__es`, que ya son cursivas.
+
+**Contrastes del inglés (`par-minimo`, `sombra`):** la presentación de un par usa las piezas de la regla (título, explicación y, por lado, un `.k-regla__ejemplo` con la palabra y su fonema en `__de` y cómo se articula en `__es`). La pregunta y `sombra` son una `.k-frase`; los dos redondos de `sombra` (oír y grabar) van en una `.k-dock__row` suelta, con `var(--space-3)` de aire arriba (`.k-frase > .k-dock__row`) para que el anillo de grabar no pise el fonema.
 
 ### 25. Lo que sabes — `.k-sabes`
 

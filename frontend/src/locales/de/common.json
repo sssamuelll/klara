@@ -778,7 +778,8 @@
       "kana": "Kana: {{facetas}}.",
       "sustantivo": "Nomen: {{facetas}}.",
       "frase": "Sätze: {{facetas}}.",
-      "regla": "Regeln: {{facetas}}."
+      "regla": "Regeln: {{facetas}}.",
+      "contraste": "Kontraste: {{facetas}}."
     },
     "tipo": {
       "frase": "Satz",
@@ -1249,6 +1250,13 @@
       "pista": "Ein Hinweis",
       "comprobar": "Prüfen",
       "asi": "So sagt man es:"
+    },
+    "parMinimo": {
+      "sono": "Zu hören war <en>{{palabra}}</en>, mit /{{fonema}}/."
+    },
+    "sombra": {
+      "di": "Sprich das Wort",
+      "puntos": "Der Laut /{{fonema}}/: {{puntos}} von 100."
     }
   },
   "sesion": {
@@ -1296,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Fertig",
+      "sinHacer": "Nicht gemacht",
+      "vuelve": "Komm wieder, wenn es passt.",
       "resumen_one": "{{count}} Übung",
       "resumen_other": "{{count}} Übungen",
       "tanteo": "Am Anfang hast du {{antes}} von {{total}} Artikeln erraten. Im Test waren es {{despues}}.",

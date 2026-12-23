@@ -16,10 +16,12 @@ from klara.catalogo.modelo import (
     HUECO,
     Actividad,
     Catalogo,
+    Contraste,
     Frase,
     FraseConArticulo,
     Hueco,
     Kana,
+    PalabraSonora,
     Patron,
     Regla,
     Sustantivo,
@@ -35,7 +37,8 @@ TABLERO_SEGUNDOS = 45
 class Contexto:
     rng: random.Random
     conocidos: frozenset[str]
-    # Las frases que ya salieron en esta sesión: la misma dos veces se contesta de memoria.
+    # Las frases y palabras que ya salieron en esta sesión: la misma dos veces se contesta
+    # de memoria.
     usadas: set[str] = field(default_factory=set)
 
 
@@ -259,6 +262,53 @@ def ordenar(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:
     }
 
 
+def par_minimo(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:
+    item = act.items[0]
+    c: Contraste = cat.items[item]
+
+    def sonido(n: int, palabra: PalabraSonora) -> dict:
+        return {
+            "palabra": palabra.texto,
+            "fonema": c.lados[n].fonema,
+            "audio": _audio("en", palabra.audio),
+        }
+
+    if act.modo == "presentar":
+        return {
+            "item": item,
+            "titulo": c.titulo,
+            "explica": c.explica,
+            "lados": [{**sonido(n, p), "como": c.lados[n].como} for n, p in enumerate(c.pares[0])],
+        }
+    # No se repite el par, pero el lado sale siempre a la suerte: si una palabra no pudiera
+    # volver a sonar, al repetirse su par la respuesta se sabría sin escuchar.
+    # La clave lleva las dos palabras: «hat» abre un par en dos contrastes.
+    par = _sin_usar(list(c.pares), ctx, lambda p: f"par:{p[0].texto}/{p[1].texto}")
+    correcta = ctx.rng.choice((0, 1))
+    # Siempre en el orden del catálogo: cada sonido en su sitio.
+    return {
+        "item": item,
+        "faceta": act.faceta,
+        "par": [sonido(n, p) for n, p in enumerate(par)],
+        "correcta": correcta,
+    }
+
+
+def sombra(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:
+    c: Contraste = cat.items[act.items[0]]
+    lados = [(n, p) for par in c.pares for n, p in enumerate(par)]
+    # Con clave propia: oír una palabra no gasta decirla.
+    n, palabra = _sin_usar(lados, ctx, lambda x: f"sombra:{x[1].texto}")
+    return {
+        "item": act.items[0],
+        "faceta": act.faceta,
+        "palabra": palabra.texto,
+        "audio": _audio("en", palabra.audio),
+        "fonema": c.lados[n].fonema,
+        "como": c.lados[n].como,
+    }
+
+
 GENERADORES: dict[str, Callable[[Catalogo, Actividad, Contexto], dict]] = {
     "eleccion": eleccion,
     "trazo": trazo,
@@ -267,6 +317,8 @@ GENERADORES: dict[str, Callable[[Catalogo, Actividad, Contexto], dict]] = {
     "regla": regla,
     "hueco": hueco,
     "ordenar": ordenar,
+    "par-minimo": par_minimo,
+    "sombra": sombra,
 }
 
 

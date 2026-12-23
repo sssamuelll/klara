@@ -414,6 +414,8 @@ export const api = {
       credentials: "include",
       headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
       body: fd,
+      // Una conexión colgada dejaría «Evaluando…» para siempre, con el micrófono apagado.
+      signal: AbortSignal.timeout(30_000),
     });
     if (resp.status === 401) await handleUnauthorized();
     if (!resp.ok) throw await audioApiError(resp);

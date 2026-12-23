@@ -62,7 +62,7 @@ export function partirEtiqueta(it: ItemSabido): { art: "der" | "die" | "das" | n
     : { art: null, resto: it.etiqueta };
 }
 
-export type TipoItem = "kana" | "sustantivo" | "frase" | "regla";
+export type TipoItem = "kana" | "sustantivo" | "frase" | "regla" | "contraste";
 
 /** `de:patron:endungen` → «regla»: los casos y los patrones se enseñan igual y se aprenden con la misma faceta. */
 export function tipoDe(item: string): TipoItem | null {
@@ -71,6 +71,7 @@ export function tipoDe(item: string): TipoItem | null {
     case "kana":
     case "sustantivo":
     case "frase":
+    case "contraste":
       return tipo;
     case "caso":
     case "patron":

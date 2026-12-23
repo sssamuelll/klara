@@ -778,7 +778,8 @@
       "kana": "Kana: {{facetas}}.",
       "sustantivo": "Nouns: {{facetas}}.",
       "frase": "Phrases: {{facetas}}.",
-      "regla": "Rules: {{facetas}}."
+      "regla": "Rules: {{facetas}}.",
+      "contraste": "Contrasts: {{facetas}}."
     },
     "tipo": {
       "frase": "phrase",
@@ -1249,6 +1250,13 @@
       "pista": "A hint",
       "comprobar": "Check",
       "asi": "You say it like this:"
+    },
+    "parMinimo": {
+      "sono": "You heard <en>{{palabra}}</en>, with /{{fonema}}/."
+    },
+    "sombra": {
+      "di": "Say the word",
+      "puntos": "The /{{fonema}}/ sound: {{puntos}} out of 100."
     }
   },
   "sesion": {
@@ -1296,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Done",
+      "sinHacer": "Not done",
+      "vuelve": "Come back when you can.",
       "resumen_one": "{{count}} activity",
       "resumen_other": "{{count}} activities",
       "tanteo": "At the start you guessed {{antes}} of {{total}} articles. In the test, {{despues}}.",

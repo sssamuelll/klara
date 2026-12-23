@@ -12,13 +12,31 @@ export function IcOir() {
   );
 }
 
-/** El español del catálogo lleva sus palabras alemanas entre *asteriscos*. */
-export function Prosa({ texto }: { texto: string }) {
+export function IcMic() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3.5a2.75 2.75 0 0 1 2.75 2.75v5.25a2.75 2.75 0 0 1-5.5 0V6.25A2.75 2.75 0 0 1 12 3.5Z" />
+      <path d="M5.75 11.25v.5a6.25 6.25 0 0 0 12.5 0v-.5" />
+      <path d="M12 18v2.5" />
+    </svg>
+  );
+}
+
+export function IcDetener() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="7" y="7" width="10" height="10" />
+    </svg>
+  );
+}
+
+/** El español del catálogo lleva las palabras del idioma que enseña entre *asteriscos*. */
+export function Prosa({ texto, lang = "de" }: { texto: string; lang?: string }) {
   return (
     <>
       {texto.split("*").map((t, i) =>
         i % 2 === 1 ? (
-          <em key={i} lang="de">
+          <em key={i} lang={lang}>
             {t}
           </em>
         ) : (

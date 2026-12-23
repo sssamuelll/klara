@@ -778,7 +778,8 @@
       "kana": "かな: {{facetas}}。",
       "sustantivo": "名詞: {{facetas}}。",
       "frase": "フレーズ: {{facetas}}。",
-      "regla": "ルール: {{facetas}}。"
+      "regla": "ルール: {{facetas}}。",
+      "contraste": "音の対比: {{facetas}}。"
     },
     "tipo": {
       "frase": "フレーズ",
@@ -1249,6 +1250,13 @@
       "pista": "ヒント",
       "comprobar": "確認する",
       "asi": "正しくはこう言います："
+    },
+    "parMinimo": {
+      "sono": "聞こえたのは<en>{{palabra}}</en>、音は /{{fonema}}/ です。"
+    },
+    "sombra": {
+      "di": "この単語を言ってください",
+      "puntos": "/{{fonema}}/ の音: 100点中{{puntos}}点。"
     }
   },
   "sesion": {
@@ -1296,6 +1304,8 @@
     },
     "fin": {
       "hecho": "完了",
+      "sinHacer": "未完了",
+      "vuelve": "できるときにまた来てください。",
       "resumen_one": "{{count}}件のアクティビティ",
       "resumen_other": "{{count}}件のアクティビティ",
       "tanteo": "最初は冠詞{{total}}個のうち{{antes}}個を当てました。テストでは{{despues}}個でした。",

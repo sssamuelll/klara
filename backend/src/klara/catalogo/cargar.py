@@ -19,6 +19,7 @@ from klara.catalogo.modelo import (
     Frase,
     FraseConArticulo,
     InventarioCasos,
+    InventarioContrastes,
     InventarioFrases,
     InventarioKana,
     InventarioPatrones,
@@ -134,9 +135,42 @@ def _inventario_de(dir_: Path, errores: list[str]) -> dict[str, Item]:
     return items
 
 
-# Un cargador de inventario por idioma. El plan 3 agrega «en».
+def _inventario_en(dir_: Path, errores: list[str]) -> dict[str, Item]:
+    inv = _leer(dir_ / "contrastes.json", InventarioContrastes, errores)
+    items: dict[str, Item] = {}
+    # Una palabra es un archivo en todo el inventario: si no, alguna suena a otra.
+    archivo_de: dict[str, str] = {}
+    palabra_de: dict[str, str] = {}
+    for c in inv.contrastes if inv else ():
+        donde = f"en/contrastes.json: {c.id}"
+        clave = f"en:contraste:{c.id}"
+        if clave in items:
+            errores.append(f"{donde} repetido")
+        items[clave] = c
+        if c.lados[0].fonema == c.lados[1].fonema:
+            errores.append(f"{donde}: los dos lados suenan /{c.lados[0].fonema}/")
+        vistas: set[str] = set()
+        for a, b in c.pares:
+            if a.texto == b.texto:
+                errores.append(f"{donde}: el par «{a.texto}» repite la palabra")
+            for p in (a,) if a.texto == b.texto else (a, b):
+                if p.texto in vistas:
+                    errores.append(f"{donde}: «{p.texto}» está dos veces")
+                vistas.add(p.texto)
+            for p in (a, b):
+                if not (dir_ / "audio" / p.audio).is_file():
+                    errores.append(f"{donde}: falta el audio {p.audio}")
+                if (otro := archivo_de.setdefault(p.texto, p.audio)) != p.audio:
+                    errores.append(f"{donde}: «{p.texto}» tiene dos archivos, {otro} y {p.audio}")
+                if (otra := palabra_de.setdefault(p.audio, p.texto)) != p.texto:
+                    errores.append(f"{donde}: el archivo {p.audio} es de «{otra}» y de «{p.texto}»")
+    return items
+
+
+# Un cargador de inventario por idioma.
 INVENTARIOS: dict[str, Callable[[Path, list[str]], dict[str, Item]]] = {
     "de": _inventario_de,
+    "en": _inventario_en,
     "ja": _inventario_ja,
 }
 

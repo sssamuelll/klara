@@ -9,6 +9,7 @@ import {
   inicialSesion,
   necesita,
   porReforzar,
+  quedoHecha,
   sesionReducer,
   sigueSolo,
   type AccionSesion,
@@ -68,6 +69,11 @@ describe("sesionReducer", () => {
 
   it("un acierto con pista no es todoBien", () => {
     expect(correr([cargar([act("a0")]), responde({ pistas: 1 })]).todoBien).toBe(false);
+  });
+
+  it("acertar con pista no deja nada que corregir; fallar, sí", () => {
+    const con = (over: Partial<Evidencia>) => correr([cargar([act("a0")]), responde(over)]).acertoTodo;
+    expect([con({}), con({ pistas: 1 }), con({ acierto: false })]).toEqual([true, true, false]);
   });
 
   it("un segundo resultado en la misma actividad se ignora", () => {
@@ -287,6 +293,43 @@ describe("sesionReducer", () => {
   });
 });
 
+describe("quedoHecha", () => {
+  const repaso = act("a0", { modo: "comprobar", repaso: true });
+  const leccion = [
+    act("a1", { dinamica: "par-minimo", modo: "presentar", faceta: "oir" }),
+    act("a2", { dinamica: "par-minimo", faceta: "oir" }),
+    act("a3", { dinamica: "sombra", faceta: "pronunciar" }),
+  ];
+  const seguir: AccionSesion = { tipo: "seguir" };
+  const leida: AccionSesion = { tipo: "resultado", evidencias: [] };
+  const nada: AccionSesion[] = [
+    { tipo: "apagar", capacidad: "escuchar" },
+    { tipo: "apagar", capacidad: "hablar" },
+  ];
+  const alFinal = (acciones: AccionSesion[]) => {
+    const e = correr(acciones);
+    return [e.fase, quedoHecha(e)];
+  };
+
+  it("leer la presentación y saltar lo demás no la deja hecha", () => {
+    expect(alFinal([cargar(leccion), leida, ...nada])).toEqual(["fin", false]);
+  });
+
+  it("contestar solo los repasos tampoco: falta algo de la lección", () => {
+    expect(alFinal([cargar([repaso, ...leccion]), responde(), seguir, leida, ...nada])).toEqual(["fin", false]);
+  });
+
+  it("una respuesta de la lección basta, aunque sea mala", () => {
+    expect(alFinal([cargar(leccion), leida, responde({ acierto: false }), seguir, ...nada])).toEqual(["fin", true]);
+  });
+
+  it("si solo había repasos, basta con uno", () => {
+    const oido = act("a1", { modo: "comprobar", repaso: true, faceta: "oir" });
+    expect(alFinal([cargar([repaso, oido]), responde(), seguir, ...nada])).toEqual(["fin", true]);
+    expect(alFinal([cargar([oido]), ...nada])).toEqual(["fin", false]);
+  });
+});
+
 describe("necesita", () => {
   it("el trazo pide escribir salvo al presentar; oír pide escuchar", () => {
     expect(necesita(act("x", { dinamica: "trazo", faceta: "escribir" }))).toBe("escribir");
@@ -298,6 +341,7 @@ describe("necesita", () => {
 
   it("par-minimo pide escuchar y sombra pide hablar", () => {
     expect(necesita(act("x", { dinamica: "par-minimo", faceta: "oir" }))).toBe("escuchar");
+    expect(necesita(act("x", { dinamica: "par-minimo", faceta: "oir", modo: "presentar" }))).toBeNull();
     expect(necesita(act("x", { dinamica: "sombra", faceta: "pronunciar" }))).toBe("hablar");
   });
 });
@@ -345,6 +389,7 @@ describe("lo que cambia con las frases", () => {
   it("una frase completa se queda más rato que un kana", () => {
     expect(esperaDe(act("a0"))).toBe(AUTO_AVANCE_MS);
     expect(esperaDe(act("a0", { dinamica: "ordenar" }))).toBe(AUTO_AVANCE_FRASE_MS);
+    expect(esperaDe(act("a0", { dinamica: "sombra" }))).toBe(AUTO_AVANCE_FRASE_MS);
   });
 
   it("armar una frase de oído necesita escuchar; desde el español, no", () => {

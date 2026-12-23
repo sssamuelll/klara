@@ -1,7 +1,9 @@
-"""Genera y valida el audio de los kana (spec §7).
+"""Genera y valida el audio del catálogo (spec §7): los kana y las palabras de los
+contrastes del inglés.
 
-Usa Azure TTS con una voz nativa (ja-JP-NanamiNeural) y guarda el mp3 en
-`mapas/ja/audio/`. Antes de guardarlo lo valida con el puntaje de Azure:
+Usa Azure TTS con una voz nativa y guarda el mp3 en `mapas/<idioma>/audio/`. Antes de
+guardarlo lo valida con el puntaje de Azure (en inglés, el del fonema que la palabra
+enseña, que además tiene que aparecer una sola vez):
 - si no pasa, prueba una vez más leyendo despacio;
 - si tampoco pasa, igual lo guarda, pero lo lista para que Samuel lo escuche.
 
@@ -12,7 +14,7 @@ Azure terminó de sintetizarlo, así que un corte no deja archivos vacíos.
 Necesita AZURE_SPEECH_KEY y AZURE_SPEECH_REGION en backend/.env, y nunca las
 imprime.
 
-    uv run python -m klara.scripts.generar_audio_catalogo [--solo あ,か] [--forzar]
+    uv run python -m klara.scripts.generar_audio_catalogo [--idioma en] [--solo あ,か] [--forzar]
 """
 
 from __future__ import annotations
@@ -25,10 +27,53 @@ from pathlib import Path
 
 from klara.catalogo.cargar import RAIZ_MAPAS
 from klara.config import get_settings
+from klara.pronunciation.schemas import ScoreResponse
 
-VOZ = {"ja": "ja-JP-NanamiNeural"}
-LOCALE = {"ja": "ja-JP"}
+VOZ = {"ja": "ja-JP-NanamiNeural", "en": "en-US-JennyNeural"}
+LOCALE = {"ja": "ja-JP", "en": "en-US"}
 UMBRAL = 70.0
+
+
+def entradas(idioma: str, mapa_dir: Path) -> list[dict]:
+    """Lo que se dice en voz alta en un idioma: texto, rótulo, archivo y los fonemas que se validan."""
+    if idioma == "ja":
+        kana = json.loads((mapa_dir / "kana.json").read_text(encoding="utf-8"))["kana"]
+        return [
+            {
+                "texto": k["kana"],
+                "rotulo": f"{k['kana']} ({k['romaji']})",
+                "audio": k["audio"],
+                "fonemas": [],
+            }
+            for k in kana
+        ]
+    contrastes = json.loads((mapa_dir / "contrastes.json").read_text(encoding="utf-8"))
+    # Una palabra puede estar en varios contrastes («ship»): un archivo, todos sus fonemas.
+    por_texto: dict[str, dict] = {}
+    for c in contrastes["contrastes"]:
+        for par in c["pares"]:
+            for lado, p in zip(c["lados"], par, strict=True):
+                e = por_texto.setdefault(
+                    p["texto"],
+                    {"texto": p["texto"], "rotulo": p["texto"], "audio": p["audio"], "fonemas": []},
+                )
+                if lado["fonema"] not in e["fonemas"]:
+                    e["fonemas"].append(lado["fonema"])
+    return list(por_texto.values())
+
+
+def puntaje(resp: ScoreResponse, fonemas: list[str]) -> tuple[float, str]:
+    """El puntaje que decide y, para la salida, lo que Azure oyó. Con fonemas, el peor de
+    ellos; 0 si alguno no aparece exactamente una vez."""
+    if not fonemas:
+        return resp.scores.accuracy, ""
+    oidos = [p for w in resp.words for p in w.phonemes]
+    detalle = " ".join(f"{p.phoneme}:{p.accuracy_score:.0f}" for p in oidos)
+    puntos = []
+    for f in fonemas:
+        suyos = [p.accuracy_score for p in oidos if p.phoneme == f]
+        puntos.append(suyos[0] if len(suyos) == 1 else 0.0)
+    return min(puntos), f" [{detalle}]"
 
 
 def _tiene_audio(ruta: Path) -> bool:
@@ -37,14 +82,14 @@ def _tiene_audio(ruta: Path) -> bool:
 
 
 def pendientes(
-    kana: list[dict], audio_dir: Path, *, solo: set[str] | None, forzar: bool
+    todas: list[dict], audio_dir: Path, *, solo: set[str] | None, forzar: bool
 ) -> list[dict]:
-    """Los kana que necesitan audio: los pedidos con --solo, todos con --forzar,
-    o los que no tienen archivo (o lo tienen vacío)."""
+    """Las entradas que necesitan audio: las pedidas con --solo, todas con
+    --forzar, o las que no tienen archivo (o lo tienen vacío)."""
     out = []
-    for k in kana:
+    for k in todas:
         if solo is not None:
-            if k["kana"] in solo:
+            if k["texto"] in solo:
                 out.append(k)
         elif forzar or not _tiene_audio(audio_dir / k["audio"]):
             out.append(k)
@@ -74,16 +119,15 @@ def _sintetizar(
         .get()
     )
     if r.reason != speechsdk.ResultReason.SynthesizingAudioCompleted:
-        raise RuntimeError(f"Azure no sintetizó {texto!r}: {r.reason}")
+        detalle = r.cancellation_details.error_details if r.cancellation_details else ""
+        raise RuntimeError(f"Azure no sintetizó {texto!r}: {r.reason} {detalle}")
     destino.write_bytes(r.audio_data)
 
 
-def _puntaje(wav: Path, texto: str, idioma: str, *, key: str, region: str) -> float:
+def _puntuar(wav: Path, texto: str, idioma: str, *, key: str, region: str) -> ScoreResponse:
     from klara.pronunciation.azure_client import score_pronunciation
 
-    return score_pronunciation(
-        wav, texto, LOCALE[idioma], azure_key=key, azure_region=region
-    ).scores.accuracy
+    return score_pronunciation(wav, texto, LOCALE[idioma], azure_key=key, azure_region=region)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -95,8 +139,9 @@ def main(argv: list[str] | None = None) -> int:
 
     from klara.pronunciation.azure_client import AzureSpeechError
 
-    p = argparse.ArgumentParser(description="Audio de los kana con Azure, validado")
-    p.add_argument("--solo", help="kana separados por coma, p. ej. あ,か")
+    p = argparse.ArgumentParser(description="Audio del catálogo con Azure, validado")
+    p.add_argument("--idioma", choices=sorted(VOZ), default="ja")
+    p.add_argument("--solo", help="textos separados por coma, p. ej. あ,か")
     p.add_argument("--forzar", action="store_true", help="regenera aunque el archivo exista")
     args = p.parse_args(argv)
 
@@ -107,36 +152,37 @@ def main(argv: list[str] | None = None) -> int:
     claves = {"key": s.azure_speech_key, "region": s.azure_speech_region}
     formato = speechsdk.SpeechSynthesisOutputFormat
 
-    ja = RAIZ_MAPAS / "ja"
-    audio_dir = ja / "audio"
+    mapa_dir = RAIZ_MAPAS / args.idioma
+    audio_dir = mapa_dir / "audio"
     audio_dir.mkdir(exist_ok=True)
-    data = json.loads((ja / "kana.json").read_text(encoding="utf-8"))
     solo = set(args.solo.split(",")) if args.solo else None
 
     escuchar: list[str] = []
-    for k in pendientes(data["kana"], audio_dir, solo=solo, forzar=args.forzar):
-        texto, destino = k["kana"], audio_dir / k["audio"]
+    for k in pendientes(entradas(args.idioma, mapa_dir), audio_dir, solo=solo, forzar=args.forzar):
+        texto, rotulo, destino = k["texto"], k["rotulo"], audio_dir / k["audio"]
         aprobado = None
         for lento in (False, True):
-            with tempfile.TemporaryDirectory() as tmp:
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
                 wav = Path(tmp) / "prueba.wav"
-                _sintetizar(texto, "ja", wav, formato.Riff16Khz16BitMonoPcm, lento=lento, **claves)
-                nota = ""
+                _sintetizar(
+                    texto, args.idioma, wav, formato.Riff16Khz16BitMonoPcm, lento=lento, **claves
+                )
                 try:
-                    puntos = _puntaje(wav, texto, "ja", **claves)
+                    resp = _puntuar(wav, texto, args.idioma, **claves)
+                    puntos, nota = puntaje(resp, k["fonemas"])
                 except AzureSpeechError as e:
                     # Sin voz que puntuar es una validación fallida (se reintenta despacio y,
                     # si tampoco, se lista); autenticación, cuota o región no se arreglan solas.
                     if not e.recoverable:
                         raise
                     puntos, nota = 0.0, f" (sin puntaje: {e})"
-            print(f"{texto} ({k['romaji']}){' despacio' if lento else ''}: {puntos:.0f}{nota}")
+            print(f"{rotulo}{' despacio' if lento else ''}: {puntos:.0f}{nota}")
             if puntos >= UMBRAL:
                 aprobado = lento
                 break
         _sintetizar(
             texto,
-            "ja",
+            args.idioma,
             destino,
             formato.Audio24Khz48KBitRateMonoMp3,
             lento=bool(aprobado),
@@ -145,10 +191,10 @@ def main(argv: list[str] | None = None) -> int:
         if aprobado is None:
             # Al momento, no solo al final: si la corrida se corta, la lista no se pierde.
             print(
-                f"{texto} ({k['romaji']}): Azure no lo confirmó; escúchalo → {destino.name}",
+                f"{rotulo}: Azure no lo confirmó; escúchalo → {destino.name}",
                 flush=True,
             )
-            escuchar.append(f"{texto} ({k['romaji']}) → {destino.name}")
+            escuchar.append(f"{rotulo} → {destino.name}")
 
     if escuchar:
         print("\nAzure no confirmó estos; escúchalos antes de dar el audio por bueno:")

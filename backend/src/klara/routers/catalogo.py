@@ -10,11 +10,12 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from klara.catalogo.cargar import get_catalogo
 from klara.catalogo.modelo import Catalogo
 from klara.dependencies import CurrentUser, DBSession
-from klara.models import LessonRun
+from klara.models import FacetReview, LessonRun
 from klara.schemas.catalogo import (
     ActividadOut,
     EvidenciasIn,
@@ -115,8 +116,22 @@ async def abrir_corrida(body: RunIn, db: DBSession, user: CurrentUser) -> RunOut
     return RunOut(id=run_id)
 
 
+async def _cuenta(db: AsyncSession, run: LessonRun) -> bool:
+    """Si se contestó algo de la lección o, en una corrida solo de repasos, alguno. Saltársela
+    entera (sin poder oír ni hablar, o con un frontend viejo que no conoce su dinámica) es como
+    salir a mitad: sigue pendiente. Los repasos llegan siempre en `comprobar` y toda lección trae
+    práctica, así que lo que no es una prueba es de la lección."""
+    contestadas = select(FacetReview.id).where(
+        FacetReview.user_id == run.user_id, FacetReview.run_id == run.id
+    )
+    if run.leccion_id is not None:
+        contestadas = contestadas.where(FacetReview.modo != "comprobar")
+    return bool(await db.scalar(select(contestadas.exists())))
+
+
 @router.post("/lesson-runs/{run_id}/fin", response_model=FinOut)
 async def cerrar_corrida(run_id: UUID, db: DBSession, user: CurrentUser) -> FinOut:
+    """Cierra la corrida si cuenta, y dice en los dos casos qué toca mañana."""
     run = (
         await db.execute(
             select(LessonRun).where(LessonRun.id == run_id, LessonRun.user_id == user.id)
@@ -126,7 +141,7 @@ async def cerrar_corrida(run_id: UUID, db: DBSession, user: CurrentUser) -> FinO
         raise HTTPException(status_code=404, detail="catalogo.corrida_inexistente")
     ahora = datetime.now(UTC)
     idioma = run.idioma
-    if run.finished_at is None:
+    if run.finished_at is None and await _cuenta(db, run):
         run.finished_at = ahora
         await db.commit()
     manana = await contar_vencidas(db, get_catalogo(), user.id, idioma, ahora + timedelta(days=1))

@@ -169,6 +169,7 @@ Las agrega la migración `20261009_0024`, que solo suma tablas y no toca las exi
 - `origen`: `hoy` o `mapa`.
 - `repasos`: cuántas actividades de repaso traía la sesión (de 0 a `CAP_REPASOS`; lo manda el teléfono al abrir la corrida). Es lo único de la sesión que guarda la corrida, y es para Hoy: la fila hecha dice lo que hiciste («6 repasos · か き く け こ») sumando las corridas del día, sin contar evidencias.
 - `started_at` y `finished_at` (este último es null mientras la corrida no termina).
+- Una corrida se termina al llegar al final si se contestó algo de la lección o, si solo traía repasos, alguno. Saltarse la lección entera (sin poder oír ni hablar, o con un frontend viejo que no conoce su dinámica) es como salir a mitad: sigue pendiente. Lo decide el servidor con las evidencias que guardó: los repasos llegan siempre en `comprobar` y toda lección trae práctica, así que lo que no es `comprobar` es de la lección.
 - De esta tabla salen dos cosas:
   - Una lección está hecha si tiene una corrida terminada con `origen = hoy`. De ahí se calcula la posición en el mapa.
   - Lo mismo define si una línea de Hoy está hecha (5.1).
@@ -266,7 +267,7 @@ La evidencia de caso va al ítem del caso correcto de ese hueco (`de:caso:acusat
 
 **El repaso de un género** saca una frase del banco del sustantivo. Solo usa frases en nominativo o de un caso que ya tenga fila en `user_facets`, así un repaso nunca pide una regla que todavía no viste. Aun así, esa respuesta también cuenta como evidencia de la regla. En un repaso, los casos en juego son el nominativo más los casos que ya tienen fila, y las opciones que se ofrecen salen de ahí.
 
-**`sombra`.** Azure ya puntúa por fonema (`pronunciation/azure_client.py:72`, con granularidad `Phoneme`). Cada lado de un contraste guarda su símbolo en el alfabeto de Azure, por ejemplo `ih` / `iy`. La respuesta cuenta como acierto si el fonema objetivo supera `UMBRAL_FONEMA`, una perilla que arranca en 60. El promedio de la palabra no cuenta.
+**`sombra`.** Azure ya puntúa por fonema (`pronunciation/azure_client.py:72`, con granularidad `Phoneme`). Cada lado de un contraste guarda su símbolo en IPA, tal como lo devuelve Azure (`ɪ` / `i`): el cliente ya pide `phonemeAlphabet: IPA`. La respuesta cuenta como acierto si el fonema objetivo supera `UMBRAL_FONEMA`, una perilla que arranca en 60. El promedio de la palabra no cuenta.
 
 **`trazo`.** Está en 5.5.
 
@@ -381,17 +382,19 @@ La pantalla es `routes/Sesion.tsx`, y su reducer, `lib/sesion.ts`, se prueba con
 - **El rótulo del modo** es un `k-cap k-cap--center` que dice «Nuevo», «Práctica», «Prueba» o «Repaso». «Repaso» es una prueba que llega por la cola de repasos.
 - **Avance.** Si aciertas todo, la sesión sigue sola después de `AUTO_AVANCE_MS` (700). Si algo falla, la corrección se queda en pantalla hasta que tocas «Seguir». Dos entradas esperan 350 ms (`ENTRADA_MIN_MS`) desde que aparece su actividad: el «Ahora tú →» de una presentación (también con Enter o Espacio) y las opciones de `eleccion` (también con su tecla de número). El segundo toque de un doble toque, o el pulgar que seguía tocando cuando la anterior avanzó sola, caería sobre ellas (en `comprobar`, moviendo FSRS). `trazo` y `emparejar` aceptan la entrada desde que aparecen.
 - **Una actividad de práctica que fallas** vuelve una sola vez, tres actividades después.
-- **Saltar.** «Ahora no puedo escuchar», «Ahora no puedo hablar» y «Ahora no puedo escribir» apagan esa capacidad por el resto de la sesión. Las actividades que la necesitan quedan `skipped` y no dejan evidencia. Si no hay permiso de micrófono o Azure está caído, pasa lo mismo que con «hablar».
+- **Saltar.** «Ahora no puedo escuchar», «Ahora no puedo hablar» y «Ahora no puedo escribir» apagan esa capacidad por el resto de la sesión. Las actividades que la necesitan quedan `skipped` y no dejan evidencia. Si no hay permiso de micrófono o Azure está caído, se muestra el error sin registrar evidencia: se puede grabar otra vez o tocar «Ahora no puedo hablar».
 - **Teclado** (en escritorio): 1–5 eligen una opción; Enter o Espacio siguen.
 - **Envíos.** La evidencia sale al responder. Si un envío falla, se reintenta una vez, y si vuelve a fallar se cuenta. Al final aparece «N respuestas no se guardaron», como en Repaso.
 - **Final.** Muestra:
   - una tabla ítem × faceta con lo que cambió;
   - una nota con lo que quedó por reforzar;
-  - los repasos de mañana (los devuelve `…/fin`).
+  - los repasos de mañana (los devuelve `…/fin`), si hay.
 
   Abajo van «Otra lección», si queda alguna, y «Volver a Hoy».
-- **El cierre de la corrida** se reintenta una vez, y el reproductor guarda su id hasta que el servidor lo confirma. Si falla, el final lo dice (`k-error`: «No se pudo guardar el final de la lección.») con «Reintentar»; «Volver a Hoy» lo vuelve a pedir sin esperarlo, y «Otra lección» lo espera. Sin el cierre la lección no queda hecha: mañana volverían la misma lección y su prueba.
-- **Una dinámica que el frontend no conoce** (un frontend viejo en caché, con un catálogo nuevo) se avisa y se salta con «Seguir»: queda `skipped` y no deja evidencia.
+
+  Si te saltaste la lección entera, el rótulo dice «Sin hacer» en vez de «Hecho», la bajada «Vuelve cuando puedas.», y no sale «Otra lección», que volvería a ser la misma.
+- **El cierre de la corrida** espera las respuestas que van en camino, porque el servidor decide con lo que ya guardó. Se reintenta una vez, y el reproductor guarda su id hasta que el servidor lo confirma. Si falla, el final lo dice (`k-error`: «No se pudo guardar el final de la lección.») con «Reintentar»; «Volver a Hoy» lo vuelve a pedir sin esperarlo, y «Otra lección» lo espera. Sin el cierre la lección no queda hecha: mañana volverían la misma lección y su prueba.
+- **Una dinámica que el frontend no conoce** (un frontend viejo en caché, con un catálogo nuevo) se avisa y se salta con «Seguir»: queda `skipped` y no deja evidencia. Si toda la lección es así, no queda hecha (2.2).
 - **Si cierras a mitad**, la corrida queda sin `finished_at`. La próxima vez la sesión se compone de nuevo, y lo que ya se registró se queda.
 
 ### 5.5 Trazo
@@ -486,16 +489,16 @@ Para el japonés, bajo `:lang(ja)` las pilas `--font-serif`, `--font-sans` y `--
 
 **Unidad 1**, nivel B2: 8 contrastes del inglés americano (en-US), con una lección por contraste.
 
-| Contraste | Pares (ejemplos) | Azure |
+| Contraste | Pares (ejemplos) | Azure (IPA) |
 |---|---|---|
-| ɪ / iː | ship–sheep, live–leave, bit–beat | ih / iy |
-| æ / ʌ | cat–cut, bag–bug, cap–cup | ae / ah |
-| æ / ɑ | hat–hot, cap–cop, sack–sock | ae / aa |
+| ɪ / iː | ship–sheep, sit–seat, bit–beat | ɪ / i |
+| æ / ʌ | cat–cut, bag–bug, cap–cup | æ / ʌ |
+| æ / ɑ | hat–hot, cap–cop, sack–sock | æ / ɑ |
 | b / v | berry–very, ban–van, best–vest | b / v |
 | s / z | sip–zip, bus–buzz, ice–eyes | s / z |
-| ʃ / tʃ | ship–chip, share–chair, wash–watch | sh / ch |
-| θ / t | three–tree, thin–tin, thank–tank | th / t |
-| dʒ / j | jet–yet, joke–yolk, jam–yam | jh / y |
+| ʃ / tʃ | ship–chip, share–chair, wash–watch | ʃ / tʃ |
+| θ / t | three–tree, thin–tin, thank–tank | θ / t |
+| dʒ / j | jet–yet, joke–yolk, jam–yam | dʒ / j |
 
 **La plantilla `contraste`** arma la lección así:
 
@@ -532,7 +535,7 @@ El contenido va solo en español, que es la lengua de Samuel. Por los 6 idiomas 
 | Una evidencia con `ms` de más de una hora | Se recorta a una hora y cuenta (en `comprobar`, nota `hard`). |
 | Una evidencia repetida | `ON CONFLICT DO NOTHING`: no cuenta dos veces. |
 | Un envío que falla | Se reintenta una vez; si vuelve a fallar, entra en el aviso del final. |
-| No hay micrófono, Azure o TTS | Esas actividades quedan `skipped` y la sesión sigue. |
+| No hay micrófono, Azure o TTS | Se muestra el error, sin evidencia. Se puede reintentar, o apagar esa capacidad: sus actividades quedan `skipped` y la sesión sigue. |
 | Falla `GET /today` | Aparece `k-error` con «Reintentar», como hoy. |
 | Falla `GET /sesiones` | El reproductor muestra el error, con «Reintentar» y «Salir». |
 | Cierras la app a mitad de una lección | La corrida queda abierta. La próxima vez la lección empieza de nuevo, y lo que ya se registró se queda. |

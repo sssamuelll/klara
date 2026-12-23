@@ -284,3 +284,87 @@ def escribir_aleman_mini(raiz: Path, datos: dict | None = None) -> Path:
         )
     (de / "mapa.json").write_text(json.dumps(datos["mapa"], ensure_ascii=False), encoding="utf-8")
     return raiz
+
+
+# --- Inglés de juguete: dos contrastes de seis pares y dos lecciones ---
+
+
+def _par(a: str, b: str) -> list[dict]:
+    return [{"texto": p, "audio": f"{p}.mp3"} for p in (a, b)]
+
+
+def _contraste(id_: str, titulo: str, fonemas: tuple[str, str], pares: str) -> dict:
+    return {
+        "id": id_,
+        "titulo": titulo,
+        "explica": f"El español tiene un solo sonido donde *{titulo}* tiene dos.",
+        "lados": [{"fonema": f, "como": f"Así se dice /{f}/."} for f in fonemas],
+        "pares": [_par(*p.split("/")) for p in pares.split()],
+    }
+
+
+CONTRASTES_MINI: list[dict] = [
+    _contraste(
+        "ɪ-iː",
+        "ship / sheep",
+        ("ɪ", "i"),
+        "ship/sheep sit/seat bit/beat fill/feel rich/reach live/leave",
+    ),
+    _contraste(
+        "s-z",
+        "sip / zip",
+        ("s", "z"),
+        "sip/zip sue/zoo ice/eyes price/prize bus/buzz face/phase",
+    ),
+]
+
+MAPA_EN_MINI: dict = {
+    "idioma": "en",
+    "escala": ["B2", "C1"],
+    "unidades": [
+        {
+            "id": "sounds",
+            "titulo": "Sounds",
+            "nivel": "B2",
+            "puedo": ["Puedo oír y decir estos sonidos."],
+            "sabes": {"vista": "lista"},
+            "lecciones": [
+                {
+                    "id": "i-corta",
+                    "titulo": "ship / sheep",
+                    "bajada": "prueba",
+                    "plantilla": "contraste",
+                    "items": ["en:contraste:ɪ-iː"],
+                },
+                {
+                    "id": "sip-zip",
+                    "titulo": "sip / zip",
+                    "bajada": "prueba",
+                    "plantilla": "contraste",
+                    "items": ["en:contraste:s-z"],
+                    "mezcla": ["en:contraste:ɪ-iː"],
+                },
+            ],
+        }
+    ],
+}
+
+
+def ingles_mini() -> dict[str, list | dict]:
+    """Los dos archivos del inglés de juguete, para que un test cambie lo suyo."""
+    return copy.deepcopy({"contrastes": CONTRASTES_MINI, "mapa": MAPA_EN_MINI})
+
+
+def escribir_ingles_mini(raiz: Path, datos: dict | None = None) -> Path:
+    datos = datos or ingles_mini()
+    en = raiz / "en"
+    (en / "audio").mkdir(parents=True, exist_ok=True)
+    for c in datos["contrastes"]:
+        for par in c["pares"]:
+            for palabra in par:
+                (en / "audio" / palabra["audio"]).write_bytes(b"ID3")
+    (en / "contrastes.json").write_text(
+        json.dumps({"contrastes": datos["contrastes"]}, ensure_ascii=False), encoding="utf-8"
+    )
+    (en / "mapa.json").write_text(json.dumps(datos["mapa"], ensure_ascii=False), encoding="utf-8")
+    return raiz

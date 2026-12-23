@@ -778,7 +778,8 @@
       "kana": "Kana: {{facetas}}.",
       "sustantivo": "Sustantivos: {{facetas}}.",
       "frase": "Frases: {{facetas}}.",
-      "regla": "Reglas: {{facetas}}."
+      "regla": "Reglas: {{facetas}}.",
+      "contraste": "Contrastes: {{facetas}}."
     },
     "tipo": {
       "frase": "frase",
@@ -1249,6 +1250,13 @@
       "pista": "Una pista",
       "comprobar": "Comprobar",
       "asi": "Se dice así:"
+    },
+    "parMinimo": {
+      "sono": "Sonó <en>{{palabra}}</en>, con /{{fonema}}/."
+    },
+    "sombra": {
+      "di": "Di la palabra",
+      "puntos": "El sonido /{{fonema}}/: {{puntos}} de 100."
     }
   },
   "sesion": {
@@ -1296,6 +1304,8 @@
     },
     "fin": {
       "hecho": "Hecho",
+      "sinHacer": "Sin hacer",
+      "vuelve": "Vuelve cuando puedas.",
       "resumen_one": "{{count}} actividad",
       "resumen_other": "{{count}} actividades",
       "tanteo": "Al empezar adivinaste {{antes}} de {{total}} artículos. En la prueba, {{despues}}.",
