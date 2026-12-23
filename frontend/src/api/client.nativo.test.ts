@@ -24,7 +24,7 @@ vi.mock("../lib/native", () => ({
   tap: () => undefined,
 }));
 
-const { api } = await import("./client");
+const { api, AuthRequiredError, onUnauthorized } = await import("./client");
 
 function mockFetch(status = 200, body: string | null = "{}") {
   const spy = vi.fn(
@@ -119,6 +119,29 @@ describe("transporte en el cascarón", () => {
     await api.logout();
     expect(spy.mock.calls[0][0]).toBe("/api/v1/auth/bearer/logout");
     expect(h.cleared).toBe(1);
+  });
+
+  it("a 401 closes the session of the request that got it, not one opened since", async () => {
+    const closed = vi.fn();
+    const forget = onUnauthorized(closed);
+    try {
+      h.token = "old";
+      let answer!: (r: Response) => void;
+      vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((r) => { answer = r; })));
+      const late = api.listModules();
+      await vi.waitFor(() => expect(answer).toBeTypeOf("function"));
+      mockFetch(200, '{"access_token":"new"}');
+      await api.login("a@b.com", "secreta");
+      answer(new Response(null, { status: 401 }));
+      await expect(late).rejects.toBeInstanceOf(AuthRequiredError);
+      expect([h.token, closed.mock.calls.length]).toEqual(["new", 0]);
+
+      mockFetch(401);
+      await expect(api.listModules()).rejects.toBeInstanceOf(AuthRequiredError);
+      expect([h.token, closed.mock.calls.length]).toEqual([null, 1]);
+    } finally {
+      forget();
+    }
   });
 
   it("si el logout falla en la red, el token igual se borra", async () => {

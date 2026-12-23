@@ -110,11 +110,17 @@ export function onUnauthorized(fn: UnauthorizedListener): () => void {
   return () => unauthorizedListeners.delete(fn);
 }
 
-async function handleUnauthorized(): Promise<never> {
-  // The bearer is dead server-side; keeping it means replaying it after
-  // every restart. Clearing is a no-op on the web, where there is none.
-  await clearToken();
-  for (const fn of unauthorizedListeners) fn();
+/** Goes up with every sign-in. */
+let currentSession = 0;
+
+async function handleUnauthorized(sentIn: number): Promise<never> {
+  // A request from before the last sign-in can answer after it, and says nothing about the session there is now.
+  if (sentIn === currentSession) {
+    for (const fn of unauthorizedListeners) fn();
+    // The bearer is dead server-side; keeping it means replaying it after
+    // every restart. Clearing is a no-op on the web, where there is none.
+    await clearToken();
+  }
   throw new AuthRequiredError();
 }
 
@@ -144,16 +150,25 @@ export function mergeHeaders(
   return headers;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  const sentIn = currentSession; // before reading the token: a sign-in can land in between
+  const headers = mergeHeaders(init?.headers, await authHeaders());
+  // A form writes its own type, with the boundary in it.
+  if (init?.body instanceof FormData) headers.delete("Content-Type");
   const resp = await fetch(`${apiBase()}${path}`, {
     credentials: "include",
     // A connection that hangs ends as a failure, so that the screen behind it can say so.
     signal: AbortSignal.timeout(30_000),
     ...init,
-    headers: mergeHeaders(init?.headers, await authHeaders()),
+    headers,
   });
-  if (resp.status === 401) await handleUnauthorized();
+  if (resp.status === 401) await handleUnauthorized(sentIn);
   if (!resp.ok) throw await apiError(resp);
+  return resp;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const resp = await send(path, init);
   if (resp.status === 204) return undefined as T;
   return resp.json() as Promise<T>;
 }
@@ -192,6 +207,7 @@ export const api = {
       signal: AbortSignal.timeout(30_000),
     });
     if (!resp.ok) throw await apiError(resp);
+    currentSession += 1;
     if (isNative()) {
       const data = (await resp.json()) as { access_token: string };
       await setToken(data.access_token);
@@ -215,6 +231,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ id_token: idToken }),
     });
+    currentSession += 1;
     return data.access_token;
   },
 
@@ -402,26 +419,12 @@ export const api = {
     }),
 
   // --- pronunciation ---
-  scorePronunciation: async (
-    audio: Blob,
-    referenceText: string,
-    language: string,
-  ): Promise<PronunciationScoreResponse> => {
+  scorePronunciation: (audio: Blob, referenceText: string, language: string) => {
     const fd = new FormData();
     fd.append("audio", audio, "user.webm");
     fd.append("reference_text", referenceText);
     fd.append("language", language);
-    const resp = await fetch(`${apiBase()}/pronunciation/score`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
-      body: fd,
-      // Una conexión colgada dejaría «Evaluando…» para siempre, con el micrófono apagado.
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await apiError(resp);
-    return resp.json() as Promise<PronunciationScoreResponse>;
+    return request<PronunciationScoreResponse>("/pronunciation/score", { method: "POST", body: fd });
   },
 
   /**
@@ -497,26 +500,12 @@ export const api = {
   getStorySchedule: (storyId: string) =>
     request<ScheduleResponse>(`/stories/${storyId}/schedule`),
 
-  resolveMC: async (
-    storyId: string,
-    audio: Blob,
-    options: string[],
-    language: string,
-  ): Promise<MCResolveResponse> => {
+  resolveMC: (storyId: string, audio: Blob, options: string[], language: string) => {
     const fd = new FormData();
     fd.append("audio", audio, "mc.webm");
     fd.append("options", JSON.stringify(options));
     fd.append("language", language);
-    const resp = await fetch(`${apiBase()}/stories/${storyId}/quiz/resolve-mc`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
-      body: fd,
-      signal: AbortSignal.timeout(30_000), // as in scorePronunciation
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await apiError(resp);
-    return resp.json() as Promise<MCResolveResponse>;
+    return request<MCResolveResponse>(`/stories/${storyId}/quiz/resolve-mc`, { method: "POST", body: fd });
   },
 
   // --- speak (voice conversation) ---
@@ -528,7 +517,7 @@ export const api = {
    * the caller's abort signal for unmount teardown. One controller for both:
    * AbortSignal.any is missing before iOS 17.4 and Chrome 116.
    */
-  speakTurn: async (
+  speakTurn: (
     audio: Blob,
     opts: {
       language: string;
@@ -539,7 +528,7 @@ export const api = {
       sessionId?: string;
       signal?: AbortSignal;
     },
-  ): Promise<SpeakTurnResponse> => {
+  ) => {
     const fd = new FormData();
     fd.append("audio", audio, "turn.webm");
     fd.append("language", opts.language);
@@ -552,16 +541,7 @@ export const api = {
     const cut = new AbortController();
     setTimeout(() => cut.abort(), 60_000);
     opts.signal?.addEventListener("abort", () => cut.abort());
-    const resp = await fetch(`${apiBase()}/speak/turn`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
-      body: fd,
-      signal: cut.signal,
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await apiError(resp);
-    return resp.json() as Promise<SpeakTurnResponse>;
+    return request<SpeakTurnResponse>("/speak/turn", { method: "POST", body: fd, signal: cut.signal });
   },
 
   speakFinish: (payload: SpeakFinishRequest) =>
@@ -619,15 +599,6 @@ export const api = {
   archiveTallerCard: (cardId: string) =>
     request<void>(`/taller/cards/${cardId}/archive`, { method: "POST" }),
 
-  // TSV crudo, no JSON — bypassa request() (mismo patrón que login()).
-  exportTaller: async (): Promise<string> => {
-    const resp = await fetch(`${apiBase()}/taller/export`, {
-      credentials: "include",
-      headers: await authHeaders(),
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await apiError(resp);
-    return resp.text();
-  },
+  // TSV crudo, no JSON.
+  exportTaller: async () => (await send("/taller/export")).text(),
 };
