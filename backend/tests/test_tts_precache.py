@@ -31,6 +31,11 @@ def test_collect_story_sequence_orders_title_then_sentences():
     assert tts_precache.collect_story_sequence(content, None) == ["S1.", "S2?"]
 
 
+def test_collect_story_sequence_reads_a_line_named_like_its_breakdown():
+    content = {"sentences": [{"target": "S1."}, {"word": "S2.", "translation": "F2."}]}
+    assert tts_precache.collect_story_sequence(content) == ["S1.", "S2."]
+
+
 async def test_precache_story_contextualizes_sentences(monkeypatch):
     calls: list[dict] = []
 

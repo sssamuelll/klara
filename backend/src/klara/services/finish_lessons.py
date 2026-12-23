@@ -21,6 +21,7 @@ from klara.i18n import language_label
 from klara.llm.base import LLMClient, Message
 from klara.models import Story, VocabItem
 from klara.schemas.finish import ClozeQuizItem, MCQuizItem, ShadowQuizItem
+from klara.schemas.story import stored_line
 
 log = structlog.get_logger(__name__)
 
@@ -131,7 +132,7 @@ Devuelve SOLO este JSON, sin markdown ni texto extra:
 
 def _story_text_for_prompt(story: Story) -> str:
     sentences = (story.content or {}).get("sentences") or []
-    return "\n".join(s.get("target", "") for s in sentences if s.get("target"))
+    return "\n".join(line for s in sentences if (line := stored_line(s)[0]))
 
 
 def _lemmas_for_prompt(story: Story, lemmas: list[str]) -> str:

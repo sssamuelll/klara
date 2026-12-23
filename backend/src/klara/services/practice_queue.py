@@ -58,6 +58,7 @@ from klara.schemas.practice import (
     PracticeQueueOut,
     PracticeSentenceOut,
 )
+from klara.schemas.story import stored_line
 from klara.services.tokens import BAND_RANK as _BAND_RANK
 from klara.services.tokens import word_tokens_by_index as _word_tokens_by_index
 
@@ -190,8 +191,7 @@ async def _build_struggled_items(
         if not (0 <= sentence_index < len(sentences)):
             continue
         sentence = sentences[sentence_index]
-        target = sentence.get("target") or ""
-        native = sentence.get("native") or ""
+        target, native = stored_line(sentence)
         if not target:
             continue
 
@@ -254,11 +254,10 @@ def _resolve_review_sentence(
                 continue
             word = entry.get("word")
             if isinstance(word, str) and word.casefold() == target_norm:
-                target = sentence.get("target") or ""
+                target, native = stored_line(sentence)
                 if not target:
                     continue
-                resolved = PracticeSentenceOut(target=target, native=sentence.get("native") or "")
-                return resolved, index
+                return PracticeSentenceOut(target=target, native=native), index
     return None
 
 

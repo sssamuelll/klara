@@ -40,6 +40,14 @@ class StorySentenceOut(BaseModel):
     breakdown: list[OnErrorOmit[WordBreakdown]] | None = None
 
 
+def stored_line(sentence: dict) -> tuple[str, str]:
+    """A line and its translation, for whoever reads the stored JSON without this schema."""
+    return (
+        sentence.get("target") or sentence.get("word") or "",
+        sentence.get("native") or sentence.get("translation") or "",
+    )
+
+
 class ComprehensionQuestionOut(BaseModel):
     q_target: str
     q_native: str

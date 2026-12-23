@@ -4,6 +4,7 @@ import structlog
 
 from klara.config import Settings
 from klara.db import get_sessionmaker
+from klara.schemas.story import stored_line
 from klara.services.tts_service import get_or_synthesize
 from klara.tts import ElevenLabsTTS, InworldTTS, TTSError, TTSProvider
 
@@ -36,7 +37,7 @@ def collect_story_sequence(story_content: dict, title: str | None = None) -> lis
     if title and title.strip():
         sequence.append(title.strip())
     for s in story_content.get("sentences") or []:
-        target = (s.get("target") or "").strip()
+        target = stored_line(s)[0].strip()
         if target:
             sequence.append(target)
     return sequence
