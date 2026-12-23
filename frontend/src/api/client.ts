@@ -12,6 +12,7 @@ import type {
   InsightResponse,
   Invitation,
   InvitationCreate,
+  InvitePublic,
   KlaraNoteResponse,
   L1GenderNotesResponse,
   LearnerProfileIn,
@@ -57,6 +58,12 @@ export class ApiError extends Error {
    * Classifiers should branch on this, never on the human message.
    */
   reason?: string;
+  /**
+   * What the backend wrote: a sentence in the person's language, or a code
+   * such as «library.empty». Absent when it said nothing for this error (a 422
+   * is a list of fields, a proxy page is not ours). Screens show errorText().
+   */
+  detail?: string;
   constructor(status: number, message: string, reason?: string) {
     super(message);
     this.status = status;
@@ -65,29 +72,27 @@ export class ApiError extends Error {
 }
 
 /**
- * Turn a failed audio response into an ApiError. `detail` is a plain string on
- * most endpoints, but the audio quality gate sends an object — reading that
- * with `body.detail ?? …` stringified it to "[object Object]" and threw the
- * reason away, which is why every gate rejection looked like "speak louder".
+ * Turn a failed response into an ApiError. `detail` is a plain string on most
+ * endpoints, but the audio quality gate sends an object and a 422 a list —
+ * reading those with `body.detail ?? …` stringified them to "[object Object]".
  */
-async function audioApiError(resp: Response): Promise<ApiError> {
+async function apiError(resp: Response): Promise<ApiError> {
   // Read the body once: asking for .text() after a failed .json() throws a
   // TypeError, and the proxy's 502 page reached the learner as "no connection".
   const text = await resp.text();
-  let message = text;
+  let detail: string | undefined;
   let reason: string | undefined;
   try {
-    const detail = JSON.parse(text)?.detail;
-    if (detail !== null && typeof detail === "object") {
-      message = typeof detail.message === "string" ? detail.message : "";
-      reason = typeof detail.reason === "string" ? detail.reason : undefined;
-    } else if (typeof detail === "string") {
-      message = detail;
-    }
+    const sent = JSON.parse(text)?.detail;
+    const said = typeof sent === "object" ? sent?.message : sent;
+    if (typeof said === "string") detail = said;
+    if (typeof sent?.reason === "string") reason = sent.reason;
   } catch {
     // Not JSON: the proxy's own page, or plain text.
   }
-  return new ApiError(resp.status, message || `${resp.status} ${resp.statusText}`, reason);
+  const error = new ApiError(resp.status, detail || `${resp.status} ${resp.statusText}`, reason);
+  error.detail = detail;
+  return error;
 }
 
 export class AuthRequiredError extends ApiError {
@@ -148,20 +153,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: mergeHeaders(init?.headers, await authHeaders()),
   });
   if (resp.status === 401) await handleUnauthorized();
-  if (!resp.ok) {
-    // Read body once as text; try to parse as JSON. Reading both .json() and
-    // .text() on the same Response throws "body stream already read" because
-    // the body is consumed on first read.
-    const text = await resp.text();
-    let detail: string;
-    try {
-      const body = JSON.parse(text);
-      detail = body.detail ?? JSON.stringify(body);
-    } catch {
-      detail = text;
-    }
-    throw new ApiError(resp.status, `${resp.status} ${resp.statusText}: ${detail}`);
-  }
+  if (!resp.ok) throw await apiError(resp);
   if (resp.status === 204) return undefined as T;
   return resp.json() as Promise<T>;
 }
@@ -199,17 +191,7 @@ export const api = {
       body: body.toString(),
       signal: AbortSignal.timeout(30_000),
     });
-    if (!resp.ok) {
-      const text = await resp.text();
-      let detail: string;
-      try {
-        const j = JSON.parse(text);
-        detail = j.detail ?? JSON.stringify(j);
-      } catch {
-        detail = text;
-      }
-      throw new ApiError(resp.status, `${resp.status}: ${detail}`);
-    }
+    if (!resp.ok) throw await apiError(resp);
     if (isNative()) {
       const data = (await resp.json()) as { access_token: string };
       await setToken(data.access_token);
@@ -253,6 +235,9 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
+
+  publicInvitation: (token: string) =>
+    request<InvitePublic>(`/invitations/${encodeURIComponent(token)}`),
 
   requestVerifyToken: (email: string) =>
     request<void>("/auth/request-verify-token", {
@@ -435,7 +420,7 @@ export const api = {
       signal: AbortSignal.timeout(30_000),
     });
     if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await audioApiError(resp);
+    if (!resp.ok) throw await apiError(resp);
     return resp.json() as Promise<PronunciationScoreResponse>;
   },
 
@@ -530,7 +515,7 @@ export const api = {
       signal: AbortSignal.timeout(30_000), // as in scorePronunciation
     });
     if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await audioApiError(resp);
+    if (!resp.ok) throw await apiError(resp);
     return resp.json() as Promise<MCResolveResponse>;
   },
 
@@ -575,7 +560,7 @@ export const api = {
       signal: cut.signal,
     });
     if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await audioApiError(resp);
+    if (!resp.ok) throw await apiError(resp);
     return resp.json() as Promise<SpeakTurnResponse>;
   },
 
@@ -641,10 +626,7 @@ export const api = {
       signal: AbortSignal.timeout(30_000),
     });
     if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) {
-      const text = await resp.text();
-      throw new ApiError(resp.status, `${resp.status} ${resp.statusText}: ${text}`);
-    }
+    if (!resp.ok) throw await apiError(resp);
     return resp.text();
   },
 };

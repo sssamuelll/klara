@@ -173,6 +173,9 @@ export interface Invitation {
   share_url: string;
 }
 
+/** What an invitation link says to whoever opens it. */
+export type InvitePublic = Pick<Invitation, "email" | "expires_at" | "state">;
+
 export interface InvitationCreate {
   email?: string;
   note?: string;

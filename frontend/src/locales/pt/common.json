@@ -673,7 +673,8 @@
         "inviteInvalid": "Este link de convite não é válido.",
         "inviteExpired": "Este link de convite expirou.",
         "inviteUsed": "Este link de convite já foi usado.",
-        "inviteRevoked": "Este link de convite foi revogado."
+        "inviteRevoked": "Este link de convite foi revogado.",
+        "accountExists": "A tua conta já está criada. Entra com o teu email e a tua palavra-passe."
       },
       "verifyEmailSent": "Enviámos-te um email para confirmar o endereço."
     },
@@ -696,7 +697,8 @@
       "success": "Nova palavra-passe guardada. Entra com ela.",
       "goLogin": "Ir para entrar",
       "error": {
-        "missingToken": "O link está incompleto. Abre novamente o link do e-mail."
+        "missingToken": "O link está incompleto. Abre novamente o link do e-mail.",
+        "expired": "Este link expirou. Pede um novo."
       }
     }
   },

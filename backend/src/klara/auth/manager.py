@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from klara.auth.db import AuthSessionDep, UserDbDep
 from klara.auth.email import EmailService
 from klara.auth.invitations import InvitationService, require_active
+from klara.auth.oauth_google import OAUTH_REFUSAL_HEADER
 from klara.config import Settings, get_settings
 from klara.i18n.messages import DEFAULT_LOCALE, SUPPORTED, t
 from klara.models import User
@@ -225,6 +226,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, UUID]):
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=t("auth.invite_required", locale),
+                    headers={OAUTH_REFUSAL_HEADER: "invite"},
                 ) from None
 
         return await super().oauth_callback(

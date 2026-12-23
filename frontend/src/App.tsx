@@ -5,6 +5,7 @@ import { setLanguage } from "./i18n";
 import Masthead from "./components/Masthead";
 import NativeChrome from "./components/NativeChrome";
 import ProtectedRoute from "./components/ProtectedRoute";
+import SessionError from "./components/SessionError";
 import TabBar from "./components/TabBar";
 import Landing from "./routes/Landing";
 import Hoy from "./routes/Hoy";
@@ -74,11 +75,15 @@ function V4Shell() {
 }
 
 function RootGate() {
-  const { user, loading } = useAuth();
+  const { user, loading, error, expired } = useAuth();
   // El cascarón vacío mientras se resuelve la sesión: pinta el papel a alto
   // completo y así la portada no entra desde un fondo distinto del suyo.
   if (loading) return <div className="k-app" />;
-  if (!user) return <Landing />;
+  if (!user) {
+    if (error) return <div className="k-app"><SessionError /></div>;
+    // Se quedó sin sesión con la app abierta: el login se lo dice; la portada es para quien no tiene cuenta.
+    return expired ? <Navigate to="/login" replace /> : <Landing />;
+  }
   return (
     <V4Frame>
       <ProtectedRoute>

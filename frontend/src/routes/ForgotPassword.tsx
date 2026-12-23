@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api } from "../api/client";
+import { ApiError, api } from "../api/client";
+import { errorText } from "../lib/errorText";
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -18,7 +19,7 @@ export default function ForgotPassword() {
       await api.forgotPassword(email.trim().toLowerCase());
       setSent(true);
     } catch (e2) {
-      setError(e2 instanceof Error ? e2.message : String(e2));
+      setError(e2 instanceof ApiError && e2.status === 422 ? t("waitlist.error.invalid") : errorText(e2));
     } finally {
       setSubmitting(false);
     }

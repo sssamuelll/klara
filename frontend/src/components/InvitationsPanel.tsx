@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { Invitation, WaitlistRow } from "../api/types";
+import { errorText } from "../lib/errorText";
 
 export default function InvitationsPanel() {
   const { t } = useTranslation();
@@ -26,7 +27,7 @@ export default function InvitationsPanel() {
       setItems(list);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     } finally {
       setLoading(false);
     }
@@ -39,7 +40,7 @@ export default function InvitationsPanel() {
       setWaitlist(list);
       setWlError(null);
     } catch (e) {
-      setWlError(e instanceof Error ? e.message : String(e));
+      setWlError(errorText(e));
     } finally {
       setWaitlistLoading(false);
     }
@@ -66,7 +67,7 @@ export default function InvitationsPanel() {
       setNewNote("");
       await reload();
     } catch (e2) {
-      setError(e2 instanceof Error ? e2.message : String(e2));
+      setError(errorText(e2));
     } finally {
       setCreating(false);
     }
@@ -78,7 +79,7 @@ export default function InvitationsPanel() {
       await api.revokeInvitation(id);
       await reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     }
   }
 
@@ -111,7 +112,7 @@ export default function InvitationsPanel() {
       }
       await api.markWaitlistInvited(row.id);
     } catch (e) {
-      setWlError(e instanceof Error ? e.message : String(e));
+      setWlError(errorText(e));
     } finally {
       await reloadAll();
       setInvitingId(null);

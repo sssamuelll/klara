@@ -673,7 +673,8 @@
         "inviteInvalid": "Ce lien d'invitation n'est pas valide.",
         "inviteExpired": "Ce lien d'invitation a expiré.",
         "inviteUsed": "Ce lien d'invitation a déjà été utilisé.",
-        "inviteRevoked": "Ce lien d'invitation a été révoqué."
+        "inviteRevoked": "Ce lien d'invitation a été révoqué.",
+        "accountExists": "Ton compte est déjà créé. Connecte-toi avec ton e-mail et ton mot de passe."
       },
       "verifyEmailSent": "Nous t'avons envoyé un e-mail pour confirmer ton adresse."
     },
@@ -696,7 +697,8 @@
       "success": "Nouveau mot de passe enregistré. Connecte-toi avec.",
       "goLogin": "Aller à la connexion",
       "error": {
-        "missingToken": "Le lien est incomplet. Rouvre le lien reçu par e-mail."
+        "missingToken": "Le lien est incomplet. Rouvre le lien reçu par e-mail.",
+        "expired": "Ce lien a expiré. Demande-en un nouveau."
       }
     }
   },

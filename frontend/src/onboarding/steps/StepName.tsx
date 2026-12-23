@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../lib/auth";
+import { errorText } from "../../lib/errorText";
 import type { StepProps } from "../data";
 import ObPrompt from "../primitives/ObPrompt";
 import ObNav from "../primitives/ObNav";
@@ -28,7 +29,7 @@ export default function StepName({ data, setField, next, whisper }: Props) {
       await patchUser({ display_name: trimmed });
       next();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo no salió bien.");
+      setError(errorText(e));
     } finally {
       setSubmitting(false);
     }

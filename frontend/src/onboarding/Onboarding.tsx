@@ -5,8 +5,7 @@ import {
   useState,
   type ComponentType,
 } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../lib/auth";
+import { useAuth, useSignOut } from "../lib/auth";
 import KlaraMark from "../components/KlaraMark";
 import {
   INITIAL_DATA,
@@ -102,8 +101,8 @@ function writeDraft(draft: DraftShape) {
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 export default function Onboarding() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { signOut, failed } = useSignOut();
 
   const hasPassword = user?.auth_methods.includes("password") ?? false;
 
@@ -161,15 +160,6 @@ export default function Onboarding() {
     setStep((s) => Math.max(s - 1, 0));
   }, []);
 
-  async function handleExit() {
-    try {
-      await logout();
-    } catch {
-      /* ignore */
-    }
-    navigate("/login", { replace: true });
-  }
-
   const isChapter = step >= 1 && step <= total;
   const chapterIndex = isChapter ? step : 0; // 1..total
 
@@ -209,7 +199,7 @@ export default function Onboarding() {
         <button
           type="button"
           className="k-btn k-btn--text k-topline__exit"
-          onClick={() => void handleExit()}
+          onClick={() => void signOut()}
         >
           Salir
         </button>
@@ -221,6 +211,8 @@ export default function Onboarding() {
           {isChapter ? `${pad2(chapterIndex)}/${pad2(total)}` : ""}
         </span>
       </header>
+
+      {failed && <p className="k-error" role="alert">{failed}</p>}
 
       {isChapter && (
         <div className="k-bar k-bar--segs">

@@ -673,7 +673,8 @@
         "inviteInvalid": "El enlace de invitación no es válido.",
         "inviteExpired": "Este enlace de invitación expiró.",
         "inviteUsed": "Este enlace de invitación ya fue usado.",
-        "inviteRevoked": "Este enlace de invitación fue revocado."
+        "inviteRevoked": "Este enlace de invitación fue revocado.",
+        "accountExists": "Tu cuenta ya está creada. Entra con tu correo y tu contraseña."
       },
       "verifyEmailSent": "Te enviamos un correo para confirmar la dirección."
     },
@@ -696,7 +697,8 @@
       "success": "Contraseña nueva guardada. Entra con ella.",
       "goLogin": "Ir a entrar",
       "error": {
-        "missingToken": "El enlace está incompleto. Abre otra vez el enlace del correo."
+        "missingToken": "El enlace está incompleto. Abre otra vez el enlace del correo.",
+        "expired": "El enlace expiró. Pide uno nuevo."
       }
     }
   },

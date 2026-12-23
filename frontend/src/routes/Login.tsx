@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "../api/client";
 import { apiBase } from "../lib/apiBase";
 import { useAuth } from "../lib/auth";
+import { errorText } from "../lib/errorText";
 import {
   GoogleCancelled,
   GoogleNotConfigured,
@@ -14,11 +16,15 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { login, reload } = useAuth();
+  const { login, reload, expired } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // What the server's callback says when Google's page did not end in a session.
+  const google = useSearchParams()[0].get("google");
+  const [error, setError] = useState<string | null>(
+    google === "invite" ? t("auth.signup.inviteOnly.body") : google ? t("auth.login.error.googleFailed") : null,
+  );
 
   const from = (location.state as { from?: string } | null)?.from ?? "/";
 
@@ -40,8 +46,9 @@ export default function Login() {
     try {
       await login(email.trim().toLowerCase(), password);
       navigate(from, { replace: true });
-    } catch {
-      setError(t("auth.login.error.invalidCredentials"));
+    } catch (err) {
+      const wrong = err instanceof ApiError && err.status === 400;
+      setError(wrong ? t("auth.login.error.invalidCredentials") : errorText(err));
     } finally {
       setSubmitting(false);
     }
@@ -69,7 +76,9 @@ export default function Login() {
       setError(
         err instanceof GoogleNotConfigured
           ? t("auth.login.error.googleNativeUnavailable")
-          : t("auth.login.error.googleFailed"),
+          : err instanceof ApiError
+            ? errorText(err)
+            : t("auth.login.error.googleFailed"),
       );
     }
   }
@@ -82,6 +91,7 @@ export default function Login() {
       <hr className="k-hairline" />
 
       {error && <div className="k-error" role="alert">{error}</div>}
+      {expired && !error && <p className="k-note" role="status">{t("errors.session_expired")}</p>}
 
       <form onSubmit={onSubmit}>
         <label className="k-field">

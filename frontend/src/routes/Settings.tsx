@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ApiError, api } from "../api/client";
+import { api } from "../api/client";
 import type { CEFRLevel, LanguageCode } from "../api/types";
 import { alternarIdioma, estudioParaGuardar, type MapasCargados } from "../lib/idiomasEstudio";
 import { LANGUAGE_CODES, languageLabel } from "../lib/languages";
-import { useAuth } from "../lib/auth";
+import { useSignOut } from "../lib/auth";
+import { errorText } from "../lib/errorText";
 import { patchUser, useUser } from "../lib/user";
 import InvitationsPanel from "../components/InvitationsPanel";
 import PasswordSetForm from "../components/PasswordSetForm";
@@ -16,7 +17,7 @@ export default function Settings() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user, loading } = useUser();
-  const { logout } = useAuth();
+  const { signOut, failed } = useSignOut();
   const [displayName, setDisplayName] = useState("");
   const [level, setLevel] = useState<CEFRLevel>("A0");
   const [nativeLang, setNativeLang] = useState<LanguageCode>("es");
@@ -88,9 +89,7 @@ export default function Settings() {
       });
       setSaved(true);
     } catch (e2) {
-      // 422 `study_languages.sin_mapa`: el `detail` es un código, no un mensaje para el aprendiz.
-      const sinMapa = e2 instanceof ApiError && e2.message.includes("study_languages.sin_mapa");
-      setError(e2 instanceof Error && !sinMapa ? e2.message : t("common.unknownError"));
+      setError(errorText(e2));
     } finally {
       setSaving(false);
     }
@@ -126,6 +125,7 @@ export default function Settings() {
             className="k-field__input"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
+            maxLength={100}
             disabled={saving}
           />
         </label>
@@ -252,6 +252,7 @@ export default function Settings() {
             placeholder={t("settings.field.contextPlaceholder")}
             value={context}
             onChange={(e) => setContext(e.target.value)}
+            maxLength={500}
             disabled={saving}
           />
         </label>
@@ -289,17 +290,11 @@ export default function Settings() {
           >
             {t("settings.account.changePasswordBtn")}
           </button>
-          <button
-            type="button"
-            className="k-btn k-btn--ghost"
-            onClick={async () => {
-              await logout();
-              navigate("/login", { replace: true });
-            }}
-          >
+          <button type="button" className="k-btn k-btn--ghost" onClick={() => void signOut()}>
             {t("settings.account.logoutBtn")}
           </button>
         </div>
+        {failed && <p className="k-error" role="alert">{failed}</p>}
       </section>
 
       {user?.is_superuser && (

@@ -47,11 +47,7 @@ export default function Module() {
       const story = await api.claimModuleStory(id);
       navigate(`/estudiar/${story.id}`, { state: { from: `/module/${id}` } });
     } catch (e) {
-      // ApiError.message is `${status} ${statusText}: ${detail}` (see
-      // client.ts) — the backend's "library.empty" detail code is a
-      // contract string, not localized, so a substring match on the
-      // composite message is safe.
-      if (e instanceof ApiError && e.status === 404 && e.message.includes("library.empty")) {
+      if (e instanceof ApiError && e.detail === "library.empty") {
         navigate(`/story/new?module=${id}`);
       } else {
         setError(t("module.claimError"));

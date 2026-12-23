@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api } from "../api/client";
+import { ApiError, api } from "../api/client";
+import { errorText } from "../lib/errorText";
 
 export default function ResetPassword() {
   const { t } = useTranslation();
@@ -25,7 +26,8 @@ export default function ResetPassword() {
       await api.resetPassword(token, password);
       setDone(true);
     } catch (e2) {
-      setError(e2 instanceof Error ? e2.message : String(e2));
+      const stale = e2 instanceof ApiError && e2.detail === "RESET_PASSWORD_BAD_TOKEN";
+      setError(stale ? t("auth.reset.error.expired") : errorText(e2));
     } finally {
       setSubmitting(false);
     }

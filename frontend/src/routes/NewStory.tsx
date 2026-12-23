@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import KlaraMark from "../components/KlaraMark";
+import { errorText } from "../lib/errorText";
 
 const SUGGESTION_KEYS = [
   "newstory.chip.supermarket",
@@ -46,7 +47,7 @@ export default function NewStory() {
           /* fall through to the normal error */
         }
       }
-      setError(e instanceof Error ? e.message : t("common.unknownError"));
+      setError(errorText(e));
     } finally {
       setLoading(false);
     }

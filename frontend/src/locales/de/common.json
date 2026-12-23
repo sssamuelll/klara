@@ -673,7 +673,8 @@
         "inviteInvalid": "Dieser Einladungslink ist ungültig.",
         "inviteExpired": "Dieser Einladungslink ist abgelaufen.",
         "inviteUsed": "Dieser Einladungslink wurde bereits verwendet.",
-        "inviteRevoked": "Dieser Einladungslink wurde widerrufen."
+        "inviteRevoked": "Dieser Einladungslink wurde widerrufen.",
+        "accountExists": "Dein Konto ist schon angelegt. Melde dich mit E-Mail und Passwort an."
       },
       "verifyEmailSent": "Wir haben dir eine E-Mail zur Bestätigung geschickt."
     },
@@ -696,7 +697,8 @@
       "success": "Neues Passwort gespeichert. Melde dich damit an.",
       "goLogin": "Zur Anmeldung",
       "error": {
-        "missingToken": "Der Link ist unvollständig. Öffne den Link aus der E-Mail noch einmal."
+        "missingToken": "Der Link ist unvollständig. Öffne den Link aus der E-Mail noch einmal.",
+        "expired": "Dieser Link ist abgelaufen. Fordere einen neuen an."
       }
     }
   },

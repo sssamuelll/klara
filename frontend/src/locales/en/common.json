@@ -673,7 +673,8 @@
         "inviteInvalid": "This invitation link is not valid.",
         "inviteExpired": "This invitation link has expired.",
         "inviteUsed": "This invitation link has already been used.",
-        "inviteRevoked": "This invitation link has been revoked."
+        "inviteRevoked": "This invitation link has been revoked.",
+        "accountExists": "Your account is already created. Log in with your email and password."
       },
       "verifyEmailSent": "We sent you an email to confirm your address."
     },
@@ -696,7 +697,8 @@
       "success": "New password saved. Sign in with it.",
       "goLogin": "Go to sign in",
       "error": {
-        "missingToken": "This link is incomplete. Open the link from your email again."
+        "missingToken": "This link is incomplete. Open the link from your email again.",
+        "expired": "This link has expired. Ask for a new one."
       }
     }
   },

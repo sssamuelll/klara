@@ -10,7 +10,7 @@ from starlette.requests import Request
 
 from klara.auth.backend import auth_backend
 from klara.auth.bearer import bearer_backend
-from klara.auth.oauth_google import make_google_oauth_client
+from klara.auth.oauth_google import OAUTH_REFUSAL_HEADER, make_google_oauth_client
 from klara.auth.schemas import UserCreate, UserRead
 from klara.auth.users import fastapi_users
 from klara.catalogo.cargar import get_catalogo
@@ -135,20 +135,24 @@ class LocaleMiddleware(BaseHTTPMiddleware):
 
 
 class OAuthCallbackRedirectMiddleware(BaseHTTPMiddleware):
-    """fastapi-users' OAuth callback returns 204 + Set-Cookie, which leaves the
-    browser stuck on a blank page after the provider redirect. Convert it to a
-    302 → "/" so browser-driven OAuth flows actually land in the SPA."""
+    """The provider sends the browser back to this API URL, so every answer has to
+    end in the SPA: fastapi-users' 204 + Set-Cookie would leave a blank page, and
+    a refusal its raw JSON. The login screen turns `?google=` into words."""
 
     async def dispatch(self, request: Request, call_next):
         response = await call_next(request)
         path = request.url.path
-        if (
-            path.startswith("/api/v1/auth/")
-            and path.endswith("/callback")
-            and response.status_code == 204
-        ):
-            response.status_code = 302
-            response.headers["Location"] = "/"
+        if not (path.startswith("/api/v1/auth/") and path.endswith("/callback")):
+            return response
+        if response.status_code == 204:
+            target = "/"
+        elif request.query_params.get("error") == "access_denied":
+            target = "/login"  # they cancelled: there is nothing to explain
+        else:
+            log.warning("auth.oauth_callback_refused", status_code=response.status_code)
+            target = f"/login?google={response.headers.get(OAUTH_REFUSAL_HEADER, 'failed')}"
+        response.status_code = 302
+        response.headers["Location"] = target
         return response
 
 

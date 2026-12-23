@@ -1,17 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { apiBase } from "../lib/apiBase";
-import { useAuth } from "../lib/auth";
+import { ApiError, api } from "../api/client";
+import type { InvitePublic } from "../api/types";
+import { AccountExists, useAuth } from "../lib/auth";
+import { errorText } from "../lib/errorText";
 import { detectBrowserLang } from "../lib/preferences";
-
-type InviteState = "active" | "expired" | "used" | "revoked";
-
-interface InvitePublic {
-  email: string | null;
-  expires_at: string;
-  state: InviteState;
-}
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -23,6 +17,8 @@ export default function Signup() {
   const [invite, setInvite] = useState<InvitePublic | null>(null);
   const [inviteLoading, setInviteLoading] = useState<boolean>(Boolean(inviteToken));
   const [inviteError, setInviteError] = useState<string | null>(null);
+  const [unread, setUnread] = useState(false); // the check itself failed: the link may be fine
+  const [attempt, setAttempt] = useState(0);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,14 +30,12 @@ export default function Signup() {
   useEffect(() => {
     if (!inviteToken) return;
     let cancelled = false;
+    setInviteLoading(true);
+    setInviteError(null);
+    setUnread(false);
     (async () => {
       try {
-        const r = await fetch(`${apiBase()}/invitations/${inviteToken}`);
-        if (!r.ok) {
-          if (!cancelled) setInviteError(t("auth.signup.error.inviteInvalid"));
-          return;
-        }
-        const body: InvitePublic = await r.json();
+        const body = await api.publicInvitation(inviteToken);
         if (cancelled) return;
         setInvite(body);
         if (body.email) setEmail(body.email);
@@ -54,8 +48,11 @@ export default function Signup() {
               : "auth.signup.error.inviteRevoked";
           setInviteError(t(key));
         }
-      } catch {
-        if (!cancelled) setInviteError(t("auth.signup.error.inviteInvalid"));
+      } catch (e) {
+        if (cancelled) return;
+        const unknown = e instanceof ApiError && e.status === 404;
+        setInviteError(unknown ? t("auth.signup.error.inviteInvalid") : errorText(e));
+        setUnread(!unknown);
       } finally {
         if (!cancelled) setInviteLoading(false);
       }
@@ -63,7 +60,7 @@ export default function Signup() {
     return () => {
       cancelled = true;
     };
-  }, [inviteToken, t]);
+  }, [inviteToken, attempt, t]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -83,8 +80,13 @@ export default function Signup() {
       });
       navigate("/", { replace: true });
     } catch (e2) {
-      const msg = e2 instanceof Error ? e2.message : String(e2);
-      setError(msg);
+      setError(
+        e2 instanceof AccountExists
+          ? t("auth.signup.error.accountExists")
+          : e2 instanceof ApiError && e2.status === 422
+            ? t("waitlist.error.invalid")
+            : errorText(e2),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -121,7 +123,14 @@ export default function Signup() {
           <h1 className="k-hero__title">{t("auth.signup.inviteOnly.title")}</h1>
         </header>
         <hr className="k-hairline" />
-        <div className="k-error" role="alert">{inviteError}</div>
+        <div className="k-error" role="alert">
+          {inviteError}{" "}
+          {unread && (
+            <button type="button" className="k-btn k-btn--text" onClick={() => setAttempt((n) => n + 1)}>
+              {t("hoy.reintentar")}
+            </button>
+          )}
+        </div>
         <div className="k-wrap">
           <Link className="k-btn" to="/login">{t("auth.signup.loginLink")}</Link>
         </div>

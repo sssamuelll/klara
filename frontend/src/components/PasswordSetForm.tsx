@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth";
+import { errorText } from "../lib/errorText";
 import { api } from "../api/client";
 
 export interface PasswordSetFormProps {
@@ -37,7 +38,7 @@ export default function PasswordSetForm({ onSuccess, submitLabel }: PasswordSetF
       setConfirm("");
       onSuccess?.();
     } catch (e2) {
-      setError(e2 instanceof Error ? e2.message : t("common.unknownError"));
+      setError(errorText(e2));
     } finally {
       setSubmitting(false);
     }
