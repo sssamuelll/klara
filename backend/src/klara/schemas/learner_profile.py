@@ -75,7 +75,8 @@ class LearnerProfileIn(BaseModel):
 
         for qid, (trigger, text_key, maxlen) in CONDITIONAL_TEXT.items():
             if text_key in answers:
-                if answers.get(qid) != trigger:
+                picked = answers.get(qid)
+                if trigger not in (picked if isinstance(picked, list) else [picked]):
                     raise ValueError(f"{text_key} solo es válida si {qid} == {trigger!r}")
                 val = answers[text_key]
                 if val is not None and (not isinstance(val, str) or len(val) > maxlen):

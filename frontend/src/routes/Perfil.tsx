@@ -14,7 +14,8 @@ export default function Perfil() {
   const { user } = useUser();
   const { signOut, failed } = useSignOut();
   const [theme, setTheme] = useTheme();
-  const [aprendizaje, setAprendizaje] = useState<LearnerProfileOut | null>(null);
+  // undefined: not known, still loading or failed. null: never filled in.
+  const [aprendizaje, setAprendizaje] = useState<LearnerProfileOut | null | undefined>();
 
   useEffect(() => {
     let vivo = true;
@@ -35,13 +36,16 @@ export default function Perfil() {
         month: "short",
       })
     : "";
-  const estadoAprendizaje = !aprendizaje
-    ? t("perfil.aprendizaje.fila.sinLlenar")
-    : aprendizaje.stale || !aprendizaje.synthesis
-      ? t("perfil.aprendizaje.fila.pendiente")
-      : aprendizaje.status === "completo"
-        ? t("perfil.aprendizaje.fila.completo", { fecha })
-        : t("perfil.aprendizaje.fila.aMedias", { fecha });
+  const estadoAprendizaje =
+    aprendizaje === undefined
+      ? ""
+      : aprendizaje === null
+        ? t("perfil.aprendizaje.fila.sinLlenar")
+        : aprendizaje.stale || !aprendizaje.synthesis
+          ? t("perfil.aprendizaje.fila.pendiente")
+          : aprendizaje.status === "completo"
+            ? t("perfil.aprendizaje.fila.completo", { fecha })
+            : t("perfil.aprendizaje.fila.aMedias", { fecha });
 
   return (
     <main className="k-page">

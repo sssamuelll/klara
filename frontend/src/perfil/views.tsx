@@ -20,6 +20,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import KlaraMark from "../components/KlaraMark";
 import type { TKey } from "../i18n/keys";
+import { otherPicked } from "./answers";
 import { OB_PREGUNTAS, type ObPregunta } from "./catalog";
 
 /** Las claves del cuestionario salen del catálogo (datos), así que tsc no
@@ -39,6 +40,44 @@ export function esVacia(v: Respuesta | undefined): boolean {
   return false;
 }
 
+function TopLine({ meta }: { meta: string }) {
+  return (
+    <header className="k-topline">
+      <span className="k-topline__mark">
+        {/* Sin `speaking`: aquí Klara no está sonando, y el halo del átomo 16
+            es señal de audio (sus Notas prohíben el decorativo). Que está
+            leyendo lo dice la copia de espera. */}
+        <KlaraMark size={13} />
+        <span className="wordmark">Klara</span>
+      </span>
+      <span className="k-topline__meta">{meta}</span>
+    </header>
+  );
+}
+
+/** While nobody knows whether there is a profile to bring back. Starting blank would mean answering again what was
+ *  already saved, and a save that the server refuses. */
+export function Opening({ error, onRetry }: { error: string | null; onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <main className="k-page">
+      <TopLine meta={t("perfil.aprendizaje.kicker")} />
+      <div className="k-live">
+        {error ? (
+          <p className="k-error" role="alert">
+            {error}{" "}
+            <button type="button" className="k-btn k-btn--text" onClick={onRetry}>
+              {t("hoy.reintentar")}
+            </button>
+          </p>
+        ) : (
+          <span className="k-spinner" role="status" aria-label={t("common.loading")} />
+        )}
+      </div>
+    </main>
+  );
+}
+
 /* ---------------------------------------------------------------- Entrada */
 
 export function Entrada({
@@ -53,13 +92,7 @@ export function Entrada({
   const { t } = useTranslation();
   return (
     <main className="k-page">
-      <header className="k-topline">
-        <span className="k-topline__mark">
-          <KlaraMark size={13} />
-          <span className="wordmark">Klara</span>
-        </span>
-        <span className="k-topline__meta">{t("perfil.aprendizaje.kicker")}</span>
-      </header>
+      <TopLine meta={t("perfil.aprendizaje.kicker")} />
       <div className="k-live">
         <p className="k-cap">{t("perfil.aprendizaje.entrada.antes")}</p>
         <header className="k-hero k-hero--quiet">
@@ -157,12 +190,9 @@ export function Pregunta({ q, idx, answers, onSet, onNext, onSkip, onBack, ultim
     return () => window.clearTimeout(auto.current);
   }, [q.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const opOtra = q.otra !== undefined ? q.ops[q.otra] : null;
   const opNeg = q.excl !== undefined ? q.ops[q.excl] : null;
   const otraKey = `${q.id}_otra`;
-  const otraSel =
-    opOtra !== null &&
-    (q.control === "radio" ? val === opOtra : Array.isArray(val) && val.includes(opOtra));
+  const otraSel = otherPicked(q, val);
 
   const label = (n: number) => t(qk(`perfil.aprendizaje.q.${q.id}.op.${n}`));
 
@@ -380,16 +410,23 @@ export function partirProsa(prosa: string | null): { anclado: string; dicho: str
   return { anclado: primero.trim(), dicho: resto.join("\n\n").trim() };
 }
 
+/** Saving and reading are two steps: nothing is «guardado» until the server says so. */
+export type Phase = "saving" | "reading" | "ready";
+
 export function Sintesis({
   prosa,
   facts,
-  pendiente,
+  phase,
+  error,
+  onRetry,
   onListo,
   onCorregir,
 }: {
   prosa: string | null;
   facts: Record<string, unknown> | null;
-  pendiente: boolean;
+  phase: Phase;
+  error: string | null;
+  onRetry: () => void;
   onListo: () => void;
   onCorregir: () => void;
 }) {
@@ -399,34 +436,42 @@ export function Sintesis({
 
   return (
     <main className="k-page">
-      <header className="k-topline">
-        <span className="k-topline__mark">
-          {/* Sin `speaking`: aquí Klara no está sonando, está escribiendo, y el
-              halo del átomo 16 es señal de audio (sus Notas prohíben el
-              decorativo). Que está pensando lo dice la copia de espera. */}
-          <KlaraMark size={13} />
-          <span className="wordmark">Klara</span>
-        </span>
-        <span className="k-topline__meta">
-          {pendiente
-            ? t("perfil.aprendizaje.sintesis.guardado")
-            : t("perfil.aprendizaje.sintesis.tuPerfil")}
-        </span>
-      </header>
+      <TopLine
+        meta={t(phase === "reading" ? "perfil.aprendizaje.sintesis.guardado" : "perfil.aprendizaje.sintesis.tuPerfil")}
+      />
       <div className="k-live">
-        <header className="k-hero k-hero--quiet">
-          <h1 className="k-hero__title">
-            {t("perfil.aprendizaje.sintesis.h1pre")}{" "}
-            <em>{t("perfil.aprendizaje.sintesis.h1em")}</em>
-            {t("perfil.aprendizaje.sintesis.h1post")}
-          </h1>
-        </header>
-        {pendiente ? (
+        {!error && (
+          <header className="k-hero k-hero--quiet">
+            <h1 className="k-hero__title">
+              {t("perfil.aprendizaje.sintesis.h1pre")}{" "}
+              <em>{t("perfil.aprendizaje.sintesis.h1em")}</em>
+              {t("perfil.aprendizaje.sintesis.h1post")}
+            </h1>
+          </header>
+        )}
+        {error ? (
+          <p className="k-error" role="alert">
+            {error}{" "}
+            <button type="button" className="k-btn k-btn--text" onClick={onRetry}>
+              {t("hoy.reintentar")}
+            </button>
+          </p>
+        ) : phase !== "ready" ? (
           <p className="k-note k-note--bare" role="status">
             {t("perfil.aprendizaje.sintesis.esperando")}
           </p>
         ) : (
           <>
+            {/* Guardado, pero sin lectura: tardó más de lo que se espera o
+                falló. Volver a guardar es lo que la pide otra vez. */}
+            {!prosa && (
+              <p className="k-note k-note--bare" role="status">
+                {t("perfil.aprendizaje.fila.pendiente")}{" "}
+                <button type="button" className="k-btn k-btn--text" onClick={onRetry}>
+                  {t("hoy.reintentar")}
+                </button>
+              </p>
+            )}
             {/* La procedencia se dice con el filete de la nota, no con una
                 regla punteada nueva: lo observado va a plomo («arriba, lo que
                 hiciste») y lo que dices de ti va al margen, que es como el
@@ -459,7 +504,9 @@ export function Sintesis({
                 </ul>
               </>
             ) : null}
-            <p className="k-note k-note--bare">{t("perfil.aprendizaje.sintesis.pie")}</p>
+            {prosa || entradas.length ? (
+              <p className="k-note k-note--bare">{t("perfil.aprendizaje.sintesis.pie")}</p>
+            ) : null}
           </>
         )}
       </div>
@@ -467,9 +514,11 @@ export function Sintesis({
         <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={onCorregir}>
           {t("perfil.aprendizaje.sintesis.corregir")}
         </button>
-        <button type="button" className="k-btn k-btn--block" onClick={onListo}>
-          {t("perfil.aprendizaje.sintesis.entendido")}
-        </button>
+        {!error && (
+          <button type="button" className="k-btn k-btn--block" onClick={onListo} disabled={phase === "saving"}>
+            {t("perfil.aprendizaje.sintesis.entendido")}
+          </button>
+        )}
       </div>
     </main>
   );

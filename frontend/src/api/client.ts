@@ -294,7 +294,7 @@ export const api = {
    *  estado legítimo del perfil, no un error que haya que reportar. */
   getLearningProfile: async (): Promise<LearnerProfileOut | null> => {
     try {
-      return await request<LearnerProfileOut>("/me/learning-profile");
+      return await request<LearnerProfileOut>("/me/learning-profile", { signal: AbortSignal.timeout(15_000) });
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) return null;
       throw e;
@@ -306,7 +306,7 @@ export const api = {
   putLearningProfile: (body: LearnerProfileIn, expectedVersion?: number) =>
     request<LearnerProfileOut>(
       `/me/learning-profile${expectedVersion === undefined ? "" : `?expected_version=${expectedVersion}`}`,
-      { method: "PUT", body: JSON.stringify(body) }
+      { method: "PUT", body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) }
     ),
 
   listModules: () => request<ModulePathItem[]>("/modules"),
