@@ -266,7 +266,7 @@ La evidencia de caso va al ítem del caso correcto de ese hueco (`de:caso:acusat
 
 **El repaso de un género** saca una frase del banco del sustantivo. Solo usa frases en nominativo o de un caso que ya tenga fila en `user_facets`, así un repaso nunca pide una regla que todavía no viste. Aun así, esa respuesta también cuenta como evidencia de la regla. En un repaso, los casos en juego son el nominativo más los casos que ya tienen fila, y las opciones que se ofrecen salen de ahí.
 
-**`sombra`.** Azure ya puntúa por fonema (`pronunciation/azure_client.py:72`, con granularidad `Phoneme`). Cada lado de un contraste guarda su símbolo en el alfabeto de Azure, por ejemplo `ih` / `iy`. La respuesta cuenta como acierto si el fonema objetivo supera `UMBRAL_FONEMA`, una perilla que arranca en 60. El promedio de la palabra no cuenta.
+**`sombra`.** Azure ya puntúa por fonema (`pronunciation/azure_client.py:72`, con granularidad `Phoneme`). Cada lado de un contraste guarda su símbolo en IPA, tal como lo devuelve Azure (`ɪ` / `i`): el cliente ya pide `phonemeAlphabet: IPA`. La respuesta cuenta como acierto si el fonema objetivo supera `UMBRAL_FONEMA`, una perilla que arranca en 60. El promedio de la palabra no cuenta.
 
 **`trazo`.** Está en 5.5.
 
@@ -486,16 +486,16 @@ Para el japonés, bajo `:lang(ja)` las pilas `--font-serif`, `--font-sans` y `--
 
 **Unidad 1**, nivel B2: 8 contrastes del inglés americano (en-US), con una lección por contraste.
 
-| Contraste | Pares (ejemplos) | Azure |
+| Contraste | Pares (ejemplos) | Azure (IPA) |
 |---|---|---|
-| ɪ / iː | ship–sheep, live–leave, bit–beat | ih / iy |
-| æ / ʌ | cat–cut, bag–bug, cap–cup | ae / ah |
-| æ / ɑ | hat–hot, cap–cop, sack–sock | ae / aa |
+| ɪ / iː | ship–sheep, sit–seat, bit–beat | ɪ / i |
+| æ / ʌ | cat–cut, bag–bug, cap–cup | æ / ʌ |
+| æ / ɑ | hat–hot, cap–cop, sack–sock | æ / ɑ |
 | b / v | berry–very, ban–van, best–vest | b / v |
 | s / z | sip–zip, bus–buzz, ice–eyes | s / z |
-| ʃ / tʃ | ship–chip, share–chair, wash–watch | sh / ch |
-| θ / t | three–tree, thin–tin, thank–tank | th / t |
-| dʒ / j | jet–yet, joke–yolk, jam–yam | jh / y |
+| ʃ / tʃ | ship–chip, share–chair, wash–watch | ʃ / tʃ |
+| θ / t | three–tree, thin–tin, thank–tank | θ / t |
+| dʒ / j | jet–yet, joke–yolk, jam–yam | dʒ / j |
 
 **La plantilla `contraste`** arma la lección así:
 
