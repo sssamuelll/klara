@@ -215,6 +215,7 @@ function StoryView() {
         addFailed={addFailed}
         scoresBySentence={practice.scoresBySentence}
         unscored={practice.unscored}
+        said={practice.said}
         onRestart={() => {
           practice.reset();
           setFinished(false);

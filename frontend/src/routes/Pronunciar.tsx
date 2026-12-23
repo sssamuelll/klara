@@ -55,22 +55,20 @@ function tallySummary(
   items: PracticeItem[],
   sentences: StorySentence[],
   scoresBySentence: Record<number, PronScores>,
-): { clear: number; mid: number; revisit: number; answered: number } {
+): { clear: number; mid: number; revisit: number } {
   let clear = 0;
   let mid = 0;
   let revisit = 0;
-  let answered = 0;
   for (let i = 0; i < items.length; i++) {
     const scores = scoresBySentence[i];
     if (!scores || Object.keys(scores).length === 0) continue;
     const band = focusBand(sentences[i].target, items[i].focusText, scores);
     if (!band) continue;
-    answered++;
     if (band === "good") clear++;
     else if (band === "ok") mid++;
     else revisit++;
   }
-  return { clear, mid, revisit, answered };
+  return { clear, mid, revisit };
 }
 
 export default function Pronunciar(): JSX.Element | null {
@@ -148,8 +146,10 @@ export default function Pronunciar(): JSX.Element | null {
       const scores = practice.scoresBySentence[i];
       // Salta items sin carta, sin score, o con score vacío ({}) — este
       // último pasaría `!scores` pero no es una respuesta real (alineado con
-      // tallySummary, que exige Object.keys(scores).length > 0).
+      // tallySummary, que exige Object.keys(scores).length > 0). Y si se está
+      // evaluando otra toma de la frase, la nota que tiene es la de antes.
       if (!it.cardId || !scores || Object.keys(scores).length === 0 || sent.has(i)) continue;
+      if (practice.pending.includes(i)) continue;
       idxs.push(i);
       reviews.push({
         cardId: it.cardId,
@@ -174,7 +174,7 @@ export default function Pronunciar(): JSX.Element | null {
         // la sesión (spec §4.4: "ofrecer reintento").
         if (sent === sentRef.current) setSendState("failed");
       });
-  }, [items, sentences, practice.scoresBySentence]);
+  }, [items, sentences, practice.scoresBySentence, practice.pending]);
 
   // With the summary already open, a late score goes out too: that of a sentence left while it was being scored.
   useEffect(() => {
@@ -284,7 +284,7 @@ export default function Pronunciar(): JSX.Element | null {
 
   // ---- RESUMEN ------------------------------------------------------------
   if (phase === "summary") {
-    const { clear, mid, revisit, answered } = tallySummary(items, sentences, practice.scoresBySentence);
+    const { clear, mid, revisit } = tallySummary(items, sentences, practice.scoresBySentence);
     // Glosa local por palabra-foco (reusa focusTx del item; el contrato del backend
     // NO devuelve traducción — spec §4.3 "contrato mínimo").
     const txByFocus: Record<string, string> = {};
@@ -298,7 +298,7 @@ export default function Pronunciar(): JSX.Element | null {
             <span className="k-hero__tag">{t("practice.summary.kicker")}</span>
             {/* What was said, with a score or without one yet: the figures below only count the scored ones. */}
             <h1 className="k-hero__title">
-              {t("practice.summary.title", { count: answered + practice.unscored + practice.pending })}
+              {t("practice.summary.title", { count: practice.said })}
             </h1>
             <p className="k-hero__dek">{t("practice.summary.dek")}</p>
             <p className="k-hero__meta">
@@ -313,7 +313,7 @@ export default function Pronunciar(): JSX.Element | null {
           {practice.unscored > 0 && (
             <p className="k-error" role="alert">{t("pron.unscored", { count: practice.unscored })}</p>
           )}
-          {practice.pending > 0 && <p className="k-note" role="status">{t("pron.evaluating")}</p>}
+          {practice.pending.length > 0 && <p className="k-note" role="status">{t("pron.evaluating")}</p>}
 
           {rescheduled.length > 0 && (
             <>

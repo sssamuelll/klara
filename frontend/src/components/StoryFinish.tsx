@@ -72,8 +72,10 @@ function IcPlay(): JSX.Element {
 interface Props {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
-  /** How many sentences were said and could not be scored. */
+  /** How many sentences have a last take that could not be scored. */
   unscored: number;
+  /** How many were said, with a score or without one. */
+  said: number;
   reviewIds: Set<string>;
   adding: string | null;
   /** The word that could not be added to review, until the next try. */
@@ -102,6 +104,7 @@ export default function StoryFinish({
   story,
   scoresBySentence,
   unscored,
+  said,
   reviewIds,
   adding,
   addFailed,
@@ -161,6 +164,7 @@ export default function StoryFinish({
         story={story}
         scoresBySentence={scoresBySentence}
         unscored={unscored}
+        said={said}
         quizResults={quizResults}
         saveFailed={saveFailed}
         onSave={save}
@@ -919,6 +923,7 @@ interface SummaryProps {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
   unscored: number;
+  said: number;
   quizResults: QuizResult[];
   saveFailed: boolean;
   onSave: () => void;
@@ -939,6 +944,7 @@ function Summary({
   story,
   scoresBySentence,
   unscored,
+  said,
   quizResults,
   saveFailed,
   onSave,
@@ -957,7 +963,6 @@ function Summary({
   const opening = next === "opening";
   const sentences = story.content.sentences;
 
-  const sentencesPracticed = Object.keys(scoresBySentence).length;
   const allBands = Object.values(scoresBySentence).flatMap((s) => Object.values(s));
   const clarityPct = allBands.length
     ? Math.round((allBands.filter((v) => v === "good").length / allBands.length) * 100)
@@ -1104,7 +1109,7 @@ function Summary({
             </span>
             <h1 className="k-hero__title">{story.title}.</h1>
             <p className="k-hero__meta">
-              <strong>{sentencesPracticed + unscored}</strong>
+              <strong>{said}</strong>
               {" / "}
               <strong>{sentences.length}</strong> {t("story.finish.summary.sentencesPronounced")}
               {clarityPct !== null && (

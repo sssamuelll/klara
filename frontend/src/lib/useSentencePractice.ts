@@ -41,6 +41,7 @@ import {
   worstBadWord,
   type MicRecorder,
   type PronunciationError,
+  type PronunciationErrorKind,
   type ScoreBand,
 } from "./pronunciation";
 import { startPcmCapture, pcmStreamingSupported } from "./pcmCapture";
@@ -80,6 +81,9 @@ function badWordsFromBands(text: string, bands: PronScores): string[] {
   }
   return out;
 }
+
+/** The takes in which nobody said the sentence: no voice, or less of it than a syllable. */
+const NOT_SAID: PronunciationErrorKind[] = ["no_speech", "audio_too_short"];
 
 /** `map` without its entry for `index`; the same object if it has none, so that nothing renders again. */
 function without<T>(map: Record<number, T>, index: number): Record<number, T> {
@@ -148,10 +152,12 @@ export interface UseSentencePractice {
   duration: number;
 
   pronError: PronunciationError | null;
-  /** How many sentences were said and could not be scored, for the end to say it too. */
+  /** How many have a last take that could not be scored, for the end to say it too. */
   unscored: number;
-  /** How many are still being scored. */
-  pending: number;
+  /** The ones still being scored. */
+  pending: number[];
+  /** How many were said: scored, not scored, or on their way. */
+  said: number;
 
   // Handlers (wired straight into EstudiarView props)
   handlePlayPause: () => void;
@@ -199,6 +205,10 @@ export function useSentencePractice({
   const [failedTakes, setFailedTakes] = useState<Record<number, PronunciationError>>({});
   // Apart from those: nothing was said, and it is over once the microphone opens or the learner moves on.
   const [micFailure, setMicFailure] = useState<PronunciationError | null>(null);
+  // «Otra vez» only puts away what the sentence has. It is there again on coming back and at the end, unless a new
+  // take has replaced it: with its score, or with its failure, which leaves the score before it as it was.
+  const [retrying, setRetrying] = useState(false);
+  const [saidIdxs, setSaidIdxs] = useState<number[]>([]);
   const [rate, setRate] = useState<Rate>(chosenRate);
   const [micAnalyser, setMicAnalyser] = useState<AnalyserNode | null>(null);
   const [micLevel, setMicLevel] = useState<MicLevel>("silent");
@@ -231,6 +241,7 @@ export function useSentencePractice({
     setRecordingIndex(null);
     setMicAnalyser(null);
     setMicFailure(null);
+    setRetrying(false);
     teardownStream();
   }, [teardownStream]);
 
@@ -271,14 +282,6 @@ export function useSentencePractice({
     chosenRate = next;
     setPlaybackRate(next); // the sentence that is already sounding, too
   }, [rate]);
-
-  const clearFeedback = useCallback(() => {
-    delete takesRef.current[currentIndex];
-    setScoresBySentence((s) => without(s, currentIndex));
-    setPhoneticHintsBySentence((s) => without(s, currentIndex));
-    setDiagnosisBySentence((s) => without(s, currentIndex));
-    setDiagnosingIndex((cur) => (cur === currentIndex ? null : cur));
-  }, [currentIndex]);
 
   const fetchAndStoreHints = useCallback(
     async (idx: number, sentenceText: string, bands: PronScores, language: string, counts: () => boolean) => {
@@ -325,8 +328,7 @@ export function useSentencePractice({
     const epoch = epochRef.current;
     try {
       stop(); // any Klara playback stops when the mic opens
-      clearFeedback();
-      setFailedTakes((s) => without(s, currentIndex));
+      setRetrying(true);
       setMicFailure(null);
       const rec = await startMicRecording();
       if (epoch !== epochRef.current) {
@@ -383,7 +385,7 @@ export function useSentencePractice({
     } finally {
       startingRef.current = false;
     }
-  }, [clearFeedback, current, currentIndex, evaluatingIdxs, recordingIndex, targetLanguage, teardownStream]);
+  }, [current, currentIndex, evaluatingIdxs, recordingIndex, targetLanguage, teardownStream]);
 
   const stopRecording = useCallback(async () => {
     const rec = recorderRef.current;
@@ -393,11 +395,15 @@ export function useSentencePractice({
     takesRef.current[idxAtStart] = take;
     const counts = () => takesRef.current[idxAtStart] === take;
     const fail = (error: PronunciationError) => {
-      if (counts()) setFailedTakes((s) => ({ ...s, [idxAtStart]: error }));
+      if (!counts()) return;
+      setFailedTakes((s) => ({ ...s, [idxAtStart]: error }));
+      if (!NOT_SAID.includes(error.kind)) setSaidIdxs((l) => [...l, idxAtStart]);
     };
     recorderRef.current = null;
     setRecordingIndex(null);
     setMicAnalyser(null);
+    setRetrying(false);
+    setFailedTakes((s) => without(s, idxAtStart));
     setEvaluatingIdxs((l) => [...l, idxAtStart]);
     const stream = streamRef.current;
     streamRef.current = null;
@@ -436,7 +442,14 @@ export function useSentencePractice({
       }
       if (!resp) resp = await scoreAudio(blob, sentence.target, targetLanguage);
       const bands = bandsByTokenIndex(sentence.target, resp.words);
-      if (counts()) setScoresBySentence((s) => ({ ...s, [idxAtStart]: bands }));
+      if (counts()) {
+        setScoresBySentence((s) => ({ ...s, [idxAtStart]: bands }));
+        setSaidIdxs((l) => [...l, idxAtStart]);
+        // The advice was about the take before.
+        setPhoneticHintsBySentence((s) => without(s, idxAtStart));
+        setDiagnosisBySentence((s) => without(s, idxAtStart));
+        setDiagnosingIndex((cur) => (cur === idxAtStart ? null : cur));
+      }
       // Best-effort: persist the attempt so SRS + souvenir picker can use it
       // across sessions. Failure here doesn't affect the UX. We persist against
       // the line's ORIGIN story at its ORIGINAL story index — NOT idxAtStart
@@ -469,11 +482,11 @@ export function useSentencePractice({
     }
   }, [fetchAndStoreDiagnosis, fetchAndStoreHints, persistTargets, recordingIndex, sentences, targetLanguage]);
 
-  /** Gives up the take that is being recorded, or dismisses what failed. */
+  /** Gives up the take that is being recorded, or puts away what the sentence has. */
   const cancelRecording = useCallback(() => {
     abandonRecording();
-    setFailedTakes((s) => without(s, currentIndex));
-  }, [abandonRecording, currentIndex]);
+    setRetrying(true);
+  }, [abandonRecording]);
 
   // Primary stop trigger for the sentence pronunciation flow: 1.5s of
   // silence (after a 800ms grace period) auto-stops the take. Manual
@@ -510,10 +523,10 @@ export function useSentencePractice({
   }, [abandonRecording, currentIndex]);
 
   const onRetry = useCallback(() => {
-    clearFeedback();
+    setRetrying(true);
     // The retry button doesn't start recording immediately — user holds the
     // mic (or presses M) to re-attempt. This matches the hold-to-talk model.
-  }, [clearFeedback]);
+  }, []);
 
   const reset = useCallback(() => {
     stop();
@@ -521,6 +534,7 @@ export function useSentencePractice({
     takesRef.current = {};
     setEvaluatingIdxs([]);
     setFailedTakes({});
+    setSaidIdxs([]);
     setCurrentIndex(0);
     setScoresBySentence({});
     setPhoneticHintsBySentence({});
@@ -557,8 +571,7 @@ export function useSentencePractice({
         void startRecording();
       } else if (e.key === "Escape") {
         e.preventDefault();
-        if (recordingIndex !== null) cancelRecording();
-        else if (currentIndex in scoresBySentence) clearFeedback();
+        if (!evaluatingIdxs.includes(currentIndex)) cancelRecording(); // the score on its way has to be seen
       }
     }
     function onKeyUp(e: KeyboardEvent) {
@@ -576,21 +589,20 @@ export function useSentencePractice({
     };
   }, [
     cancelRecording,
-    clearFeedback,
     currentIndex,
+    evaluatingIdxs,
     goNext,
     goPrev,
     handlePlayPause,
     keyboardEnabled,
-    recordingIndex,
-    scoresBySentence,
     startRecording,
     stopRecording,
   ]);
 
   const recording = recordingIndex === currentIndex;
   const evaluating = evaluatingIdxs.includes(currentIndex);
-  const feedback = scoresBySentence[currentIndex];
+  const failed = retrying ? undefined : failedTakes[currentIndex];
+  const feedback = retrying || failed ? undefined : scoresBySentence[currentIndex];
   const phoneticHints = phoneticHintsBySentence[currentIndex];
   const diagnosis = diagnosisBySentence[currentIndex];
   const sentencePlaying = playingIndex === currentIndex && tts.playing;
@@ -611,9 +623,10 @@ export function useSentencePractice({
     sentencePlaying,
     progress: sentencePlaying ? tts.progress : 0,
     duration: tts.duration,
-    pronError: micFailure ?? failedTakes[currentIndex] ?? null,
+    pronError: micFailure ?? failed ?? null,
     unscored: Object.keys(failedTakes).length,
-    pending: evaluatingIdxs.length,
+    pending: evaluatingIdxs,
+    said: new Set([...saidIdxs, ...evaluatingIdxs]).size,
     handlePlayPause,
     handleListenFromFeedback,
     cycleSpeed,
