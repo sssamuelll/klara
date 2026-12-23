@@ -282,7 +282,8 @@ def par_minimo(cat: Catalogo, act: Actividad, ctx: Contexto) -> dict:
         }
     # No se repite el par, pero el lado sale siempre a la suerte: si una palabra no pudiera
     # volver a sonar, al repetirse su par la respuesta se sabría sin escuchar.
-    par = _sin_usar(list(c.pares), ctx, lambda p: f"par:{p[0].texto}")
+    # La clave lleva las dos palabras: «hat» abre un par en dos contrastes.
+    par = _sin_usar(list(c.pares), ctx, lambda p: f"par:{p[0].texto}/{p[1].texto}")
     correcta = ctx.rng.choice((0, 1))
     # Siempre en el orden del catálogo: cada sonido en su sitio.
     return {

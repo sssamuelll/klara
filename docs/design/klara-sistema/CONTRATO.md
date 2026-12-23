@@ -202,7 +202,7 @@ Literales justificados: **15px** de cuerpo (la escala salta de `--t-mark` 14 a `
 - **reposo**: contorno — fondo `--paper`, borde 1px `--rule`, color `--ink`. Con `--ink`: fondo y borde `--ink`, color `--paper`.
 - `data-on="true"` (**activo**): fondo `--paper-2` y borde `--ink` (control encendido, p. ej. el silencio de Speak). El borde es la segunda señal: en oscuro `--paper-2` sobre `--paper` no se ve.
 - `.k-rbtn--rec[data-on="true"]` (**grabando**): fondo y borde `--accent`, color `--on-accent`, y `.k-rbtn__ring` visible —`inset: -8px`, borde 1px `--accent`— latiendo con `klara-breath` a `--dur-breath`.
-- `:disabled` (**deshabilitado**): `opacity: 0.45`, `cursor: default`, `pointer-events: none`.
+- `:disabled` (**deshabilitado**): `opacity: 0.45`, `cursor: default`, `pointer-events: none`. `aria-disabled="true"` se ve igual y es para una espera corta del control que tiene el foco (el micrófono mientras evalúa): con `disabled` el foco se perdería. El `onClick` tiene que ignorar el toque.
 - `:hover`: `transform: scale(1.04)`, y en el contorno `border-color: var(--ink)`. Entra por el mismo criterio que el `:active` del átomo 1 (aparece en cuatro hojas: sentence-view.css:234, finish.css:534, speak.css:27, speak.css:246).
 - `:active`: `transform: scale(0.95)`.
 - `data-done="true"`: ya sonó — el botón **se apaga**: contorno con borde `--rule` y color `--ink-3`, también sobre `--ink` (es la memoria de `.qcard__play[data-on]`, que en su hoja significaba «ya lo escuchaste», no «está sonando»; allí invertía a contorno de tinta plena y el estado gastado pesaba más que el disponible — aquí pesa menos). El mismo atributo significa otra cosa en la barra de progreso, y eso es deliberado (gramática 3).

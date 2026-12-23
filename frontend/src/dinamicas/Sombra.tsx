@@ -51,6 +51,7 @@ export default function Sombra({ contenido: c, capacidades, onResultado }: Props
   }, [c, phase, result, onResultado]);
 
   const grabar = () => {
+    if (phase === "scoring") return;
     const ahora = performance.now();
     if (grabando) {
       // El segundo de un doble toque cortaría la grabación recién abierta.
@@ -87,7 +88,9 @@ export default function Sombra({ contenido: c, capacidades, onResultado }: Props
           className="k-rbtn k-rbtn--lg k-rbtn--ink k-rbtn--rec"
           data-on={grabando || undefined}
           onClick={grabar}
-          disabled={phase === "scoring" || evidencia !== null}
+          // Evaluando no se deshabilita: soltaría el foco, y el siguiente Tab caería en «Ahora no puedo hablar».
+          aria-disabled={phase === "scoring" || undefined}
+          disabled={evidencia !== null}
           aria-label={t(grabando ? "story.sentence.micAriaRecording" : "story.sentence.micAria")}
         >
           <span className="k-rbtn__ring" aria-hidden="true" />

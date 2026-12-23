@@ -815,8 +815,10 @@
   color: var(--ink-3);
 }
 
-/* Atenuado por primera vez con un solo valor (los .3 de mobile3:127 suben a .45). */
-.k-rbtn:disabled {
+/* Atenuado por primera vez con un solo valor (los .3 de mobile3:127 suben a .45).
+   `aria-disabled` es la espera corta de un control que tiene el foco: `disabled` lo soltaría. */
+.k-rbtn:disabled,
+.k-rbtn[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
   pointer-events: none;

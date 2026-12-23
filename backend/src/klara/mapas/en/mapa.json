@@ -11,7 +11,7 @@
       "titulo": "Sounds Spanish doesn’t have",
       "nivel": "B2",
       "puedo": [
-        "Puedo oír la diferencia entre ship y sheep, y entre otros siete pares de sonidos.",
+        "Puedo oír la diferencia entre «ship» y «sheep», y entre otros siete pares de sonidos.",
         "Puedo decir cada sonido de forma que se entienda la palabra que quiero."
       ],
       "sabes": {
@@ -21,7 +21,7 @@
         {
           "id": "i-corta",
           "titulo": "ship / sheep",
-          "bajada": "la i corta y la i larga",
+          "bajada": "la «i» corta y la «i» larga",
           "plantilla": "contraste",
           "items": [
             "en:contraste:ɪ-iː"
@@ -54,7 +54,7 @@
         {
           "id": "berry-very",
           "titulo": "berry / very",
-          "bajada": "la b y la v, que en inglés sí se distinguen",
+          "bajada": "la «b» y la «v», que en inglés sí se distinguen",
           "plantilla": "contraste",
           "items": [
             "en:contraste:b-v"
@@ -66,7 +66,7 @@
         {
           "id": "sip-zip",
           "titulo": "sip / zip",
-          "bajada": "la s sorda y la z que vibra",
+          "bajada": "la «s» sorda y la «z» que vibra",
           "plantilla": "contraste",
           "items": [
             "en:contraste:s-z"
@@ -78,7 +78,7 @@
         {
           "id": "ship-chip",
           "titulo": "ship / chip",
-          "bajada": "la sh continua y la ch con golpe",
+          "bajada": "la «sh» continua y la «ch» con golpe",
           "plantilla": "contraste",
           "items": [
             "en:contraste:ʃ-tʃ"
@@ -90,7 +90,7 @@
         {
           "id": "three-tree",
           "titulo": "three / tree",
-          "bajada": "la th de think",
+          "bajada": "la «th» de «think»",
           "plantilla": "contraste",
           "items": [
             "en:contraste:θ-t"
@@ -102,7 +102,7 @@
         {
           "id": "jet-yet",
           "titulo": "jet / yet",
-          "bajada": "la j de jet y la y de yet",
+          "bajada": "la «j» de «jet» y la «y» de «yet»",
           "plantilla": "contraste",
           "items": [
             "en:contraste:dʒ-j"
