@@ -87,7 +87,7 @@
     "startAnyway": "Empezar aquí igual",
     "stories": "{{count}} de {{total}} historias",
     "words": "{{count}} de {{total}} palabras",
-    "empty": "Aún no hay ruta para este idioma. Mientras tanto, genera historias libres."
+    "empty": "Aún no hay ruta para este idioma."
   },
   "module": {
     "back": "Volver a la ruta",

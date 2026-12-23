@@ -329,11 +329,12 @@ export default function Sesion(): JSX.Element {
     // esta, devolvería la misma. Se espera (y si había fallado, se pide otra vez) con la pantalla de carga,
     // para que el botón responda ya. Si tampoco llega, se vuelve al final, que lo dice; y lo mismo si quedan
     // respuestas por llegar, porque sin ellas el servidor contesta al cierre sin dar la corrida por hecha.
+    // Las que rechazó no van a llegar: la primera vez se dice, y el toque siguiente ya sigue.
     setWaiting(true);
     const cerrada = await cerrar();
     if (!montada.current) return;
     setWaiting(false);
-    if (!cerrada || outbox.size > 0) return;
+    if (!cerrada || outbox.size > 0 || (refused.current > 0 && unsaved === 0)) return;
     dispatch({ tipo: "cargando" });
     // One of the two: together they ask for two sessions, and the run of one stays open for good. A new address
     // already asks again.

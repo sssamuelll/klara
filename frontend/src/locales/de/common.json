@@ -87,7 +87,7 @@
     "startAnyway": "Trotzdem hier anfangen",
     "stories": "{{count}} von {{total}} Geschichten",
     "words": "{{count}} von {{total}} Wörtern",
-    "empty": "Für diese Sprache gibt es noch keinen Weg. Erzeuge derweil freie Geschichten."
+    "empty": "Für diese Sprache gibt es noch keinen Weg."
   },
   "module": {
     "back": "Zurück zum Weg",

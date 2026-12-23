@@ -87,7 +87,7 @@
     "startAnyway": "Começar aqui mesmo assim",
     "stories": "{{count}} de {{total}} histórias",
     "words": "{{count}} de {{total}} palavras",
-    "empty": "Ainda não há percurso para esta língua. Entretanto, gera histórias livres."
+    "empty": "Ainda não há percurso para esta língua."
   },
   "module": {
     "back": "Voltar ao percurso",

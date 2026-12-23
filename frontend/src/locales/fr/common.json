@@ -87,7 +87,7 @@
     "startAnyway": "Commencer ici quand même",
     "stories": "{{count}} sur {{total}} histoires",
     "words": "{{count}} sur {{total}} mots",
-    "empty": "Pas encore de parcours pour cette langue. En attendant, génère des histoires libres."
+    "empty": "Pas encore de parcours pour cette langue."
   },
   "module": {
     "back": "Retour au parcours",

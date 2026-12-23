@@ -87,7 +87,7 @@
     "startAnyway": "Start here anyway",
     "stories": "{{count}} of {{total}} stories",
     "words": "{{count}} of {{total}} words",
-    "empty": "No path for this language yet. Meanwhile, generate stories on any topic."
+    "empty": "No path for this language yet."
   },
   "module": {
     "back": "Back to the path",
