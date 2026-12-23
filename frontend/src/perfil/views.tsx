@@ -458,7 +458,7 @@ export function Sintesis({
           </p>
         ) : phase !== "ready" ? (
           <p className="k-note k-note--bare" role="status">
-            {t("perfil.aprendizaje.sintesis.esperando")}
+            {t(phase === "saving" ? "settings.button.saving" : "perfil.aprendizaje.sintesis.esperando")}
           </p>
         ) : (
           <>
@@ -512,7 +512,13 @@ export function Sintesis({
         )}
       </div>
       <div className="k-wrap">
-        <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={onCorregir}>
+        {/* Not while it saves: what is on its way would land on top of what is being corrected. */}
+        <button
+          type="button"
+          className="k-btn k-btn--ghost k-btn--block"
+          onClick={onCorregir}
+          disabled={phase === "saving" && !error}
+        >
           {t("perfil.aprendizaje.sintesis.corregir")}
         </button>
         {!error && (

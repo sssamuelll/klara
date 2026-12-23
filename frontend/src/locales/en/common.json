@@ -866,7 +866,7 @@
         "pie": "Klara will refine this with usage. You can read it and correct it whenever you want, from Profile.",
         "entendido": "Got it",
         "corregir": "Correct an answer",
-        "otherAnswers": "Other answers are already saved. If you try again, these will replace them."
+        "otherAnswers": "Other answers are already saved. If you try again, the ones you just gave will replace them."
       },
       "fila": {
         "titulo": "How you learn",
