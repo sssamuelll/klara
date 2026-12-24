@@ -68,12 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setExpired(false);
     } catch (e) {
       if (asking.current !== mine) return;
-      if (e instanceof AuthRequiredError) {
-        setUser(null);
-        setError(null);
-      } else {
-        setError(errorText(e));
-      }
+      // Whoever was here before may not be the one who has just signed in.
+      setUser(null);
+      setError(e instanceof AuthRequiredError ? null : errorText(e));
     } finally {
       clearTimeout(tooLong);
       if (asking.current === mine) setLoading(false);

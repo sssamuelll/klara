@@ -194,6 +194,8 @@ export default function WordPopover({
           <IcPlay />
         </button>
       </div>
+      {/* Next to its button: when the card scrolls, its lower part is out of sight. */}
+      {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
 
       {word.translation && <p className="k-card__tx">{word.translation}</p>}
 
@@ -208,7 +210,6 @@ export default function WordPopover({
         <p className="k-cap">{t("wpop.freq", { rank: word.frequency_rank })}</p>
       )}
 
-      {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
       {failed && <p className="k-error" role="alert">{t("story.end.words.addFailed")}</p>}
 
       <div className="k-card__foot">

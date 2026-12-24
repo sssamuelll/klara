@@ -162,7 +162,7 @@ def _read_content(data: dict[str, Any]) -> dict[str, Any]:
         ) from exc
     if not content.sentences:
         raise StoryGenerationError("No sentences in LLM response")
-    return content.model_dump()
+    return content.model_dump(exclude_none=True)
 
 
 async def _upsert_vocab_items(

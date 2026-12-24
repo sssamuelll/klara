@@ -115,7 +115,8 @@ export default function Settings() {
         <p className="k-hero__dek">{t("settings.sub")}</p>
       </header>
 
-      <form onSubmit={onSubmit}>
+      {/* «Saved» is about what the form said then; the chips are buttons, so they clear it themselves. */}
+      <form onSubmit={onSubmit} onChange={() => setSaved(false)}>
         <label className="k-field">
           <span className="k-field__label">{t("settings.field.name")}</span>
           <input
@@ -143,7 +144,10 @@ export default function Settings() {
                 aria-checked={l === level}
                 className="k-chip"
                 data-selected={l === level}
-                onClick={() => setLevel(l)}
+                onClick={() => {
+                  setLevel(l);
+                  setSaved(false);
+                }}
                 disabled={saving}
               >
                 {l}
@@ -229,7 +233,10 @@ export default function Settings() {
                       data-selected={marcado}
                       lang={m.idioma}
                       disabled={saving}
-                      onClick={() => setEstudio((a) => alternarIdioma(a, m.idioma, mapas.map((x) => x.idioma)))}
+                      onClick={() => {
+                        setEstudio((a) => alternarIdioma(a, m.idioma, mapas.map((x) => x.idioma)));
+                        setSaved(false);
+                      }}
                     >
                       {languageLabel(m.idioma)}
                     </button>

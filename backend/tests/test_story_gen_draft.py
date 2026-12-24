@@ -139,6 +139,8 @@ async def test_draft_stores_every_sentence_in_the_shape_its_readers_expect(db_se
     assert (stored["target"], stored["native"]) == ("Der Zucker fehlt.", "Falta el azúcar.")
     # A word without its translation is left out; the sentence stays.
     assert [w["word"] for w in stored["breakdown"]] == ["Der", "fehlt"]
+    # What the model left out stays out: a reader that wants a list refuses a null.
+    assert "new_words" not in stored
     # Coverage reads the same text the learner does.
     assert draft.dropped_lemmas == []
 
