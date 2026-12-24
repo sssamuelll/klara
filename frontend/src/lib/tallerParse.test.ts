@@ -45,6 +45,24 @@ describe("parse", () => {
     expect(soloBack.rejected).toEqual([{ line: 1, text: "   \tadenosín" }]);
   });
 
+  it("una cara más larga que el tope del servidor se rechaza y queda marcada: allá tumbaría el lote entero", () => {
+    const { cards, rejected } = parse(
+      [
+        `${"a".repeat(501)}\tcorto`,
+        `ATP\t${"b".repeat(2001)}`,
+        `${"a".repeat(500)}\t${"b".repeat(2000)}`,
+        `${"🧬".repeat(500)}\tel servidor cuenta letras, no unidades de UTF-16`,
+        "sin tab",
+      ].join("\n"),
+    );
+    expect(cards).toHaveLength(2);
+    expect(rejected.map((r) => [r.line, r.tooLong])).toEqual([
+      [1, true],
+      [2, true],
+      [5, undefined],
+    ]);
+  });
+
   it("preserva el número de línea real cuando hay líneas vacías y rechazos mezclados", () => {
     const texto = "ATP\tadenosín\n\nsin tab aquí\nADN\tácido";
     const { cards, rejected } = parse(texto);

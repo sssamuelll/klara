@@ -26,6 +26,7 @@ import type { StorySentence, StoryWord, WordBreakdown } from "../api/types";
 import { dockStatus } from "../lib/estadoDock";
 import type { PronunciationError, ScoreBand } from "../lib/pronunciation";
 import type { MicLevel } from "../lib/silenceDetector";
+import { useUnheard } from "../lib/tts";
 import SessTop from "./SessTop";
 
 interface Props {
@@ -222,6 +223,7 @@ export default function EstudiarView({
   onNext,
 }: Props): JSX.Element {
   const { t } = useTranslation();
+  const unheard = useUnheard(sentence.target);
 
   const tokens = useMemo(() => tokenize(sentence.target), [sentence.target]);
   const breakdownMap = useMemo(
@@ -422,6 +424,7 @@ export default function EstudiarView({
                   {t(status.despacio ? "estudiar.estadoK.leeDespacio" : "estudiar.estadoK.lee")}
                 </button>
               )}
+              {!status && unheard && <span role="status">{t("sesion.noSound")}</span>}
             </p>
           </div>
           <div className="k-dock__row">
@@ -450,6 +453,7 @@ export default function EstudiarView({
               className="k-rbtn k-rbtn--rec k-rbtn--md"
               data-on={recording ? "true" : "false"}
               aria-pressed={recording}
+              aria-disabled={evaluating || undefined}
               aria-label={
                 recording ? t("story.sentence.micAriaRecording") : t("story.sentence.micAria")
               }
@@ -462,6 +466,7 @@ export default function EstudiarView({
               type="button"
               className="k-rbtn k-rbtn--sm"
               aria-label={index < total - 1 ? t("story.step.next") : t("story.step.finish")}
+              disabled={evaluating && index === total - 1}
               onClick={onNext}
             >
               <IcNext />

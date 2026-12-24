@@ -76,6 +76,17 @@ describe("sesionReducer", () => {
     expect([con({}), con({ pistas: 1 }), con({ acierto: false })]).toEqual([true, true, false]);
   });
 
+  it("a right answer that needed too many hints is no hit, but there is nothing to correct", () => {
+    const after = (over: Partial<Evidencia>) => {
+      const e = correr([cargar([act("a0")]), responde({ acierto: false, ...over })]);
+      return [e.acertoTodo, e.solved];
+    };
+    expect(after({ pistas: 3, detalle: { solved: true } })).toEqual([false, true]);
+    expect(after({ detalle: { solved: false } })).toEqual([false, false]);
+    expect(after({})).toEqual([false, false]);
+    expect(after({ acierto: true })).toEqual([true, true]);
+  });
+
   it("un segundo resultado en la misma actividad se ignora", () => {
     const una = correr([cargar([act("a0"), act("a1")]), responde({ acierto: false })]);
     expect(sesionReducer(una, responde())).toBe(una);
@@ -137,11 +148,6 @@ describe("sesionReducer", () => {
   it("termina después de la última", () => {
     const e = correr([cargar([act("a0")]), responde(), { tipo: "seguir" }]);
     expect(e.fase).toBe("fin");
-  });
-
-  it("cuenta los envíos fallidos sin cambiar de fase", () => {
-    const e = correr([cargar([act("a0")]), { tipo: "envioFallido" }, { tipo: "envioFallido" }]);
-    expect([e.fase, e.enviosFallidos]).toEqual(["actividad", 2]);
   });
 
   it("cargando vuelve a empezar", () => {
@@ -231,7 +237,6 @@ describe("sesionReducer", () => {
         act("a6", { modo: "comprobar" }),
       ]),
       { tipo: "resultado", evidencias: [] }, // a0 se presenta
-      { tipo: "envioFallido" },
       responde({ acierto: false }), // a1 falla y vuelve como a1~r
       { tipo: "apagar", capacidad: "escribir" }, // con la corrección en pantalla
       { tipo: "seguir" }, // a2
@@ -253,7 +258,6 @@ describe("sesionReducer", () => {
     expect(e.cola.map((a) => a.id)).toEqual(["a0", "a1", "a2", "a3", "a4", "a1~r", "a5", "a6"]);
     expect(e.saltadas).toEqual(["a4", "a1~r"]);
     expect(e.resumen).toEqual({ "ja:kana:あ": { reconocer: "mal", oir: "pista" } });
-    expect(e.enviosFallidos).toBe(1);
     expect(sesionReducer(e, { tipo: "fallo" }).fase).toBe("fallo");
     expect(sesionReducer(e, { tipo: "cargando" })).toEqual(inicialSesion);
   });

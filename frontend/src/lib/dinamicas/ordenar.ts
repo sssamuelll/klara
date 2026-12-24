@@ -68,12 +68,13 @@ export function pista(c: ContenidoOrdenar, e: EstadoOrden): EstadoOrden {
 }
 
 export function evaluarOrden(c: ContenidoOrdenar, e: EstadoOrden, ms: number): Evidencia {
+  const solved = estaBien(c, e);
   return {
     item: c.item,
     faceta: c.faceta,
-    acierto: estaBien(c, e) && e.pistas <= PISTAS_MAX,
+    acierto: solved && e.pistas <= PISTAS_MAX,
     pistas: e.pistas,
     ms,
-    detalle: { armada: palabras(c, e).join(" ") },
+    detalle: { armada: palabras(c, e).join(" "), solved },
   };
 }

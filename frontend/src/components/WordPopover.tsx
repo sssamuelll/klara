@@ -2,12 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageCode, StoryWord } from "../api/types";
 import { api } from "../api/client";
-import { speak } from "../lib/tts";
+import { speak, useUnheard } from "../lib/tts";
 
 interface Props {
   word: StoryWord;
   anchorRect: DOMRect;
   targetLanguage: LanguageCode;
+  /** With the microphone open she cannot be made to speak: her voice would end up in the take. */
+  recording?: boolean;
   alreadyAdded?: boolean;
   onClose: () => void;
   onAdded?: (wordId: string) => void;
@@ -112,6 +114,7 @@ export default function WordPopover({
   word,
   anchorRect,
   targetLanguage,
+  recording,
   alreadyAdded,
   onClose,
   onAdded,
@@ -120,7 +123,8 @@ export default function WordPopover({
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(!!alreadyAdded);
   const [failed, setFailed] = useState(false);
-  const { ref, abajo, desborda, style } = useAnclaje(anchorRect, failed);
+  const unheard = useUnheard(word.lemma);
+  const { ref, abajo, desborda, style } = useAnclaje(anchorRect, `${failed} ${unheard}`);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -181,6 +185,7 @@ export default function WordPopover({
           type="button"
           className="k-rbtn k-rbtn--sm"
           aria-label={t("wpop.audio.aria")}
+          disabled={recording}
           onClick={(e) => {
             e.stopPropagation();
             speak(word.lemma, targetLanguage);
@@ -189,6 +194,8 @@ export default function WordPopover({
           <IcPlay />
         </button>
       </div>
+      {/* Next to its button: when the card scrolls, its lower part is out of sight. */}
+      {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
 
       {word.translation && <p className="k-card__tx">{word.translation}</p>}
 

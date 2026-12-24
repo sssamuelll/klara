@@ -159,7 +159,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "es": "Este registro es solo por invitación. Pide un enlace al administrador.",
         "en": "Signup is invitation-only. Ask the admin for a link.",
         "de": "Die Registrierung ist nur auf Einladung. Bitte den Admin um einen Link.",
-        "fr": "L'inscription se fait uniquement sur invitation. Demandez un lien à l'administrateur.",
+        "fr": "L'inscription se fait uniquement sur invitation. Demande un lien à l'administrateur.",
         "ja": "登録は招待制です。管理者にリンクをリクエストしてください。",
         "pt": "O registo é apenas por convite. Pede um link ao administrador.",
     },

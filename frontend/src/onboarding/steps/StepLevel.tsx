@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../lib/auth";
+import { errorText } from "../../lib/errorText";
 import { LEVELS, type StepProps } from "../data";
 import ObPrompt from "../primitives/ObPrompt";
 import ObNav from "../primitives/ObNav";
@@ -22,7 +23,7 @@ export default function StepLevel({ data, setField, next, prev, whisper }: Props
       await patchUser({ level: data.level });
       next();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo no salió bien.");
+      setError(errorText(e));
     } finally {
       setSubmitting(false);
     }
@@ -31,6 +32,7 @@ export default function StepLevel({ data, setField, next, prev, whisper }: Props
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -66,8 +68,6 @@ export default function StepLevel({ data, setField, next, prev, whisper }: Props
           </button>
         ))}
       </div>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

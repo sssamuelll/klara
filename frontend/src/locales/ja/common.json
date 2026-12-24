@@ -25,8 +25,7 @@
     "backHome": "← ホームへ戻る",
     "exit": "← 退出",
     "loading": "読み込み中…",
-    "klaraWriting": "Klaraが書いています…",
-    "unknownError": "不明なエラー"
+    "klaraWriting": "Klaraが書いています…"
   },
   "home": {
     "sub": "3分。急がずに。",
@@ -88,7 +87,7 @@
     "startAnyway": "ここから始める",
     "stories": "ストーリー {{count}} / {{total}}",
     "words": "単語 {{count}} / {{total}}",
-    "empty": "この言語のルートはまだありません。今は自由にストーリーを作りましょう。"
+    "empty": "この言語のルートはまだありません。"
   },
   "module": {
     "back": "ルートに戻る",
@@ -101,7 +100,9 @@
     "storiesDone": "完了ストーリー {{count}} / {{total}}",
     "mastered": "習得単語 {{count}} / {{total}}",
     "gender": "der·die·das {{count}} / {{total}}",
-    "claimError": "ストーリーを開けませんでした。もう一度お試しください。"
+    "claimError": "ストーリーを開けませんでした。もう一度お試しください。",
+    "loadError": "モジュールを読み込めませんでした。",
+    "storiesError": "ストーリーを読み込めませんでした。"
   },
   "newstory": {
     "kicker": "Klaraへのリクエスト",
@@ -124,7 +125,8 @@
     "generate": "物語を生成",
     "generating": "Klaraが書いています…",
     "surprise": "おまかせ",
-    "klaraAdapts": "Klaraはあなたのレベルで書きます"
+    "klaraAdapts": "Klaraはあなたのレベルで書きます",
+    "ready": "用意されたストーリーを読む"
   },
   "story": {
     "step": {
@@ -370,7 +372,8 @@
         "retry": "再試行"
       },
       "again": "もう一巡",
-      "home": "ホームに戻る"
+      "home": "ホームに戻る",
+      "title_zero": "今回は一文も言いませんでした。"
     },
     "segment": {
       "title": "何を復習する？",
@@ -423,9 +426,10 @@
       "again": "すぐに戻ってくる",
       "rest": "しばらく休む",
       "note": "間違えたものはすぐに戻ってきます。それ以外は、忘れかける頃に。連続記録もありません — 箱は明日も待っています。",
-      "unsaved": "{{count}}件は保存されませんでした — 次回また表示されます。",
       "sign": "— K",
-      "home": "今日に戻る"
+      "home": "今日に戻る",
+      "unsaved_one": "{{count}}件は保存されませんでした — 次回また表示されます。",
+      "unsaved_other": "{{count}}件は保存されませんでした — 次回また表示されます。"
     }
   },
   "wpop": {
@@ -464,9 +468,11 @@
       "audio_undecodable": "音声を処理できませんでした。もう一度試してください。",
       "service_unavailable": "現在、発音評価は利用できません。",
       "scoring_failed": "こちら側の問題で評価に失敗しました。少し待ってからもう一度お試しください。",
-      "network": "オフラインのようです。接続を確認して再試行してください。",
+      "network": "Klaraに接続できませんでした。通信環境を確認して、もう一度お試しください。",
       "unknown": "問題が発生しました。もう一度お試しください。"
-    }
+    },
+    "unscored_one": "{{count}}文を評価できませんでした。",
+    "unscored_other": "{{count}}文を評価できませんでした。"
   },
   "speak": {
     "gate": {
@@ -516,7 +522,8 @@
       "speaking": "クララが答えています…",
       "noSpeech": "聞こえませんでした。もう少し大きな声でもう一度。",
       "lowConfidence": "うまく聞き取れませんでした。落ち着いてもう一度どうぞ。",
-      "thinking": "ドイツ語で考えています…"
+      "thinking": "ドイツ語で考えています…",
+      "noReply": "聞こえましたが、返事ができませんでした。もう一度どうぞ。"
     },
     "summary": {
       "kicker": "会話の終わり",
@@ -673,7 +680,8 @@
         "inviteInvalid": "この招待リンクは無効です。",
         "inviteExpired": "この招待リンクは期限切れです。",
         "inviteUsed": "この招待リンクはすでに使用されています。",
-        "inviteRevoked": "この招待リンクは取り消されました。"
+        "inviteRevoked": "この招待リンクは取り消されました。",
+        "accountExists": "アカウントはすでに作成されています。メールアドレスとパスワードでログインしてください。"
       },
       "verifyEmailSent": "確認メールを送信しました。"
     },
@@ -696,7 +704,8 @@
       "success": "新しいパスワードを保存しました。それでログインしてください。",
       "goLogin": "ログインへ",
       "error": {
-        "missingToken": "リンクが不完全です。メール内のリンクをもう一度開いてください。"
+        "missingToken": "リンクが不完全です。メール内のリンクをもう一度開いてください。",
+        "expired": "このリンクは期限切れです。新しいリンクをリクエストしてください。"
       }
     }
   },
@@ -856,7 +865,8 @@
         "anotado": "Klaraがメモしたこと",
         "pie": "Klaraは、実際の使い方に合わせてこれを調整していきます。いつでも、プロフィールから確認や修正ができます。",
         "entendido": "わかりました",
-        "corregir": "回答を修正する"
+        "corregir": "回答を修正する",
+        "otherAnswers": "別の回答が保存されています。もう一度試すと、今回の回答で上書きされます。"
       },
       "fila": {
         "titulo": "あなたの学び方",
@@ -1127,10 +1137,13 @@
         "noBack": "sin reverso — no se guarda"
       },
       "pasteTruncated_one": "Pegado recortado a 100 000 caracteres — se perdió {{count}} línea",
-      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas"
+      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas",
+      "overflow_one": "Van 200 por guardado — {{count}} línea se queda para el siguiente",
+      "overflow_other": "Van 200 por guardado — {{count}} líneas se quedan para el siguiente"
     },
     "rejected": {
-      "line": "línea {{line}}: {{text}}"
+      "line": "línea {{line}}: {{text}}",
+      "tooLong": "línea {{line}}: demasiado larga — hasta 500 caracteres en el anverso y 2000 en el reverso"
     },
     "empty": {
       "saved_one": "{{count}} tarjeta guardada",
@@ -1251,7 +1264,8 @@
       "quitar": "{{palabra}}を外す",
       "pista": "ヒント",
       "comprobar": "確認する",
-      "asi": "正しくはこう言います："
+      "asi": "正しくはこう言います：",
+      "alreadyRight": "これで合っています。確認してください"
     },
     "parMinimo": {
       "sono": "聞こえたのは<en>{{palabra}}</en>、音は /{{fonema}}/ です。"
@@ -1318,6 +1332,8 @@
       "noGuardadas_other": "{{count}}件の回答が保存されませんでした。",
       "noCerrada": "レッスンの完了を保存できませんでした。",
       "otra": "もう1レッスン"
-    }
+    },
+    "solvedWithHelp": "ヒントありで正解",
+    "noSound": "音声が再生されませんでした"
   }
 }

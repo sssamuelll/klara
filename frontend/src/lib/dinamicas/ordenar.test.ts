@@ -77,13 +77,18 @@ describe("evaluarOrden", () => {
       acierto: true,
       pistas: 0,
       ms: 5000,
-      detalle: { armada: "heute arbeite ich nicht" },
+      detalle: { armada: "heute arbeite ich nicht", solved: true },
     });
   });
 
   it("con dos pistas todavía es un acierto; con tres, la armó la app", () => {
     expect(evaluarOrden(c, { ...bien, pistas: 2 }, 1).acierto).toBe(true);
     expect(evaluarOrden(c, { ...bien, pistas: 3 }, 1).acierto).toBe(false);
+  });
+
+  it("and it says whether the sentence ended up right, whatever the hints", () => {
+    expect(evaluarOrden(c, { ...bien, pistas: 3 }, 1).detalle?.solved).toBe(true);
+    expect(evaluarOrden(c, armar("nicht", "arbeite", "ich", "heute"), 1).detalle?.solved).toBe(false);
   });
 });
 

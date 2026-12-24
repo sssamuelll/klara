@@ -4,13 +4,14 @@ from uuid import uuid4
 import structlog
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 
 from klara.auth.backend import auth_backend
 from klara.auth.bearer import bearer_backend
-from klara.auth.oauth_google import make_google_oauth_client
+from klara.auth.oauth_google import OAUTH_REFUSAL_HEADER, make_google_oauth_client
 from klara.auth.schemas import UserCreate, UserRead
 from klara.auth.users import fastapi_users
 from klara.catalogo.cargar import get_catalogo
@@ -134,21 +135,38 @@ class LocaleMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+class UnhandledErrorMiddleware(BaseHTTPMiddleware):
+    """Starlette answers an exception nobody caught from outside every middleware: with
+    no CORS headers, which the phone reads as no connection, and past the redirect
+    below. Answered here, it goes through both."""
+
+    async def dispatch(self, request: Request, call_next):
+        try:
+            return await call_next(request)
+        except Exception:
+            log.exception("http.unhandled")
+            return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
+
+
 class OAuthCallbackRedirectMiddleware(BaseHTTPMiddleware):
-    """fastapi-users' OAuth callback returns 204 + Set-Cookie, which leaves the
-    browser stuck on a blank page after the provider redirect. Convert it to a
-    302 → "/" so browser-driven OAuth flows actually land in the SPA."""
+    """The provider sends the browser back to this API URL, so every answer has to
+    end in the SPA: fastapi-users' 204 + Set-Cookie would leave a blank page, and
+    a refusal its raw JSON. The login screen turns `?google=` into words."""
 
     async def dispatch(self, request: Request, call_next):
         response = await call_next(request)
         path = request.url.path
-        if (
-            path.startswith("/api/v1/auth/")
-            and path.endswith("/callback")
-            and response.status_code == 204
-        ):
-            response.status_code = 302
-            response.headers["Location"] = "/"
+        if not (path.startswith("/api/v1/auth/") and path.endswith("/callback")):
+            return response
+        if response.status_code == 204:
+            target = "/"
+        elif request.query_params.get("error") == "access_denied":
+            target = "/login"  # they cancelled: there is nothing to explain
+        else:
+            log.warning("auth.oauth_callback_refused", status_code=response.status_code)
+            target = f"/login?google={response.headers.get(OAUTH_REFUSAL_HEADER, 'failed')}"
+        response.status_code = 302
+        response.headers["Location"] = target
         return response
 
 
@@ -160,6 +178,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    app.add_middleware(UnhandledErrorMiddleware)  # the innermost: inside CORS
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -230,7 +249,6 @@ def create_app() -> FastAPI:
         # (most common cause: People API not enabled in Google Cloud Console).
         # Without this handler the user sees a bare 500 and we have no clue
         # what status code Google returned.
-        from fastapi.responses import JSONResponse
         from httpx_oauth.exceptions import GetIdEmailError, GetProfileError
 
         async def _oauth_profile_error_handler(request: Request, exc: Exception) -> JSONResponse:

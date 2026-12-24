@@ -152,7 +152,7 @@ async def put_learning_profile(
         db.add(row)
     else:
         if expected_version is None or expected_version != row.version:
-            raise HTTPException(status_code=409, detail="version conflict")
+            raise HTTPException(status_code=409, detail="learning_profile.version_conflict")
         # PUT es reemplazo completo: lo que no viene, desaparece.
         row.answers = payload.answers
         row.timings = payload.timings

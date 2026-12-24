@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import KlaraMark from "../components/KlaraMark";
 import { api } from "../api/client";
 import type { LearnerProfileOut } from "../api/types";
-import { useAuth } from "../lib/auth";
+import { useSignOut } from "../lib/auth";
 import { useTheme } from "../lib/preferences";
 import { useUser } from "../lib/user";
 
@@ -12,9 +12,10 @@ export default function Perfil() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useUser();
-  const { logout } = useAuth();
+  const { signOut, failed } = useSignOut();
   const [theme, setTheme] = useTheme();
-  const [aprendizaje, setAprendizaje] = useState<LearnerProfileOut | null>(null);
+  // undefined: not known, still loading or failed. null: never filled in.
+  const [aprendizaje, setAprendizaje] = useState<LearnerProfileOut | null | undefined>();
 
   useEffect(() => {
     let vivo = true;
@@ -35,13 +36,16 @@ export default function Perfil() {
         month: "short",
       })
     : "";
-  const estadoAprendizaje = !aprendizaje
-    ? t("perfil.aprendizaje.fila.sinLlenar")
-    : aprendizaje.stale || !aprendizaje.synthesis
-      ? t("perfil.aprendizaje.fila.pendiente")
-      : aprendizaje.status === "completo"
-        ? t("perfil.aprendizaje.fila.completo", { fecha })
-        : t("perfil.aprendizaje.fila.aMedias", { fecha });
+  const estadoAprendizaje =
+    aprendizaje === undefined
+      ? ""
+      : aprendizaje === null
+        ? t("perfil.aprendizaje.fila.sinLlenar")
+        : aprendizaje.stale || !aprendizaje.synthesis
+          ? t("perfil.aprendizaje.fila.pendiente")
+          : aprendizaje.status === "completo"
+            ? t("perfil.aprendizaje.fila.completo", { fecha })
+            : t("perfil.aprendizaje.fila.aMedias", { fecha });
 
   return (
     <main className="k-page">
@@ -83,17 +87,14 @@ export default function Perfil() {
           </button>
         </li>
         <li>
-          <button
-            type="button"
-            className="k-row"
-            onClick={async () => { await logout(); navigate("/login", { replace: true }); }}
-          >
+          <button type="button" className="k-row" onClick={() => void signOut()}>
             <span className="k-row__n">04</span>
             <span className="k-row__title">{t("perfil.salir")}</span>
             <span className="k-row__arrow" aria-hidden="true">›</span>
           </button>
         </li>
       </ul>
+      {failed && <p className="k-error" role="alert">{failed}</p>}
       <p className="k-cap k-cap--center" style={{ marginTop: "auto" }}>{t("perfil.pie")}</p>
     </main>
   );

@@ -17,6 +17,7 @@ import { DINAMICAS } from "../dinamicas/registro";
 import type { Capacidades } from "../dinamicas/tipos";
 import { apiBase } from "../lib/apiBase";
 import { languageLabel } from "../lib/languages";
+import { createOutbox } from "../lib/outbox";
 import {
   AUTO_AVANCE_MS,
   balanceTanteo,
@@ -34,6 +35,8 @@ import {
 import { speak, stop, unlockAudio } from "../lib/tts";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
+/** How long leaving the end screen waits for the close before saying that it could not be saved. */
+const EXIT_WAIT_MS = 5000;
 
 type Carga = { s: SesionOut; run: string | null };
 
@@ -82,6 +85,12 @@ export default function Sesion(): JSX.Element {
   const [sesion, setSesion] = useState<SesionOut | null>(null);
   const [manana, setManana] = useState<number | null>(null);
   const [cierreFallido, setCierreFallido] = useState(false);
+  // The answers of this lesson that are not saved, counted when the close ends.
+  const [unsaved, setUnsaved] = useState(0);
+  // «Otra lección» and the way out wait for the close, with the loading screen.
+  const [waiting, setWaiting] = useState(false);
+  // The activity whose audio did not sound: neither the file nor the voice of the device.
+  const [silentIn, setSilentIn] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
   // El id de la actividad para la que ya pasó AUTO_AVANCE_MS (ver el efecto de más abajo).
   const [apagarListoPara, setApagarListoPara] = useState<string | null>(null);
@@ -94,11 +103,12 @@ export default function Sesion(): JSX.Element {
   const carga = useRef<{ clave: string; promesa: Promise<Carga> } | null>(null);
   // Cuándo entró la actividad que está a la vista (ver ENTRADA_MIN_MS).
   const entroEn = useRef<{ id: string; t: number } | null>(null);
-  // Las respuestas que van en camino. El cierre las espera: el servidor decide con lo que ya guardó si la
-  // corrida cuenta y qué toca mañana.
-  const envios = useRef<Promise<unknown>>(Promise.resolve());
-  // El cierre de la corrida en vuelo, si lo hay: uno a la vez, y «Otra lección» lo espera.
-  const cierre = useRef<Promise<void> | null>(null);
+  // Las respuestas salen de aquí. Lo que no llega se queda y vuelve a salir con la siguiente y al cerrar: el
+  // servidor decide con lo que ya guardó si la corrida cuenta y qué toca mañana.
+  const refused = useRef(0);
+  const [outbox] = useState(() => createOutbox(api.evidencias, () => { refused.current += 1; }));
+  // El cierre de la corrida en vuelo, si lo hay: uno a la vez, y «Otra lección» y la salida lo esperan.
+  const cierre = useRef<Promise<boolean> | null>(null);
   const montada = useRef(true);
 
   // Pedir la sesión y abrir su corrida. Se repite con «Reintentar» y con «Otra lección».
@@ -107,6 +117,9 @@ export default function Sesion(): JSX.Element {
     dispatch({ tipo: "cargando" });
     setManana(null);
     setCierreFallido(false);
+    setUnsaved(0);
+    setSilentIn(null);
+    refused.current = 0;
     respondida.current = null;
     runId.current = null;
     // Los ids de actividad son posicionales (`a0`…): lo de la sesión anterior no vale para la nueva.
@@ -138,38 +151,62 @@ export default function Sesion(): JSX.Element {
   // el servidor, así que se reintenta una vez, y el id se queda hasta que el servidor lo confirma: si
   // falla, el final lo dice y lo vuelven a pedir «Reintentar», «Otra lección» y la salida. Una sola
   // petición en vuelo (StrictMode monta el efecto dos veces). Salir a mitad no cierra nada.
-  const cerrar = useCallback((): Promise<void> => {
+  // Resolves to whether the server confirmed it.
+  const cerrar = useCallback((): Promise<boolean> => {
     const id = runId.current;
-    if (id === null) return Promise.resolve();
+    if (id === null) return Promise.resolve(true);
     if (cierre.current) return cierre.current;
     setCierreFallido(false);
-    const enVuelo = envios.current
+    setUnsaved(0);
+    const enVuelo = outbox
+      .flush()
       .then(() => api.cerrarRun(id))
       .catch(() => api.cerrarRun(id))
       .then(
         (r) => {
-          if (runId.current === id) runId.current = null;
-          if (montada.current) setManana(r.manana);
+          // Without every answer the server may not count the run as done: it is closed again when they arrive.
+          if (runId.current === id && outbox.size === 0) runId.current = null;
+          if (montada.current) {
+            setManana(r.manana);
+            setCierreFallido(false); // the way out may have given up on it
+          }
+          return true;
         },
         () => {
           if (montada.current) setCierreFallido(true);
+          return false;
         },
       )
       .finally(() => {
         cierre.current = null;
+        if (montada.current) setUnsaved(outbox.size + refused.current);
       });
     cierre.current = enVuelo;
     return enVuelo;
-  }, []);
+  }, [outbox]);
 
   useEffect(() => {
     if (estado.fase === "fin") void cerrar();
   }, [estado.fase, cerrar]);
 
-  // Irse del final pide el cierre que falte sin esperarlo: la petición sigue aunque cambie la ruta.
-  const salirDelFin = () => {
-    void cerrar();
-    salir();
+  // Irse del final espera el cierre: Hoy lo necesita para no enseñar como pendiente lo que se acaba de hacer, y si
+  // falla se dice aquí. Con el aviso ya a la vista el toque sale, y se pide otra vez sin esperar.
+  const salirDelFin = async () => {
+    if (cierreFallido || unsaved > 0) {
+      void cerrar();
+      salir();
+      return;
+    }
+    setWaiting(true);
+    const late = new Promise<boolean>((r) => setTimeout(() => r(false), EXIT_WAIT_MS));
+    const cerrada = await Promise.race([cerrar(), late]);
+    if (!montada.current) return; // «Salir», on the loading screen
+    if (cerrada && outbox.size + refused.current === 0) {
+      salir();
+      return;
+    }
+    setWaiting(false);
+    if (!cerrada) setCierreFallido(true);
   };
 
   // Si acertó todo, sigue solo.
@@ -180,14 +217,16 @@ export default function Sesion(): JSX.Element {
     return () => window.clearTimeout(id);
   }, [espera, estado.idx]);
 
-  // Al salir de la pantalla, que no siga sonando nada ni se pida nada después.
+  // Al salir de la pantalla, que no siga sonando nada. Lo único que se pide después son las respuestas que
+  // no habían llegado.
   useEffect(() => {
     montada.current = true;
     return () => {
       montada.current = false;
       stop();
+      void outbox.flush();
     };
-  }, []);
+  }, [outbox]);
 
   const actividad =
     estado.fase === "actividad" || estado.fase === "resultado" ? estado.cola[estado.idx] : undefined;
@@ -225,13 +264,9 @@ export default function Sesion(): JSX.Element {
         modo: actividad.modo,
       }));
       // Mismo lote, mismos ids: el reintento no cuenta doble (idempotente en el servidor).
-      const envio = api
-        .evidencias(lote)
-        .catch(() => api.evidencias(lote))
-        .catch(() => dispatch({ tipo: "envioFallido" }));
-      envios.current = Promise.all([envios.current, envio]);
+      outbox.add(lote);
     },
-    [actividad],
+    [actividad, outbox],
   );
 
   const presentarListo = useCallback(() => {
@@ -250,14 +285,18 @@ export default function Sesion(): JSX.Element {
     () => ({
       reproducir: (audio, opts) => {
         if (estado.apagadas.includes("escuchar")) return;
+        setSilentIn(null);
         speak(audio.texto, audio.idioma, {
           src: audio.src ? `${apiBase()}${audio.src}` : undefined,
           rate: opts?.lento ? 0.75 : 1,
+          onDone: (reason) => {
+            if (reason === "error" && actividadId !== undefined) setSilentIn(actividadId);
+          },
         });
       },
       puede: (c) => !estado.apagadas.includes(c),
     }),
-    [estado.apagadas],
+    [estado.apagadas, actividadId],
   );
 
   // En escritorio: Enter o Espacio siguen.
@@ -285,21 +324,27 @@ export default function Sesion(): JSX.Element {
     return () => window.removeEventListener("keydown", onKey);
   }, [estado.fase, actividad, presentarListo]);
 
-  const otraLeccion = () => {
-    // El servidor elige la lección entre las que no tienen una corrida de Hoy terminada: si el
-    // cierre de esta sigue en vuelo, devolvería la misma. Se espera ese cierre (y si había fallado, se
-    // pide otra vez), acabe bien o mal; mientras, la pantalla de carga, para que el botón responda ya.
+  const otraLeccion = async () => {
+    // El servidor elige la lección entre las que no tienen una corrida de Hoy terminada: sin el cierre de
+    // esta, devolvería la misma. Se espera (y si había fallado, se pide otra vez) con la pantalla de carga,
+    // para que el botón responda ya. Si tampoco llega, se vuelve al final, que lo dice; y lo mismo si quedan
+    // respuestas por llegar, porque sin ellas el servidor contesta al cierre sin dar la corrida por hecha.
+    // Las que rechazó no van a llegar: la primera vez se dice, y el toque siguiente ya sigue.
+    setWaiting(true);
+    const cerrada = await cerrar();
+    if (!montada.current) return;
+    setWaiting(false);
+    if (!cerrada || outbox.size > 0 || (refused.current > 0 && unsaved === 0)) return;
     dispatch({ tipo: "cargando" });
-    void cerrar().then(() => {
-      if (!montada.current) return;
-      navigate(`/sesion/${idioma}?repasos=0`, { replace: true, state: { from: salirA } });
-      setIntento((n) => n + 1);
-    });
+    // One of the two: together they ask for two sessions, and the run of one stays open for good. A new address
+    // already asks again.
+    if (conRepasos) navigate(`/sesion/${idioma}?repasos=0`, { replace: true, state: { from: salirA } });
+    else setIntento((n) => n + 1);
   };
 
   const nombre = languageLabel(idioma);
 
-  if (estado.fase === "cargando") {
+  if (estado.fase === "cargando" || waiting) {
     return (
       <div className="k-app">
         <SessTop titulo={nombre} tituloLang={idioma} right="" onExit={salir} />
@@ -346,7 +391,7 @@ export default function Sesion(): JSX.Element {
     const hecha = quedoHecha(estado);
     return (
       <div className="k-app">
-        <SessTop titulo={nombre} tituloLang={idioma} right="" onExit={salirDelFin} />
+        <SessTop titulo={nombre} tituloLang={idioma} right="" onExit={() => void salirDelFin()} />
         <div className="k-fill">
           <div className="k-live">
             <header className="k-hero k-hero--quiet">
@@ -387,28 +432,36 @@ export default function Sesion(): JSX.Element {
               <p className="k-note">{t("sesion.fin.reforzar", { items: reforzar.map(nombrar).join(" · ") })}</p>
             )}
             {manana ? <p className="k-note">{t("sesion.fin.manana", { count: manana })}</p> : null}
-            {cierreFallido && (
-              <p className="k-error" role="alert">
-                {t("sesion.fin.noCerrada")}{" "}
-                <button type="button" className="k-btn k-btn--text" onClick={() => void cerrar()}>
-                  {t("sesion.reintentar")}
-                </button>
-              </p>
-            )}
-            {estado.enviosFallidos > 0 && (
-              <p className="k-error" role="alert">{t("sesion.fin.noGuardadas", { count: estado.enviosFallidos })}</p>
-            )}
           </div>
         </div>
         <div className="k-dock">
+          {cierreFallido && (
+            <p className="k-error" role="alert">
+              {t("sesion.fin.noCerrada")}{" "}
+              <button type="button" className="k-btn k-btn--text" onClick={() => void cerrar()}>
+                {t("sesion.reintentar")}
+              </button>
+            </p>
+          )}
+          {unsaved > 0 && (
+            <p className="k-error" role="alert">
+              {t("sesion.fin.noGuardadas", { count: unsaved })}{" "}
+              {/* Not for the ones that the server refused; and when the close failed, its own button sends these too. */}
+              {outbox.size > 0 && !cierreFallido && (
+                <button type="button" className="k-btn k-btn--text" onClick={() => void cerrar()}>
+                  {t("sesion.reintentar")}
+                </button>
+              )}
+            </p>
+          )}
           <div className="k-wrap">
             {/* Sin hacer, «otra» volvería a ser esta. */}
             {!repetir && hecha && sesion?.leccion && (
-              <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={otraLeccion}>
+              <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={() => void otraLeccion()}>
                 {t("sesion.fin.otra")}
               </button>
             )}
-            <button type="button" className="k-btn k-btn--block" onClick={salirDelFin}>
+            <button type="button" className="k-btn k-btn--block" onClick={() => void salirDelFin()}>
               {volver} <span className="k-btn__arrow" aria-hidden="true">→</span>
             </button>
           </div>
@@ -428,7 +481,7 @@ export default function Sesion(): JSX.Element {
   const veredicto =
     actividad.modo === "tantear"
       ? t(estado.acertoTodo ? "sesion.tanteo.si" : "sesion.tanteo.no")
-      : t(estado.acertoTodo ? "sesion.bien" : "sesion.mira");
+      : t(estado.acertoTodo ? "sesion.bien" : estado.solved ? "sesion.solvedWithHelp" : "sesion.mira");
 
   return (
     <div className="k-app">
@@ -477,7 +530,10 @@ export default function Sesion(): JSX.Element {
       <div className="k-dock">
         <div className="k-dock__status">
           <p className="k-cap k-cap--center" role="status">
-            {estado.fase === "resultado" ? veredicto : ""}
+            {/* Both: in many activities the audio is that of the answer, and it fails with the verdict already here. */}
+            {[estado.fase === "resultado" && veredicto, silentIn === actividad.id && t("sesion.noSound")]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
         <div className="k-wrap">

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ApiError, api } from "../api/client";
+import { api } from "../api/client";
 import type { CEFRLevel, LanguageCode } from "../api/types";
 import { alternarIdioma, estudioParaGuardar, type MapasCargados } from "../lib/idiomasEstudio";
 import { LANGUAGE_CODES, languageLabel } from "../lib/languages";
-import { useAuth } from "../lib/auth";
+import { useSignOut } from "../lib/auth";
+import { errorText } from "../lib/errorText";
 import { patchUser, useUser } from "../lib/user";
 import InvitationsPanel from "../components/InvitationsPanel";
 import PasswordSetForm from "../components/PasswordSetForm";
@@ -16,7 +17,7 @@ export default function Settings() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user, loading } = useUser();
-  const { logout } = useAuth();
+  const { signOut, failed } = useSignOut();
   const [displayName, setDisplayName] = useState("");
   const [level, setLevel] = useState<CEFRLevel>("A0");
   const [nativeLang, setNativeLang] = useState<LanguageCode>("es");
@@ -88,9 +89,7 @@ export default function Settings() {
       });
       setSaved(true);
     } catch (e2) {
-      // 422 `study_languages.sin_mapa`: el `detail` es un código, no un mensaje para el aprendiz.
-      const sinMapa = e2 instanceof ApiError && e2.message.includes("study_languages.sin_mapa");
-      setError(e2 instanceof Error && !sinMapa ? e2.message : t("common.unknownError"));
+      setError(errorText(e2));
     } finally {
       setSaving(false);
     }
@@ -116,16 +115,15 @@ export default function Settings() {
         <p className="k-hero__dek">{t("settings.sub")}</p>
       </header>
 
-      {error && <p className="k-error" role="alert">{error}</p>}
-      {saved && !error && <p className="k-cap" role="status">{t("settings.saved")}</p>}
-
-      <form onSubmit={onSubmit}>
+      {/* «Saved» is about what the form said then; the chips are buttons, so they clear it themselves. */}
+      <form onSubmit={onSubmit} onChange={() => setSaved(false)}>
         <label className="k-field">
           <span className="k-field__label">{t("settings.field.name")}</span>
           <input
             className="k-field__input"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
+            maxLength={100}
             disabled={saving}
           />
         </label>
@@ -146,7 +144,10 @@ export default function Settings() {
                 aria-checked={l === level}
                 className="k-chip"
                 data-selected={l === level}
-                onClick={() => setLevel(l)}
+                onClick={() => {
+                  setLevel(l);
+                  setSaved(false);
+                }}
                 disabled={saving}
               >
                 {l}
@@ -232,7 +233,10 @@ export default function Settings() {
                       data-selected={marcado}
                       lang={m.idioma}
                       disabled={saving}
-                      onClick={() => setEstudio((a) => alternarIdioma(a, m.idioma, mapas.map((x) => x.idioma)))}
+                      onClick={() => {
+                        setEstudio((a) => alternarIdioma(a, m.idioma, mapas.map((x) => x.idioma)));
+                        setSaved(false);
+                      }}
                     >
                       {languageLabel(m.idioma)}
                     </button>
@@ -252,10 +256,14 @@ export default function Settings() {
             placeholder={t("settings.field.contextPlaceholder")}
             value={context}
             onChange={(e) => setContext(e.target.value)}
+            maxLength={500}
             disabled={saving}
           />
         </label>
 
+        {/* Next to the button: on a phone the top of the form is out of sight from here. */}
+        {error && <p className="k-error" role="alert">{error}</p>}
+        {saved && !error && <p className="k-cap" role="status">{t("settings.saved")}</p>}
         <div className="k-wrap">
           <button type="submit" className="k-btn" disabled={saving || sameLang}>
             {saving ? t("settings.button.saving") : t("settings.button.save")}
@@ -289,17 +297,11 @@ export default function Settings() {
           >
             {t("settings.account.changePasswordBtn")}
           </button>
-          <button
-            type="button"
-            className="k-btn k-btn--ghost"
-            onClick={async () => {
-              await logout();
-              navigate("/login", { replace: true });
-            }}
-          >
+          <button type="button" className="k-btn k-btn--ghost" onClick={() => void signOut()}>
             {t("settings.account.logoutBtn")}
           </button>
         </div>
+        {failed && <p className="k-error" role="alert">{failed}</p>}
       </section>
 
       {user?.is_superuser && (

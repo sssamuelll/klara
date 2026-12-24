@@ -110,6 +110,8 @@ async def test_stale_expected_version_conflicts(client, seed_invite):
         URL, headers=_h(cookie), json={"answers": {}, "timings": {}}, params={"expected_version": 1}
     )
     assert r.status_code == 409, r.text
+    # A code, not a sentence: the screen has the words, in the learner's language.
+    assert r.json()["detail"] == "learning_profile.version_conflict"
 
 
 async def test_new_answers_mark_derived_stale(client, seed_invite, db_session):
@@ -243,6 +245,29 @@ async def test_otra_text_requires_its_option_selected(client, seed_invite):
         },
     )
     assert r2.status_code == 200, r2.text
+
+
+async def test_otra_text_of_a_checkbox_question(client, seed_invite):
+    """In a question with several answers, the text goes with «Otra cosa» being one of them."""
+    cookie = await _register_and_login(client, seed_invite, "lp12b@example.com")
+    text = {"ritmo_abandono_otra": "los exámenes sorpresa"}
+    r = await client.put(
+        URL,
+        headers=_h(cookie),
+        json={"answers": {"ritmo_abandono": ["Sesiones largas"], **text}, "timings": {}},
+    )
+    assert r.status_code == 422, r.text
+
+    r2 = await client.put(
+        URL,
+        headers=_h(cookie),
+        json={
+            "answers": {"ritmo_abandono": ["Sesiones largas", "Otra cosa"], **text},
+            "timings": {},
+        },
+    )
+    assert r2.status_code == 200, r2.text
+    assert r2.json()["answers"]["ritmo_abandono_otra"] == "los exámenes sorpresa"
 
 
 async def test_triage_accepts_only_known_methods_and_verdicts(client, seed_invite):

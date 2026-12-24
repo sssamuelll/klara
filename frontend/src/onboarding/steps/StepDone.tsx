@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAuth } from "../../lib/auth";
+import { errorText } from "../../lib/errorText";
 import { NATIVE_LANGS, TARGET_LANGS, type OnboardingData } from "../data";
 import ObStep from "../primitives/ObStep";
 
@@ -38,7 +39,7 @@ export default function StepDone({ data, onCompleted }: Props) {
       // No atrapa: todas sus preguntas se saltan y «Más tarde» entra a la app.
       navigate("/perfil/aprendizaje", { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo no salió bien.");
+      setError(errorText(e));
     } finally {
       setSubmitting(false);
     }
@@ -46,6 +47,7 @@ export default function StepDone({ data, onCompleted }: Props) {
 
   return (
     <ObStep
+      error={error}
       nav={
         <div className="k-wrap">
           <button
@@ -88,8 +90,6 @@ export default function StepDone({ data, onCompleted }: Props) {
         </li>
       </ul>
       <hr className="k-hairline" />
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

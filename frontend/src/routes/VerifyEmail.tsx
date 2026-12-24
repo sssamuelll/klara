@@ -1,31 +1,38 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api } from "../api/client";
+import { ApiError, api } from "../api/client";
+import { errorText } from "../lib/errorText";
 
-type State = "idle" | "verifying" | "ok" | "fail";
+type State = "idle" | "verifying" | "ok" | "fail" | "unread";
 
 export default function VerifyEmail() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const [state, setState] = useState<State>(token ? "verifying" : "idle");
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
+    setState("verifying");
     api
       .verifyEmail(token)
       .then(() => {
         if (!cancelled) setState("ok");
       })
-      .catch(() => {
-        if (!cancelled) setState("fail");
+      .catch((e) => {
+        if (cancelled) return;
+        const refused = e instanceof ApiError && e.status < 500;
+        setState(refused ? (e.detail === "VERIFY_USER_ALREADY_VERIFIED" ? "ok" : "fail") : "unread");
+        setError(errorText(e));
       });
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, attempt]);
 
   return (
     <main className="k-live">
@@ -53,6 +60,14 @@ export default function VerifyEmail() {
       {state === "fail" && (
         <div className="k-error" role="alert">
           {t("auth.verify.error")}
+        </div>
+      )}
+      {state === "unread" && (
+        <div className="k-error" role="alert">
+          {error}{" "}
+          <button type="button" className="k-btn k-btn--text" onClick={() => setAttempt((n) => n + 1)}>
+            {t("hoy.reintentar")}
+          </button>
         </div>
       )}
       {state !== "ok" && (

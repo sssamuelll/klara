@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { api } from "../api/client";
@@ -37,16 +37,23 @@ export default function Hoy() {
   const [today, setToday] = useState<TodayOut | null>(null);
   const [fallo, setFallo] = useState(false);
   const [intento, setIntento] = useState(0);
+  // The midnight of the day on screen.
+  const shown = useRef("");
 
   useEffect(() => {
     let cancelado = false;
     setFallo(false);
-    api.today(medianocheLocal()).then(
+    const since = medianocheLocal();
+    api.today(since).then(
       (d) => {
-        if (!cancelado) setToday(d);
+        if (cancelado) return;
+        shown.current = since;
+        setToday(d);
       },
       () => {
-        if (!cancelado) setFallo(true);
+        if (cancelado) return;
+        setFallo(true);
+        if (shown.current !== since) setToday(null); // yesterday's plan does not go under today's date
       },
     );
     return () => {
@@ -134,8 +141,8 @@ export default function Hoy() {
           </h1>
         </header>
         {today === null ? (
-          // Sin día que enseñar: cargando, o el error. Si falla el pedido de al volver a la app con un
-          // día a la vista, ese día se queda tal cual, sin banner.
+          // Sin día que enseñar: cargando, o el error. Si falla el pedido de al volver a la app con el
+          // día de hoy a la vista, se queda tal cual, sin banner.
           fallo ? (
             <p className="k-error" role="alert">
               {t("hoy.error")}{" "}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadDraft, saveDraft, truncatePaste, type DraftStorage } from "./tallerDraft";
+import { loadBatch, loadDraft, saveBatch, saveDraft, truncatePaste, type DraftStorage } from "./tallerDraft";
 
 function memoryStorage(): DraftStorage {
   const map = new Map<string, string>();
@@ -34,6 +34,33 @@ describe("saveDraft / loadDraft", () => {
 
   it("sin borrador previo, loadDraft devuelve cadena vacía", () => {
     expect(loadDraft(memoryStorage())).toBe("");
+  });
+});
+
+describe("saveBatch / loadBatch", () => {
+  const batch = { id: "b1", cards: [{ front: "ATP", back: "adenosín trifosfato" }], tags: ["química"] };
+
+  it("a save without an answer comes back with its id and its tags while the desk holds its cards", () => {
+    const storage = memoryStorage();
+    saveBatch(batch, storage);
+
+    expect(loadBatch([{ front: "ATP", back: "adenosín trifosfato" }], storage)).toEqual(batch);
+  });
+
+  it("does not come back for other cards, nor for an empty desk", () => {
+    const storage = memoryStorage();
+    saveBatch(batch, storage);
+
+    expect(loadBatch([{ front: "ATP", back: "otra cosa" }], storage)).toBeNull();
+    expect(loadBatch([], storage)).toBeNull();
+  });
+
+  it("is gone once the save is answered", () => {
+    const storage = memoryStorage();
+    saveBatch(batch, storage);
+    saveBatch(null, storage);
+
+    expect(loadBatch(batch.cards, storage)).toBeNull();
   });
 });
 

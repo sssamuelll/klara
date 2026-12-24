@@ -22,11 +22,12 @@ export interface EstadoSesion {
   todoBien: boolean;
   /** Acertó todo, aunque fuera con pistas: no hay nada que corregir. */
   acertoTodo: boolean;
+  /** Every answer ended up right, even with too many hints to count as a hit: nothing to correct either. */
+  solved: boolean;
   /** Lo que pasó en las pruebas, por ítem y faceta; se queda con lo peor. */
   resumen: Record<string, Partial<Record<Faceta, Marca>>>;
   /** Lo que se adivinó antes de enseñarse, por ítem: con la prueba, dice cuánto enseñó la lección. */
   tanteo: Record<string, boolean>;
-  enviosFallidos: number;
 }
 
 export type AccionSesion =
@@ -37,8 +38,7 @@ export type AccionSesion =
   | { tipo: "seguir" }
   | { tipo: "apagar"; capacidad: Capacidad }
   /** Una dinámica que este frontend no conoce (uno viejo en caché con un catálogo nuevo): se salta. */
-  | { tipo: "saltar"; id: string }
-  | { tipo: "envioFallido" };
+  | { tipo: "saltar"; id: string };
 
 /** Si acertó todo, el reproductor sigue solo después de esto. */
 export const AUTO_AVANCE_MS = 700;
@@ -66,9 +66,9 @@ export const inicialSesion: EstadoSesion = {
   reintentadas: [],
   todoBien: false,
   acertoTodo: false,
+  solved: false,
   resumen: {},
   tanteo: {},
-  enviosFallidos: 0,
 };
 
 /** La capacidad sin la que una actividad no se puede hacer. */
@@ -97,8 +97,8 @@ function marcaDe(e: Evidencia): Marca {
 }
 
 /**
- * Avanza a `desde` y salta lo que pide una capacidad apagada. Limpia `todoBien` y
- * `acertoTodo`, que eran de la actividad que se deja.
+ * Avanza a `desde` y salta lo que pide una capacidad apagada. Limpia `todoBien`,
+ * `acertoTodo` y `solved`, que eran de la actividad que se deja.
  */
 function avanzar(e: EstadoSesion, desde: number): EstadoSesion {
   let i = desde;
@@ -109,7 +109,8 @@ function avanzar(e: EstadoSesion, desde: number): EstadoSesion {
     saltadas.push(e.cola[i].id);
     i++;
   }
-  return { ...e, idx: i, saltadas, todoBien: false, acertoTodo: false, fase: i >= e.cola.length ? "fin" : "actividad" };
+  const limpio = { todoBien: false, acertoTodo: false, solved: false };
+  return { ...e, ...limpio, idx: i, saltadas, fase: i >= e.cola.length ? "fin" : "actividad" };
 }
 
 export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
@@ -154,6 +155,7 @@ export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
         tanteo,
         todoBien: a.evidencias.every((ev) => ev.acierto && ev.pistas === 0),
         acertoTodo: a.evidencias.every((ev) => ev.acierto),
+        solved: a.evidencias.every((ev) => ev.acierto || ev.detalle?.solved === true),
         fase: "resultado",
       };
     }
@@ -168,8 +170,6 @@ export function sesionReducer(e: EstadoSesion, a: AccionSesion): EstadoSesion {
       // Por id: un segundo «Seguir» de la misma actividad no salta también la siguiente.
       if (e.fase !== "actividad" || e.cola[e.idx].id !== a.id) return e;
       return avanzar({ ...e, saltadas: [...e.saltadas, a.id] }, e.idx + 1);
-    case "envioFallido":
-      return { ...e, enviosFallidos: e.enviosFallidos + 1 };
   }
 }
 

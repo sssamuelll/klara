@@ -454,6 +454,48 @@ async def test_queue_focus_tx_empty_without_breakdown(client, seed_invite, db_se
 
 
 @pytest.mark.asyncio
+async def test_queue_reads_lines_named_like_their_breakdown(client, seed_invite, db_session):
+    """The model sometimes writes a line as word/translation. The story opens, so its
+    lines are practised like any other: the struggled one and the one of a due word."""
+    cookie = await _register_and_login(client, seed_invite)
+    uid = await _user_id_by_email(db_session, "practice@example.com")
+
+    lemma = f"Bus-{uuid.uuid4().hex[:8]}"
+    vocab_id = await _seed_due_card(
+        db_session, user_id=uid, lemma=lemma, translation="autobús", example_target=None
+    )
+    story_id = await _seed_story(
+        db_session,
+        user_id=uid,
+        sentences=[
+            {"word": "Ich warte lange.", "translation": "Espero mucho.", "breakdown": []},
+            {
+                "word": f"Der {lemma} kommt.",
+                "translation": "El autobús viene.",
+                "breakdown": [{"word": lemma, "translation": "autobús"}],
+            },
+        ],
+        target_vocab_item_ids=[vocab_id],
+    )
+    await _seed_attempt(
+        db_session,
+        user_id=uid,
+        story_id=story_id,
+        sentence_index=0,
+        reference_text="Ich warte lange.",
+        overall_score=40.0,
+        word_bands={"0": "good", "2": "bad", "4": "good"},
+    )
+
+    r = await client.get("/api/v1/practice/queue", headers={"Cookie": cookie})
+    assert r.status_code == 200, r.text
+    assert [(i["reason"], i["sentence"], i["sentenceIndex"]) for i in r.json()["items"]] == [
+        ("struggled", {"target": "Ich warte lange.", "native": "Espero mucho."}, 0),
+        ("review", {"target": f"Der {lemma} kommt.", "native": "El autobús viene."}, 1),
+    ]
+
+
+@pytest.mark.asyncio
 async def test_queue_surfaces_review_item_from_story_breakdown(client, seed_invite, db_session):
     """A due card whose lemma appears in a story breakdown surfaces as a
     "review" item carrying that story's sentence (target + native straight

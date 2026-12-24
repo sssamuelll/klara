@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../../api/client";
 import { useAuth } from "../../lib/auth";
+import { errorText } from "../../lib/errorText";
 import type { StepProps } from "../data";
 import ObPrompt from "../primitives/ObPrompt";
 import ObNav from "../primitives/ObNav";
@@ -31,7 +32,7 @@ export default function StepPassword({ data, setField, next, prev, whisper }: Pr
       applyUserResponse(updated);
       next();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo no salió bien.");
+      setError(errorText(e));
     } finally {
       setSubmitting(false);
     }
@@ -40,6 +41,7 @@ export default function StepPassword({ data, setField, next, prev, whisper }: Pr
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -76,8 +78,6 @@ export default function StepPassword({ data, setField, next, prev, whisper }: Pr
           disabled={submitting}
         />
       </ObField>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

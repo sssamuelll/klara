@@ -25,8 +25,7 @@
     "backHome": "← Back home",
     "exit": "← Exit",
     "loading": "Loading…",
-    "klaraWriting": "Klara is writing…",
-    "unknownError": "Unknown error"
+    "klaraWriting": "Klara is writing…"
   },
   "home": {
     "sub": "Three minutes. No rush.",
@@ -88,7 +87,7 @@
     "startAnyway": "Start here anyway",
     "stories": "{{count}} of {{total}} stories",
     "words": "{{count}} of {{total}} words",
-    "empty": "No path for this language yet. Meanwhile, generate free stories."
+    "empty": "No path for this language yet."
   },
   "module": {
     "back": "Back to the path",
@@ -101,7 +100,9 @@
     "storiesDone": "{{count}} of {{total}} stories completed",
     "mastered": "{{count}} of {{total}} words mastered",
     "gender": "der·die·das {{count}} of {{total}}",
-    "claimError": "Couldn't open the story. Try again."
+    "claimError": "Couldn't open the story. Try again.",
+    "loadError": "Couldn't load the module.",
+    "storiesError": "Couldn't load your stories."
   },
   "newstory": {
     "kicker": "Request to Klara",
@@ -124,7 +125,8 @@
     "generate": "Generate story",
     "generating": "Klara is writing…",
     "surprise": "Surprise me",
-    "klaraAdapts": "Klara writes at your level"
+    "klaraAdapts": "Klara writes at your level",
+    "ready": "Read a ready-made story"
   },
   "story": {
     "step": {
@@ -370,7 +372,8 @@
         "retry": "Retry"
       },
       "again": "Another round",
-      "home": "Back home"
+      "home": "Back home",
+      "title_zero": "No lines, this time."
     },
     "segment": {
       "title": "What do you review?",
@@ -423,9 +426,10 @@
       "again": "coming back soon",
       "rest": "resting",
       "note": "The ones you missed come back shortly; the rest, right before you'd forget them. No streak to break — the box will be here tomorrow.",
-      "unsaved": "{{count}} didn't save — they'll come back next time.",
       "sign": "— K",
-      "home": "Back to today"
+      "home": "Back to today",
+      "unsaved_one": "{{count}} didn't save — it'll come back next time.",
+      "unsaved_other": "{{count}} didn't save — they'll come back next time."
     }
   },
   "wpop": {
@@ -464,9 +468,11 @@
       "audio_undecodable": "We couldn't process the audio. Try again.",
       "service_unavailable": "Pronunciation scoring isn't available right now.",
       "scoring_failed": "Scoring failed on our side. Give it a moment and try again.",
-      "network": "You appear to be offline. Check your connection and retry.",
+      "network": "We couldn't reach Klara. Check your connection and try again.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "unscored_one": "We couldn't score one sentence.",
+    "unscored_other": "We couldn't score {{count}} sentences."
   },
   "speak": {
     "gate": {
@@ -516,7 +522,8 @@
       "speaking": "Klara is answering…",
       "noSpeech": "I didn't hear you. Try again, a little louder.",
       "lowConfidence": "I didn't quite get you. Say it again, calmly.",
-      "thinking": "Thinking in German…"
+      "thinking": "Thinking in German…",
+      "noReply": "I heard you, but I couldn't reply. Say it again."
     },
     "summary": {
       "kicker": "END OF THE CHAT",
@@ -673,7 +680,8 @@
         "inviteInvalid": "This invitation link is not valid.",
         "inviteExpired": "This invitation link has expired.",
         "inviteUsed": "This invitation link has already been used.",
-        "inviteRevoked": "This invitation link has been revoked."
+        "inviteRevoked": "This invitation link has been revoked.",
+        "accountExists": "Your account has been created. Sign in with your email and password."
       },
       "verifyEmailSent": "We sent you an email to confirm your address."
     },
@@ -696,7 +704,8 @@
       "success": "New password saved. Sign in with it.",
       "goLogin": "Go to sign in",
       "error": {
-        "missingToken": "This link is incomplete. Open the link from your email again."
+        "missingToken": "This link is incomplete. Open the link from your email again.",
+        "expired": "This link has expired. Ask for a new one."
       }
     }
   },
@@ -856,7 +865,8 @@
         "anotado": "What Klara noted",
         "pie": "Klara will refine this with usage. You can read it and correct it whenever you want, from Profile.",
         "entendido": "Got it",
-        "corregir": "Correct an answer"
+        "corregir": "Correct an answer",
+        "otherAnswers": "Other answers are already saved. If you try again, the ones you just gave will replace them."
       },
       "fila": {
         "titulo": "How you learn",
@@ -1127,10 +1137,13 @@
         "noBack": "sin reverso — no se guarda"
       },
       "pasteTruncated_one": "Pegado recortado a 100 000 caracteres — se perdió {{count}} línea",
-      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas"
+      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas",
+      "overflow_one": "Van 200 por guardado — {{count}} línea se queda para el siguiente",
+      "overflow_other": "Van 200 por guardado — {{count}} líneas se quedan para el siguiente"
     },
     "rejected": {
-      "line": "línea {{line}}: {{text}}"
+      "line": "línea {{line}}: {{text}}",
+      "tooLong": "línea {{line}}: demasiado larga — hasta 500 caracteres en el anverso y 2000 en el reverso"
     },
     "empty": {
       "saved_one": "{{count}} tarjeta guardada",
@@ -1251,7 +1264,8 @@
       "quitar": "Remove {{palabra}}",
       "pista": "A hint",
       "comprobar": "Check",
-      "asi": "You say it like this:"
+      "asi": "You say it like this:",
+      "alreadyRight": "That's right. Check it"
     },
     "parMinimo": {
       "sono": "You heard <en>{{palabra}}</en>, with /{{fonema}}/."
@@ -1318,6 +1332,8 @@
       "noGuardadas_other": "{{count}} answers weren't saved.",
       "noCerrada": "Couldn't save the end of the lesson.",
       "otra": "Another lesson"
-    }
+    },
+    "solvedWithHelp": "Good, with help",
+    "noSound": "The audio didn't play"
   }
 }

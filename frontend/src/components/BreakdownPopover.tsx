@@ -17,13 +17,15 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageCode, WordBreakdown } from "../api/types";
-import { speak } from "../lib/tts";
+import { speak, useUnheard } from "../lib/tts";
 import { IcPlay, useAnclaje } from "./WordPopover";
 
 interface Props {
   entry: WordBreakdown;
   anchorRect: DOMRect;
   targetLanguage: LanguageCode;
+  /** As in WordPopover. */
+  recording?: boolean;
   onClose: () => void;
 }
 
@@ -31,10 +33,12 @@ export default function BreakdownPopover({
   entry,
   anchorRect,
   targetLanguage,
+  recording,
   onClose,
 }: Props) {
   const { t } = useTranslation();
-  const { ref, abajo, desborda, style } = useAnclaje(anchorRect);
+  const unheard = useUnheard(entry.word);
+  const { ref, abajo, desborda, style } = useAnclaje(anchorRect, unheard);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -72,6 +76,7 @@ export default function BreakdownPopover({
           type="button"
           className="k-rbtn k-rbtn--sm"
           aria-label={t("wpop.audio.aria")}
+          disabled={recording}
           onClick={(e) => {
             e.stopPropagation();
             speak(entry.word, targetLanguage);
@@ -81,6 +86,7 @@ export default function BreakdownPopover({
         </button>
       </div>
       <p className="k-card__tx">{entry.translation}</p>
+      {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
       {posLabel && (
         <div className="k-card__foot">
           <span className="k-cap">{posLabel}</span>

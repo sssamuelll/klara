@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import KlaraMark from "../components/KlaraMark";
+import { errorText } from "../lib/errorText";
+import { useAlive } from "../lib/useAlive";
 
 const SUGGESTION_KEYS = [
   "newstory.chip.supermarket",
@@ -13,6 +15,9 @@ const SUGGESTION_KEYS = [
   "newstory.chip.officeErrand",
 ] as const;
 
+/** The form is longer than a small phone: the error may appear above what is on screen. */
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
+
 export default function NewStory() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -20,35 +25,44 @@ export default function NewStory() {
   const moduleId = params.get("module") ?? undefined;
   const [topic, setTopic] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const alive = useAlive();
+  /** "write": Klara writes one now, which takes a while. "open": one from the module's library. */
+  const [busy, setBusy] = useState<"write" | "open" | null>(null);
+  const [error, setError] = useState<{ text: string; offerReady: boolean } | null>(null);
+  const loading = busy !== null;
 
   async function generate(text: string, origin: "chip" | "free" | "none") {
     if (loading) return;
-    setLoading(true);
+    setBusy("write");
     setError(null);
     try {
       const story = await api.createStory(text.trim() || undefined, {
         moduleId,
         topicOrigin: text.trim() ? origin : "none",
       });
-      navigate(`/estudiar/${story.id}`);
+      if (alive.current) navigate(`/estudiar/${story.id}`);
     } catch (e) {
       // Bidirectional fallback (spec §10): live generation failing must
       // offer the instant library story when one exists, instead of
-      // dead-ending the module flow.
-      if (e instanceof ApiError && e.status === 502 && moduleId) {
-        try {
-          const ready = await api.claimModuleStory(moduleId);
-          navigate(`/estudiar/${ready.id}`);
-          return;
-        } catch {
-          /* fall through to the normal error */
-        }
-      }
-      setError(e instanceof Error ? e.message : t("common.unknownError"));
+      // dead-ending the module flow. It is offered and not opened: it is not
+      // the story that was asked for.
+      setError({ text: errorText(e), offerReady: moduleId !== undefined });
     } finally {
-      setLoading(false);
+      setBusy(null);
+    }
+  }
+
+  async function readReady() {
+    if (loading || !moduleId) return;
+    setBusy("open");
+    try {
+      const ready = await api.claimModuleStory(moduleId);
+      if (alive.current) navigate(`/estudiar/${ready.id}`);
+    } catch (e) {
+      const none = e instanceof ApiError && e.detail === "library.empty";
+      setError({ text: t(none ? "module.noLibrary" : "module.claimError"), offerReady: !none });
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -64,7 +78,22 @@ export default function NewStory() {
         <p className="k-hero__dek">{t("newstory.sub")}</p>
       </header>
 
-      {error && <p className="k-error" role="alert">{error}</p>}
+      {error && (
+        <p className="k-error" role="alert" ref={intoView}>
+          {error.text}{" "}
+          {error.offerReady && (
+            <button
+              type="button"
+              className="k-btn k-btn--text"
+              onClick={readReady}
+              disabled={loading}
+              aria-busy={busy === "open"}
+            >
+              {t("newstory.ready")}
+            </button>
+          )}
+        </p>
+      )}
 
       <form
         onSubmit={(e) => {
@@ -117,9 +146,9 @@ export default function NewStory() {
             type="submit"
             className="k-btn"
             disabled={loading}
-            aria-busy={loading}
+            aria-busy={busy === "write"}
           >
-            {loading ? (
+            {busy === "write" ? (
               <>
                 <span className="k-spinner" /> {t("newstory.generating")}
               </>

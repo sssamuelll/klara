@@ -25,8 +25,7 @@
     "backHome": "← Zurück zum Start",
     "exit": "← Verlassen",
     "loading": "Lädt…",
-    "klaraWriting": "Klara schreibt…",
-    "unknownError": "Unbekannter Fehler"
+    "klaraWriting": "Klara schreibt…"
   },
   "home": {
     "sub": "Drei Minuten. Ohne Eile.",
@@ -88,7 +87,7 @@
     "startAnyway": "Trotzdem hier anfangen",
     "stories": "{{count}} von {{total}} Geschichten",
     "words": "{{count}} von {{total}} Wörtern",
-    "empty": "Für diese Sprache gibt es noch keinen Weg. Erzeuge derweil freie Geschichten."
+    "empty": "Für diese Sprache gibt es noch keinen Weg."
   },
   "module": {
     "back": "Zurück zum Weg",
@@ -101,7 +100,9 @@
     "storiesDone": "{{count}} von {{total}} Geschichten abgeschlossen",
     "mastered": "{{count}} von {{total}} Wörtern gemeistert",
     "gender": "der·die·das {{count}} von {{total}}",
-    "claimError": "Geschichte konnte nicht geöffnet werden. Versuch es noch einmal."
+    "claimError": "Geschichte konnte nicht geöffnet werden. Versuch es noch einmal.",
+    "loadError": "Das Modul konnte nicht geladen werden.",
+    "storiesError": "Deine Geschichten konnten nicht geladen werden."
   },
   "newstory": {
     "kicker": "Anfrage an Klara",
@@ -124,7 +125,8 @@
     "generate": "Geschichte erzeugen",
     "generating": "Klara schreibt…",
     "surprise": "Überrasch mich",
-    "klaraAdapts": "Klara schreibt auf deinem Niveau"
+    "klaraAdapts": "Klara schreibt auf deinem Niveau",
+    "ready": "Eine fertige Geschichte lesen"
   },
   "story": {
     "step": {
@@ -370,7 +372,8 @@
         "retry": "Erneut versuchen"
       },
       "again": "Noch eine Runde",
-      "home": "Zurück zum Start"
+      "home": "Zurück zum Start",
+      "title_zero": "Diesmal kein Satz."
     },
     "segment": {
       "title": "Was wiederholst du?",
@@ -423,9 +426,10 @@
       "again": "kommen bald zurück",
       "rest": "ruhen",
       "note": "Die, die du verfehlt hast, kommen bald zurück; die anderen, kurz bevor du sie vergisst. Keine Serie, die man brechen könnte — die Box wartet morgen auf dich.",
-      "unsaved": "{{count}} wurden nicht gespeichert — sie kommen beim nächsten Mal zurück.",
       "sign": "— K",
-      "home": "Zurück zu heute"
+      "home": "Zurück zu heute",
+      "unsaved_one": "{{count}} wurde nicht gespeichert — sie kommt beim nächsten Mal zurück.",
+      "unsaved_other": "{{count}} wurden nicht gespeichert — sie kommen beim nächsten Mal zurück."
     }
   },
   "wpop": {
@@ -464,9 +468,11 @@
       "audio_undecodable": "Audio konnte nicht verarbeitet werden. Versuche es noch einmal.",
       "service_unavailable": "Die Aussprachebewertung ist gerade nicht verfügbar.",
       "scoring_failed": "Die Bewertung ist auf unserer Seite fehlgeschlagen. Versuche es gleich noch einmal.",
-      "network": "Du scheinst offline zu sein. Prüfe deine Verbindung und versuche es erneut.",
+      "network": "Klara ist gerade nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.",
       "unknown": "Etwas ist schiefgegangen. Versuche es noch einmal."
-    }
+    },
+    "unscored_one": "Einen Satz konnten wir nicht bewerten.",
+    "unscored_other": "{{count}} Sätze konnten wir nicht bewerten."
   },
   "speak": {
     "gate": {
@@ -516,7 +522,8 @@
       "speaking": "Klara antwortet…",
       "noSpeech": "Ich habe dich nicht gehört. Versuch es noch einmal, etwas lauter.",
       "lowConfidence": "Ich habe dich nicht ganz verstanden. Sag es noch einmal, in Ruhe.",
-      "thinking": "Ich denke auf Deutsch…"
+      "thinking": "Ich denke auf Deutsch…",
+      "noReply": "Ich habe dich gehört, konnte aber nicht antworten. Sag es noch einmal."
     },
     "summary": {
       "kicker": "ENDE DES GESPRÄCHS",
@@ -673,7 +680,8 @@
         "inviteInvalid": "Dieser Einladungslink ist ungültig.",
         "inviteExpired": "Dieser Einladungslink ist abgelaufen.",
         "inviteUsed": "Dieser Einladungslink wurde bereits verwendet.",
-        "inviteRevoked": "Dieser Einladungslink wurde widerrufen."
+        "inviteRevoked": "Dieser Einladungslink wurde widerrufen.",
+        "accountExists": "Dein Konto ist schon angelegt. Melde dich mit E-Mail und Passwort an."
       },
       "verifyEmailSent": "Wir haben dir eine E-Mail zur Bestätigung geschickt."
     },
@@ -696,7 +704,8 @@
       "success": "Neues Passwort gespeichert. Melde dich damit an.",
       "goLogin": "Zur Anmeldung",
       "error": {
-        "missingToken": "Der Link ist unvollständig. Öffne den Link aus der E-Mail noch einmal."
+        "missingToken": "Der Link ist unvollständig. Öffne den Link aus der E-Mail noch einmal.",
+        "expired": "Dieser Link ist abgelaufen. Fordere einen neuen an."
       }
     }
   },
@@ -856,7 +865,8 @@
         "anotado": "Was Klara notiert hat",
         "pie": "Klara feilt das mit der Nutzung nach. Du kannst es jederzeit unter Profil lesen und korrigieren.",
         "entendido": "Verstanden",
-        "corregir": "Antwort korrigieren"
+        "corregir": "Antwort korrigieren",
+        "otherAnswers": "Es sind andere Antworten gespeichert. Wenn du es erneut versuchst, werden sie durch diese ersetzt."
       },
       "fila": {
         "titulo": "So lernst du",
@@ -1127,10 +1137,13 @@
         "noBack": "sin reverso — no se guarda"
       },
       "pasteTruncated_one": "Pegado recortado a 100 000 caracteres — se perdió {{count}} línea",
-      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas"
+      "pasteTruncated_other": "Pegado recortado a 100 000 caracteres — se perdieron {{count}} líneas",
+      "overflow_one": "Van 200 por guardado — {{count}} línea se queda para el siguiente",
+      "overflow_other": "Van 200 por guardado — {{count}} líneas se quedan para el siguiente"
     },
     "rejected": {
-      "line": "línea {{line}}: {{text}}"
+      "line": "línea {{line}}: {{text}}",
+      "tooLong": "línea {{line}}: demasiado larga — hasta 500 caracteres en el anverso y 2000 en el reverso"
     },
     "empty": {
       "saved_one": "{{count}} tarjeta guardada",
@@ -1251,7 +1264,8 @@
       "quitar": "{{palabra}} entfernen",
       "pista": "Ein Hinweis",
       "comprobar": "Prüfen",
-      "asi": "So sagt man es:"
+      "asi": "So sagt man es:",
+      "alreadyRight": "So stimmt der Satz. Prüfe ihn"
     },
     "parMinimo": {
       "sono": "Zu hören war <en>{{palabra}}</en>, mit /{{fonema}}/."
@@ -1318,6 +1332,8 @@
       "noGuardadas_other": "{{count}} Antworten wurden nicht gespeichert.",
       "noCerrada": "Das Ende der Lektion konnte nicht gespeichert werden.",
       "otra": "Noch eine Lektion"
-    }
+    },
+    "solvedWithHelp": "Gut, mit Hilfe",
+    "noSound": "Kein Ton zu hören"
   }
 }

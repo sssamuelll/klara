@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth";
 import OwnerPasswordGate from "./OwnerPasswordGate";
+import SessionError from "./SessionError";
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, error } = useAuth();
   const { t } = useTranslation();
   const location = useLocation();
 
@@ -18,7 +19,8 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
   }
 
   if (user === null) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    if (error) return <SessionError />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
 
   if (user.needs_onboarding && location.pathname !== "/onboarding") {

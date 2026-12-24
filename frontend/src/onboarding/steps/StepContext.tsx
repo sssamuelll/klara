@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../lib/auth";
+import { errorText } from "../../lib/errorText";
 import { CONTEXT_EXAMPLES, type StepProps } from "../data";
 import ObPrompt from "../primitives/ObPrompt";
 import ObNav from "../primitives/ObNav";
@@ -30,7 +31,7 @@ export default function StepContext({ data, setField, next, prev, whisper }: Pro
       await patchUser({ learning_context: trimmed.length === 0 ? null : trimmed });
       next();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo no salió bien.");
+      setError(errorText(e));
     } finally {
       setSubmitting(false);
     }
@@ -39,6 +40,7 @@ export default function StepContext({ data, setField, next, prev, whisper }: Pro
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -68,8 +70,6 @@ export default function StepContext({ data, setField, next, prev, whisper }: Pro
       <p className="k-cap">
         <span className="k-cap__count">{data.context.length} / 500</span>
       </p>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

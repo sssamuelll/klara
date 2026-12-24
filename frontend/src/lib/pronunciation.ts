@@ -296,7 +296,7 @@ async function startRecorder(stream: MediaStream, audioCtx: AudioContext): Promi
  * can render with a translation key. Classifies on ApiError.status — NOT on
  * the message text, which carries the backend's localized `detail` and used
  * to defeat the old regex parse (every detail-bearing error, including the
- * backend's own 502, showed up as "you appear to be offline").
+ * backend's own 502, showed up as a failure of the connection).
  */
 export function classifyScoreError(e: unknown): PronunciationError {
   if (e instanceof ApiError) {
@@ -321,8 +321,7 @@ export function classifyScoreError(e: unknown): PronunciationError {
         return { kind: "unknown", detail };
     }
   }
-  // fetch() rejects with a TypeError when the request never left or never
-  // completed — the only case where "you appear to be offline" is honest.
+  // No answer to read: see errorText().
   if (e instanceof TypeError) {
     return { kind: "network", detail: e.message };
   }

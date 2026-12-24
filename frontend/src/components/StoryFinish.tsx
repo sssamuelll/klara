@@ -53,7 +53,7 @@ import {
   quizSessionReducer,
 } from "../lib/quizSession";
 import { micLevelKey } from "../lib/silenceDetector";
-import { speak, stop as stopTTS } from "../lib/tts";
+import { speak, stop as stopTTS, useUnheard } from "../lib/tts";
 import { useMicScorer, useMicTake } from "../lib/useMicScorer";
 
 type PronScores = Record<number, ScoreBand>;
@@ -72,6 +72,10 @@ function IcPlay(): JSX.Element {
 interface Props {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
+  /** How many sentences have a last take that could not be scored. */
+  unscored: number;
+  /** How many were said, with a score or without one. */
+  said: number;
   reviewIds: Set<string>;
   adding: string | null;
   /** The word that could not be added to review, until the next try. */
@@ -79,7 +83,8 @@ interface Props {
   onToggleReview: (word: StoryWord) => void;
   onRestart: () => void;
   onNew: () => void;
-  onNextInModule?: () => void;
+  /** Opens the next story of the module; rejects when it could not. */
+  onNextInModule?: () => Promise<void>;
   onHome: () => void;
   /** Records the story as finished, once per transition into the summary view
    * (spec §4/§9: the "historia completada" event fires at the Finish SUMMARY,
@@ -98,6 +103,8 @@ interface QuizResult {
 export default function StoryFinish({
   story,
   scoresBySentence,
+  unscored,
+  said,
   reviewIds,
   adding,
   addFailed,
@@ -156,6 +163,8 @@ export default function StoryFinish({
       <Summary
         story={story}
         scoresBySentence={scoresBySentence}
+        unscored={unscored}
+        said={said}
         quizResults={quizResults}
         saveFailed={saveFailed}
         onSave={save}
@@ -673,6 +682,7 @@ export function ShadowQuestion({
 }: ShadowProps): JSX.Element {
   const { t } = useTranslation();
   const [played, setPlayed] = useState(false);
+  const unheard = useUnheard(q.sentence);
   const scorer = useMicScorer(q.sentence, story.target_language);
 
   // Compute tokenized rendering with per-token scoring
@@ -761,6 +771,7 @@ export function ShadowQuestion({
               : t("story.finish.quiz.shadow.listenFirst")}
           </p>
         )}
+        {unheard && <p className="k-error" role="alert">{t("sesion.noSound")}</p>}
         {scorer.error && (
           <p className="k-error" role="alert">
             {t(`pron.error.${scorer.error.kind}`)}
@@ -911,6 +922,8 @@ function DifficultyTap({ story }: { story: Story }): JSX.Element {
 interface SummaryProps {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
+  unscored: number;
+  said: number;
   quizResults: QuizResult[];
   saveFailed: boolean;
   onSave: () => void;
@@ -920,7 +933,8 @@ interface SummaryProps {
   onToggleReview: (word: StoryWord) => void;
   onRestart: () => void;
   onNew: () => void;
-  onNextInModule?: () => void;
+  /** Opens the next story of the module; rejects when it could not. */
+  onNextInModule?: () => Promise<void>;
   onHome: () => void;
   /** Null when the exam never loaded. */
   onRepeatQuiz: (() => void) | null;
@@ -929,6 +943,8 @@ interface SummaryProps {
 function Summary({
   story,
   scoresBySentence,
+  unscored,
+  said,
   quizResults,
   saveFailed,
   onSave,
@@ -943,9 +959,10 @@ function Summary({
   onRepeatQuiz,
 }: SummaryProps): JSX.Element {
   const { t } = useTranslation();
+  const [next, setNext] = useState<"idle" | "opening" | "failed">("idle");
+  const opening = next === "opening";
   const sentences = story.content.sentences;
 
-  const sentencesPracticed = Object.keys(scoresBySentence).length;
   const allBands = Object.values(scoresBySentence).flatMap((s) => Object.values(s));
   const clarityPct = allBands.length
     ? Math.round((allBands.filter((v) => v === "good").length / allBands.length) * 100)
@@ -1092,7 +1109,7 @@ function Summary({
             </span>
             <h1 className="k-hero__title">{story.title}.</h1>
             <p className="k-hero__meta">
-              <strong>{sentencesPracticed}</strong>
+              <strong>{said}</strong>
               {" / "}
               <strong>{sentences.length}</strong> {t("story.finish.summary.sentencesPronounced")}
               {clarityPct !== null && (
@@ -1115,6 +1132,8 @@ function Summary({
               )}
             </p>
           </header>
+
+          {unscored > 0 && <p className="k-error" role="alert">{t("pron.unscored", { count: unscored })}</p>}
 
           {saveFailed && (
             <>
@@ -1252,11 +1271,26 @@ function Summary({
       </div>
 
       <div className="k-dock">
+        {next === "failed" && <p className="k-error" role="alert">{t("module.claimError")}</p>}
         <div className="k-wrap">
+          {/* While it opens, the rest of the foot waits: the answer takes the person to the next story. */}
           {onNextInModule && (
-            <button type="button" className="k-btn k-btn--lg k-btn--block" onClick={onNextInModule}>
+            <button
+              type="button"
+              className="k-btn k-btn--lg k-btn--block"
+              onClick={() => {
+                setNext("opening");
+                onNextInModule().catch(() => setNext("failed"));
+              }}
+              disabled={opening}
+              aria-busy={opening}
+            >
               {t("story.end.cta.nextInModule")}{" "}
-              <span className="k-btn__arrow" aria-hidden="true">→</span>
+              {opening ? (
+                <span className="k-spinner" />
+              ) : (
+                <span className="k-btn__arrow" aria-hidden="true">→</span>
+              )}
             </button>
           )}
           <button
@@ -1265,17 +1299,18 @@ function Summary({
               onNextInModule ? "k-btn k-btn--ghost k-btn--block" : "k-btn k-btn--lg k-btn--block"
             }
             onClick={onNew}
+            disabled={opening}
           >
             {t("story.end.cta.another")}{" "}
             <span className="k-btn__arrow" aria-hidden="true">→</span>
           </button>
-          <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={onRestart}>
+          <button type="button" className="k-btn k-btn--ghost k-btn--block" onClick={onRestart} disabled={opening}>
             {t("story.end.cta.reread")}
           </button>
         </div>
         {onRepeatQuiz && (
           <div className="k-wrap">
-            <button type="button" className="k-btn k-btn--text" onClick={onRepeatQuiz}>
+            <button type="button" className="k-btn k-btn--text" onClick={onRepeatQuiz} disabled={opening}>
               {t("story.finish.summary.repeatQuiz")}
             </button>
           </div>

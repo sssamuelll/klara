@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../lib/auth";
+import { errorText } from "../../lib/errorText";
 import type { StepProps } from "../data";
 import ObPrompt from "../primitives/ObPrompt";
 import ObNav from "../primitives/ObNav";
@@ -28,7 +29,7 @@ export default function StepName({ data, setField, next, whisper }: Props) {
       await patchUser({ display_name: trimmed });
       next();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo no salió bien.");
+      setError(errorText(e));
     } finally {
       setSubmitting(false);
     }
@@ -37,6 +38,7 @@ export default function StepName({ data, setField, next, whisper }: Props) {
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={<ObNav onNext={() => void commit()} canNext={can} submitting={submitting} />}
     >
       <ObPrompt>¿Cómo te llamas?</ObPrompt>
@@ -66,8 +68,6 @@ export default function StepName({ data, setField, next, whisper }: Props) {
           {trimmed ? `Encantada, ${trimmed}.` : "Como prefieras que te llame."}
         </span>
       </label>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
     </ObStep>
   );
 }

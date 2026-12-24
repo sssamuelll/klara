@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../lib/auth";
+import { errorText } from "../../lib/errorText";
 import {
   NATIVE_LANGS,
   TARGET_LANGS,
@@ -46,7 +47,7 @@ export default function StepLanguages({ data, setField, next, prev, whisper }: P
       });
       next();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo no salió bien.");
+      setError(errorText(e));
     } finally {
       setSubmitting(false);
     }
@@ -55,6 +56,7 @@ export default function StepLanguages({ data, setField, next, prev, whisper }: P
   return (
     <ObStep
       whisper={whisper}
+      error={error}
       nav={
         <ObNav
           onNext={() => void commit()}
@@ -87,8 +89,6 @@ export default function StepLanguages({ data, setField, next, prev, whisper }: P
       </p>
 
       <p className="k-note">{TARGET_SUB[data.target]}</p>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
 
       {open === "native" && (
         <ObSelectSheet<NativeLang>

@@ -24,7 +24,7 @@ vi.mock("../lib/native", () => ({
   tap: () => undefined,
 }));
 
-const { api } = await import("./client");
+const { api, AuthRequiredError, onUnauthorized } = await import("./client");
 
 function mockFetch(status = 200, body: string | null = "{}") {
   const spy = vi.fn(
@@ -36,6 +36,18 @@ function mockFetch(status = 200, body: string | null = "{}") {
   );
   vi.stubGlobal("fetch", spy);
   return spy;
+}
+
+/** A request that somebody's sign-in overtakes: `answer` ends it afterwards. */
+async function overtaken(call: () => Promise<unknown>) {
+  let answer!: (r: Response | Promise<Response>) => void;
+  vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((r) => { answer = r; })));
+  h.token = "old";
+  const late = call();
+  await vi.waitFor(() => expect(answer).toBeTypeOf("function"));
+  mockFetch(200, '{"access_token":"new"}');
+  await api.login("b@b.com", "secreta");
+  return { late, answer };
 }
 
 beforeEach(() => {
@@ -121,6 +133,39 @@ describe("transporte en el cascarón", () => {
     expect(h.cleared).toBe(1);
   });
 
+  it("a 401 closes the session of the request that got it, not one opened since", async () => {
+    const closed = vi.fn();
+    const forget = onUnauthorized(closed);
+    try {
+      const { late, answer } = await overtaken(() => api.listModules());
+      answer(new Response(null, { status: 401 }));
+      await expect(late).rejects.toBeInstanceOf(AuthRequiredError);
+      expect([h.token, closed.mock.calls.length]).toEqual(["new", 0]);
+
+      mockFetch(401);
+      await expect(api.listModules()).rejects.toBeInstanceOf(AuthRequiredError);
+      expect([h.token, closed.mock.calls.length]).toEqual([null, 1]);
+    } finally {
+      forget();
+    }
+  });
+
+  it("the account that an earlier session asked for is not given to the one there is now", async () => {
+    const { late, answer } = await overtaken(() => api.updateMe({ display_name: "Ana" }));
+    answer(new Response('{"id":"ana"}', { status: 200 }));
+    await expect(late).rejects.toBeInstanceOf(AuthRequiredError);
+  });
+
+  it.each([
+    ["is answered", () => new Response(null, { status: 204 })],
+    ["never gets an answer", () => Promise.reject(new Error("timeout"))],
+  ])("a sign-out that %s after somebody signs in does not take their session", async (_n, end) => {
+    const { late, answer } = await overtaken(() => api.logout());
+    answer(end());
+    await expect(late).rejects.toThrow();
+    expect(h.token).toBe("new");
+  });
+
   it("si el logout falla en la red, el token igual se borra", async () => {
     h.token = "tok-1";
     vi.stubGlobal(
@@ -129,7 +174,7 @@ describe("transporte en el cascarón", () => {
         throw new Error("sin red");
       }),
     );
-    await expect(api.logout()).rejects.toThrow("sin red");
+    await api.logout();
     expect(h.cleared).toBe(1);
   });
 });

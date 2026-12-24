@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { Invitation, WaitlistRow } from "../api/types";
+import { errorText } from "../lib/errorText";
 
 export default function InvitationsPanel() {
   const { t } = useTranslation();
@@ -18,6 +19,8 @@ export default function InvitationsPanel() {
   const [waitlistLoading, setWaitlistLoading] = useState(true);
   const [invitingId, setInvitingId] = useState<string | null>(null);
   const [wlError, setWlError] = useState<string | null>(null);
+  // Of revoking or inviting, in its row. Apart from the two above, which are over when the list loads.
+  const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null);
 
   async function reload() {
     setLoading(true);
@@ -26,7 +29,7 @@ export default function InvitationsPanel() {
       setItems(list);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     } finally {
       setLoading(false);
     }
@@ -39,7 +42,7 @@ export default function InvitationsPanel() {
       setWaitlist(list);
       setWlError(null);
     } catch (e) {
-      setWlError(e instanceof Error ? e.message : String(e));
+      setWlError(errorText(e));
     } finally {
       setWaitlistLoading(false);
     }
@@ -66,7 +69,7 @@ export default function InvitationsPanel() {
       setNewNote("");
       await reload();
     } catch (e2) {
-      setError(e2 instanceof Error ? e2.message : String(e2));
+      setError(errorText(e2));
     } finally {
       setCreating(false);
     }
@@ -74,11 +77,12 @@ export default function InvitationsPanel() {
 
   async function onRevoke(id: string) {
     if (!confirm(t("settings.invitations.confirmRevoke"))) return;
+    setRowError(null);
     try {
       await api.revokeInvitation(id);
       await reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setRowError({ id, text: errorText(e) });
     }
   }
 
@@ -94,6 +98,7 @@ export default function InvitationsPanel() {
 
   async function onInviteFromWaitlist(row: WaitlistRow) {
     setInvitingId(row.id);
+    setRowError(null);
     try {
       // Si un intento anterior creó la invitación pero se cayó antes de marcar
       // la fila, un retry no debe crear una segunda invitación para el mismo
@@ -111,7 +116,7 @@ export default function InvitationsPanel() {
       }
       await api.markWaitlistInvited(row.id);
     } catch (e) {
-      setWlError(e instanceof Error ? e.message : String(e));
+      setRowError({ id: row.id, text: errorText(e) });
     } finally {
       await reloadAll();
       setInvitingId(null);
@@ -122,8 +127,6 @@ export default function InvitationsPanel() {
     <section>
       <p className="k-cap k-cap--rule">{t("settings.invitations.section")}</p>
       <p className="k-note">{t("settings.invitations.help")}</p>
-
-      {error && <p className="k-error" role="alert">{error}</p>}
 
       <form onSubmit={onCreate}>
         <label className="k-field">
@@ -158,6 +161,7 @@ export default function InvitationsPanel() {
         </div>
       </form>
 
+      {error && <p className="k-error" role="alert">{error}</p>}
       {loading ? (
         <span className="k-spinner" role="status" aria-label={t("common.loading")} />
       ) : items.length === 0 ? (
@@ -199,6 +203,7 @@ export default function InvitationsPanel() {
                     >
                       {t("settings.invitations.revokeBtn")}
                     </button>
+                    {rowError?.id === inv.id && <span className="k-error" role="alert">{rowError.text}</span>}
                   </span>
                 )}
               </div>
@@ -240,6 +245,7 @@ export default function InvitationsPanel() {
                     >
                       {t("settings.waitlist.invite")}
                     </button>
+                    {rowError?.id === row.id && <span className="k-error" role="alert">{rowError.text}</span>}
                   </span>
                 )}
               </div>

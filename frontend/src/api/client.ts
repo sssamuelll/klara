@@ -12,6 +12,7 @@ import type {
   InsightResponse,
   Invitation,
   InvitationCreate,
+  InvitePublic,
   KlaraNoteResponse,
   L1GenderNotesResponse,
   LearnerProfileIn,
@@ -57,6 +58,12 @@ export class ApiError extends Error {
    * Classifiers should branch on this, never on the human message.
    */
   reason?: string;
+  /**
+   * What the backend wrote: a sentence in the person's language, or a code
+   * such as «library.empty». Absent when it said nothing for this error (a 422
+   * is a list of fields, a proxy page is not ours). Screens show errorText().
+   */
+  detail?: string;
   constructor(status: number, message: string, reason?: string) {
     super(message);
     this.status = status;
@@ -65,29 +72,27 @@ export class ApiError extends Error {
 }
 
 /**
- * Turn a failed audio response into an ApiError. `detail` is a plain string on
- * most endpoints, but the audio quality gate sends an object — reading that
- * with `body.detail ?? …` stringified it to "[object Object]" and threw the
- * reason away, which is why every gate rejection looked like "speak louder".
+ * Turn a failed response into an ApiError. `detail` is a plain string on most
+ * endpoints, but the audio quality gate sends an object and a 422 a list —
+ * reading those with `body.detail ?? …` stringified them to "[object Object]".
  */
-async function audioApiError(resp: Response): Promise<ApiError> {
+async function apiError(resp: Response): Promise<ApiError> {
   // Read the body once: asking for .text() after a failed .json() throws a
   // TypeError, and the proxy's 502 page reached the learner as "no connection".
   const text = await resp.text();
-  let message = text;
+  let detail: string | undefined;
   let reason: string | undefined;
   try {
-    const detail = JSON.parse(text)?.detail;
-    if (detail !== null && typeof detail === "object") {
-      message = typeof detail.message === "string" ? detail.message : "";
-      reason = typeof detail.reason === "string" ? detail.reason : undefined;
-    } else if (typeof detail === "string") {
-      message = detail;
-    }
+    const sent = JSON.parse(text)?.detail;
+    const said = typeof sent === "object" ? sent?.message : sent;
+    if (typeof said === "string") detail = said;
+    if (typeof sent?.reason === "string") reason = sent.reason;
   } catch {
     // Not JSON: the proxy's own page, or plain text.
   }
-  return new ApiError(resp.status, message || `${resp.status} ${resp.statusText}`, reason);
+  const error = new ApiError(resp.status, detail || `${resp.status} ${resp.statusText}`, reason);
+  error.detail = detail;
+  return error;
 }
 
 export class AuthRequiredError extends ApiError {
@@ -105,11 +110,14 @@ export function onUnauthorized(fn: UnauthorizedListener): () => void {
   return () => unauthorizedListeners.delete(fn);
 }
 
+/** Goes up with every sign-in. */
+let currentSession = 0;
+
 async function handleUnauthorized(): Promise<never> {
+  for (const fn of unauthorizedListeners) fn();
   // The bearer is dead server-side; keeping it means replaying it after
   // every restart. Clearing is a no-op on the web, where there is none.
   await clearToken();
-  for (const fn of unauthorizedListeners) fn();
   throw new AuthRequiredError();
 }
 
@@ -139,27 +147,27 @@ export function mergeHeaders(
   return headers;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  const sentIn = currentSession; // before reading the token: a sign-in can land in between
+  const headers = mergeHeaders(init?.headers, await authHeaders());
+  // A form writes its own type, with the boundary in it.
+  if (init?.body instanceof FormData) headers.delete("Content-Type");
   const resp = await fetch(`${apiBase()}${path}`, {
     credentials: "include",
+    // A connection that hangs ends as a failure, so that the screen behind it can say so.
+    signal: AbortSignal.timeout(30_000),
     ...init,
-    headers: mergeHeaders(init?.headers, await authHeaders()),
+    headers,
   });
+  // Somebody has signed in since: whatever it says, it is about the session before, or about another person.
+  if (sentIn !== currentSession) throw new AuthRequiredError();
   if (resp.status === 401) await handleUnauthorized();
-  if (!resp.ok) {
-    // Read body once as text; try to parse as JSON. Reading both .json() and
-    // .text() on the same Response throws "body stream already read" because
-    // the body is consumed on first read.
-    const text = await resp.text();
-    let detail: string;
-    try {
-      const body = JSON.parse(text);
-      detail = body.detail ?? JSON.stringify(body);
-    } catch {
-      detail = text;
-    }
-    throw new ApiError(resp.status, `${resp.status} ${resp.statusText}: ${detail}`);
-  }
+  if (!resp.ok) throw await apiError(resp);
+  return resp;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const resp = await send(path, init);
   if (resp.status === 204) return undefined as T;
   return resp.json() as Promise<T>;
 }
@@ -195,34 +203,31 @@ export const api = {
         "Accept-Language": i18n.language || "es",
       },
       body: body.toString(),
+      signal: AbortSignal.timeout(30_000),
     });
-    if (!resp.ok) {
-      const text = await resp.text();
-      let detail: string;
-      try {
-        const j = JSON.parse(text);
-        detail = j.detail ?? JSON.stringify(j);
-      } catch {
-        detail = text;
-      }
-      throw new ApiError(resp.status, `${resp.status}: ${detail}`);
-    }
+    if (!resp.ok) throw await apiError(resp);
+    currentSession += 1;
     if (isNative()) {
       const data = (await resp.json()) as { access_token: string };
       await setToken(data.access_token);
     }
   },
 
+  /** Fails if the session is still open. */
   logout: async (): Promise<void> => {
     const path = isNative() ? "/auth/bearer/logout" : "/auth/jwt/logout";
+    const sentIn = currentSession;
     try {
       await request<void>(path, { method: "POST" });
-    } finally {
-      // Even if the round trip failed, the phone forgets the token. The server
-      // session outlives it until expiry, but the safe failure is the device
-      // holding nothing.
-      await clearToken();
+    } catch (e) {
+      // Somebody has signed in while it waited, and theirs is not the session to close.
+      if (sentIn !== currentSession) throw e;
+      // On the web only the server can delete the cookie. The phone forgets the
+      // token whatever happens: the server session outlives it until expiry,
+      // but the safe failure is the device holding nothing.
+      if (!isNative() && !(e instanceof AuthRequiredError)) throw e;
     }
+    await clearToken();
   },
 
   googleNative: async (idToken: string): Promise<string> => {
@@ -230,6 +235,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ id_token: idToken }),
     });
+    currentSession += 1;
     return data.access_token;
   },
 
@@ -251,6 +257,9 @@ export const api = {
       body: JSON.stringify({ token }),
     }),
 
+  publicInvitation: (token: string) =>
+    request<InvitePublic>(`/invitations/${encodeURIComponent(token)}`),
+
   requestVerifyToken: (email: string) =>
     request<void>("/auth/request-verify-token", {
       method: "POST",
@@ -258,7 +267,7 @@ export const api = {
     }),
 
   // --- protected ---
-  getMe: () => request<User>("/me"),
+  getMe: (signal?: AbortSignal) => request<User>("/me", signal && { signal }),
 
   updateMe: (patch: UserUpdate) =>
     request<User>("/me", {
@@ -285,6 +294,7 @@ export const api = {
     opts?: { moduleId?: string; topicOrigin?: "chip" | "free" | "none" }
   ) =>
     request<Story>("/stories", {
+      signal: AbortSignal.timeout(180_000), // a model writes it now, and gets a second try
       method: "POST",
       body: JSON.stringify({
         topic: topic ?? null,
@@ -305,7 +315,7 @@ export const api = {
    *  estado legítimo del perfil, no un error que haya que reportar. */
   getLearningProfile: async (): Promise<LearnerProfileOut | null> => {
     try {
-      return await request<LearnerProfileOut>("/me/learning-profile");
+      return await request<LearnerProfileOut>("/me/learning-profile", { signal: AbortSignal.timeout(15_000) });
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) return null;
       throw e;
@@ -317,7 +327,7 @@ export const api = {
   putLearningProfile: (body: LearnerProfileIn, expectedVersion?: number) =>
     request<LearnerProfileOut>(
       `/me/learning-profile${expectedVersion === undefined ? "" : `?expected_version=${expectedVersion}`}`,
-      { method: "PUT", body: JSON.stringify(body) }
+      { method: "PUT", body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) }
     ),
 
   listModules: () => request<ModulePathItem[]>("/modules"),
@@ -325,24 +335,35 @@ export const api = {
   today: (since: string) => request<TodayOut>(`/today?since=${encodeURIComponent(since)}`),
 
   // --- Klara en tres idiomas (spec 2026-10-09 §4) ---
+  // The lesson gives up sooner: behind each of these calls there is a screen that offers to try again.
   sesion: (idioma: string, repasos = true) =>
-    request<SesionOut>(`/sesiones/${encodeURIComponent(idioma)}?repasos=${repasos}`),
+    request<SesionOut>(`/sesiones/${encodeURIComponent(idioma)}?repasos=${repasos}`, { signal: AbortSignal.timeout(15_000) }),
   leccion: (idioma: string, unidad: string, leccion: string) =>
-    request<SesionOut>(`/lecciones/${[idioma, unidad, leccion].map((p) => encodeURIComponent(p)).join("/")}`),
+    request<SesionOut>(`/lecciones/${[idioma, unidad, leccion].map((p) => encodeURIComponent(p)).join("/")}`, {
+      signal: AbortSignal.timeout(15_000),
+    }),
   abrirRun: (body: RunIn) =>
-    request<{ id: string }>("/lesson-runs", { method: "POST", body: JSON.stringify(body) }),
+    request<{ id: string }>("/lesson-runs", {
+      method: "POST",
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
+    }),
   cerrarRun: (id: string) =>
-    request<{ manana: number }>(`/lesson-runs/${encodeURIComponent(id)}/fin`, { method: "POST" }),
+    request<{ manana: number }>(`/lesson-runs/${encodeURIComponent(id)}/fin`, {
+      method: "POST",
+      signal: AbortSignal.timeout(15_000),
+    }),
   evidencias: (evidencias: EvidenciaIn[]) =>
     request<{ guardadas: number }>("/evidencias", {
       method: "POST",
       body: JSON.stringify({ evidencias }),
+      signal: AbortSignal.timeout(15_000),
     }),
   mapas: () => request<MapaResumen[]>("/mapas"),
   mapa: (idioma: string) => request<MapaDetalle>(`/mapas/${encodeURIComponent(idioma)}`),
 
   claimModuleStory: (moduleId: string) =>
-    request<Story>(`/modules/${moduleId}/story`, { method: "POST" }),
+    request<Story>(`/modules/${moduleId}/story`, { method: "POST", signal: AbortSignal.timeout(15_000) }),
 
   finishStory: (storyId: string) =>
     request<{ finished_at: string; module_advanced: boolean }>(
@@ -402,26 +423,12 @@ export const api = {
     }),
 
   // --- pronunciation ---
-  scorePronunciation: async (
-    audio: Blob,
-    referenceText: string,
-    language: string,
-  ): Promise<PronunciationScoreResponse> => {
+  scorePronunciation: (audio: Blob, referenceText: string, language: string) => {
     const fd = new FormData();
     fd.append("audio", audio, "user.webm");
     fd.append("reference_text", referenceText);
     fd.append("language", language);
-    const resp = await fetch(`${apiBase()}/pronunciation/score`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
-      body: fd,
-      // Una conexión colgada dejaría «Evaluando…» para siempre, con el micrófono apagado.
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await audioApiError(resp);
-    return resp.json() as Promise<PronunciationScoreResponse>;
+    return request<PronunciationScoreResponse>("/pronunciation/score", { method: "POST", body: fd });
   },
 
   /**
@@ -452,10 +459,10 @@ export const api = {
     request<QuizResponse>(`/stories/${storyId}/quiz`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryInsight: (storyId: string) =>
-    request<InsightResponse | null>(`/stories/${storyId}/insight`),
+    request<InsightResponse | null>(`/stories/${storyId}/insight`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryKlaraNote: (storyId: string) =>
-    request<KlaraNoteResponse | null>(`/stories/${storyId}/klara-note`),
+    request<KlaraNoteResponse | null>(`/stories/${storyId}/klara-note`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryL1Notes: (storyId: string) =>
     request<L1GenderNotesResponse>(`/stories/${storyId}/gender/l1-notes`),
@@ -497,26 +504,12 @@ export const api = {
   getStorySchedule: (storyId: string) =>
     request<ScheduleResponse>(`/stories/${storyId}/schedule`),
 
-  resolveMC: async (
-    storyId: string,
-    audio: Blob,
-    options: string[],
-    language: string,
-  ): Promise<MCResolveResponse> => {
+  resolveMC: (storyId: string, audio: Blob, options: string[], language: string) => {
     const fd = new FormData();
     fd.append("audio", audio, "mc.webm");
     fd.append("options", JSON.stringify(options));
     fd.append("language", language);
-    const resp = await fetch(`${apiBase()}/stories/${storyId}/quiz/resolve-mc`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
-      body: fd,
-      signal: AbortSignal.timeout(30_000), // as in scorePronunciation
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await audioApiError(resp);
-    return resp.json() as Promise<MCResolveResponse>;
+    return request<MCResolveResponse>(`/stories/${storyId}/quiz/resolve-mc`, { method: "POST", body: fd });
   },
 
   // --- speak (voice conversation) ---
@@ -524,10 +517,11 @@ export const api = {
   /**
    * One conversation turn: audio in, assessment + Klara's reply out.
    * Hard 60s client deadline (the backend chains ffmpeg + Azure + LLM; the
-   * state machine needs a guaranteed exit from "thinking"), composed with
-   * the caller's abort signal for unmount teardown.
+   * state machine needs a guaranteed exit from "thinking"), together with
+   * the caller's abort signal for unmount teardown. One controller for both:
+   * AbortSignal.any is missing before iOS 17.4 and Chrome 116.
    */
-  speakTurn: async (
+  speakTurn: (
     audio: Blob,
     opts: {
       language: string;
@@ -538,7 +532,7 @@ export const api = {
       sessionId?: string;
       signal?: AbortSignal;
     },
-  ): Promise<SpeakTurnResponse> => {
+  ) => {
     const fd = new FormData();
     fd.append("audio", audio, "turn.webm");
     fd.append("language", opts.language);
@@ -548,24 +542,17 @@ export const api = {
     if (opts.retryWord) fd.append("retry_word", opts.retryWord);
     if (opts.sessionId) fd.append("session_id", opts.sessionId);
 
-    const signals = [AbortSignal.timeout(60_000)];
-    if (opts.signal) signals.push(opts.signal);
-    const resp = await fetch(`${apiBase()}/speak/turn`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
-      body: fd,
-      signal: AbortSignal.any(signals),
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) throw await audioApiError(resp);
-    return resp.json() as Promise<SpeakTurnResponse>;
+    const cut = new AbortController();
+    setTimeout(() => cut.abort(), 60_000);
+    opts.signal?.addEventListener("abort", () => cut.abort());
+    return request<SpeakTurnResponse>("/speak/turn", { method: "POST", body: fd, signal: cut.signal });
   },
 
   speakFinish: (payload: SpeakFinishRequest) =>
     request<SpeakFinishResponse>("/speak/finish", {
       method: "POST",
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     }),
 
   // --- el taller (F0) ---
@@ -616,17 +603,6 @@ export const api = {
   archiveTallerCard: (cardId: string) =>
     request<void>(`/taller/cards/${cardId}/archive`, { method: "POST" }),
 
-  // TSV crudo, no JSON — bypassa request() (mismo patrón que login()).
-  exportTaller: async (): Promise<string> => {
-    const resp = await fetch(`${apiBase()}/taller/export`, {
-      credentials: "include",
-      headers: await authHeaders(),
-    });
-    if (resp.status === 401) await handleUnauthorized();
-    if (!resp.ok) {
-      const text = await resp.text();
-      throw new ApiError(resp.status, `${resp.status} ${resp.statusText}: ${text}`);
-    }
-    return resp.text();
-  },
+  // TSV crudo, no JSON.
+  exportTaller: async () => (await send("/taller/export")).text(),
 };

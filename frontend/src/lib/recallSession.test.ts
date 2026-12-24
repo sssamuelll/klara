@@ -25,6 +25,11 @@ describe("recallReducer", () => {
     expect(recallReducer(initialRecallState, { type: "failed" }).phase).toBe("failed");
   });
 
+  it("retry after a failed load → loading again", () => {
+    const failed = recallReducer(initialRecallState, { type: "failed" });
+    expect(recallReducer(failed, { type: "retry" })).toEqual(initialRecallState);
+  });
+
   it("flip only advances prompt → revealed; it is a no-op from any other phase", () => {
     const prompt = recallReducer(initialRecallState, { type: "loaded", cards: [card("a")] });
     expect(recallReducer(prompt, { type: "flip" }).phase).toBe("revealed");

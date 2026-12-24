@@ -6,55 +6,80 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import type { LearnerProfileOut } from "../api/types";
+import { errorText } from "../lib/errorText";
+import { useUser } from "../lib/user";
+import { afterLooking, answersToSave, holds, isFresh, longest } from "./answers";
 import { OB_PREGUNTAS } from "./catalog";
 import { acumular, iniciarReloj, type Reloj } from "./timings";
-import { Entrada, Pregunta, Sintesis, type Answers, type Respuesta } from "./views";
+import { Entrada, Opening, Pregunta, Sintesis, type Answers, type Phase, type Respuesta } from "./views";
 
 type Pantalla = "entrada" | "pregunta" | "sintesis";
 
-/** Cuántas veces se pregunta por la síntesis antes de rendirse. La fila de
- *  Perfil queda en «pendiente» si no llegó; se reintenta al próximo guardado. */
-const ESPERAS = 6;
+/** Cuántas veces se pregunta por la síntesis antes de rendirse: el minuto que
+ *  el modelo puede tardar en un intento. La fila de Perfil queda en «pendiente»
+ *  si no llegó; se reintenta al próximo guardado. */
+const ESPERAS = 40;
 const ESPERA_MS = 1500;
 
-export default function PerfilAprendizaje() {
-  const navigate = useNavigate();
-  const [pantalla, setPantalla] = useState<Pantalla>("entrada");
-  const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [perfil, setPerfil] = useState<LearnerProfileOut | null>(null);
-  const [pendiente, setPendiente] = useState(false);
-  const [guardando, setGuardando] = useState(false);
+/** The last answers sent that nobody knows to be stored. They outlive the screen, or whoever leaves it while it saves,
+ *  or once it has failed, would lose them all; coming back sends them again. In memory, and of one account. */
+let unsaved: {
+  user: string | undefined;
+  answers: Answers;
+  timings: Record<string, number>;
+  perfil: LearnerProfileOut | null;
+} | null = null;
 
-  const timings = useRef<Record<string, number>>({});
+export default function PerfilAprendizaje() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { user } = useUser();
+  const [left] = useState(() => (unsaved?.user === user?.id ? unsaved : null));
+  const [pantalla, setPantalla] = useState<Pantalla>(left ? "sintesis" : "entrada");
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState<Answers>(left?.answers ?? {});
+  // undefined: not known yet. null: never filled in.
+  const [perfil, setPerfil] = useState<LearnerProfileOut | null | undefined>(left?.perfil);
+  const [attempt, setAttempt] = useState(0);
+  const [phase, setPhase] = useState<Phase>(left ? "saving" : "ready");
+  const [error, setError] = useState<string | null>(null);
+
+  const timings = useRef<Record<string, number>>(left?.timings ?? {});
   const reloj = useRef<Reloj | null>(null);
-  const version = useRef<number | null>(null);
+  const lastSave = useRef(0);
   // Recién salido del onboarding se vuelve a la app; entrando desde Perfil a
   // corregir, se vuelve a Perfil. Se decide al montar, no al salir.
-  const volverA = useRef("/");
+  const volverA = useRef(left?.perfil ? "/perfil" : "/");
 
-  // Precarga: reabrir el cuestionario desde Perfil trae las respuestas puestas
-  // y entra en la primera de consumo sin responder (ayuda, no penitencia).
+  // Precarga: reabrir desde Perfil enseña la lectura, si la hay, y trae las
+  // respuestas puestas para corregirlas.
   useEffect(() => {
+    if (left) {
+      void save(left.answers, true);
+      return;
+    }
     let vivo = true;
+    setError(null);
     api
       .getLearningProfile()
       .then((p) => {
-        if (!vivo || !p) return;
+        if (!vivo) return;
         setPerfil(p);
+        if (!p) return;
         setAnswers(p.answers as Answers);
         timings.current = { ...p.timings };
-        version.current = p.version;
         volverA.current = "/perfil";
+        if (p.synthesis && isFresh(p)) setPantalla("sintesis");
       })
-      .catch(() => undefined);
+      .catch((e) => vivo && setError(errorText(e)));
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [attempt]);
 
   /* --- timings: arranca al renderizar la pregunta, para al salir de ella --- */
   useEffect(() => {
@@ -81,40 +106,70 @@ export default function PerfilAprendizaje() {
   const set = (id: string, v: Respuesta | ((prev: Respuesta | undefined) => Respuesta)) =>
     setAnswers((a) => ({ ...a, [id]: typeof v === "function" ? v(a[id]) : v }));
 
-  const guardar = useCallback(
-    async (finales: Answers) => {
-      setGuardando(true);
-      setPendiente(true);
-      setPantalla("sintesis");
-      try {
-        const saved = await api.putLearningProfile(
-          { answers: finales, timings: timings.current },
-          version.current ?? undefined
-        );
-        setPerfil(saved);
-        version.current = saved.version;
-
-        // La síntesis llega después: se consulta hasta que deje de estar stale.
-        for (let i = 0; i < ESPERAS; i++) {
-          await new Promise((r) => setTimeout(r, ESPERA_MS));
-          const fresco = await api.getLearningProfile().catch(() => null);
-          if (fresco && !fresco.stale && fresco.synthesis) {
-            setPerfil(fresco);
-            version.current = fresco.version;
-            break;
-          }
-        }
-      } catch {
-        // Guardar falló de verdad (red, 409): la pantalla lo dice sin perder
-        // las respuestas — siguen en memoria y «Corregir» vuelve al cuestionario.
-        setPerfil(null);
-      } finally {
-        setPendiente(false);
-        setGuardando(false);
-      }
+  // Leaving stops the asking for the reading. The server goes on with it.
+  useEffect(
+    () => () => {
+      lastSave.current++;
     },
     []
   );
+
+  const save = async (final: Answers, again = false): Promise<void> => {
+    const mine = ++lastSave.current;
+    const here = () => mine === lastSave.current; // neither left nor saved again since
+    const sent = { answers: answersToSave(final), timings: timings.current };
+    // «Reintentar» may only be asking for the reading: then there is nothing here that is not stored.
+    const known = perfil && holds(perfil, sent);
+    const kept = known
+      ? null
+      : (unsaved = { user: user?.id, answers: final, timings: timings.current, perfil: perfil ?? null });
+    let saved: LearnerProfileOut;
+    setPantalla("sintesis");
+    setPhase("saving");
+    setError(null);
+    try {
+      const stored = again ? await api.getLearningProfile() : null;
+      const next = afterLooking(stored, sent, perfil);
+      if (stored && next === "tell") {
+        // Told once: from here on this screen knows them, and trying again replaces them. Leaving now keeps them.
+        if (here()) unsaved = null;
+        setPerfil(stored);
+        setError(t("perfil.aprendizaje.sintesis.otherAnswers"));
+        return;
+      }
+      const last = stored ?? perfil;
+      saved =
+        stored && next === "saved"
+          ? stored
+          : await api.putLearningProfile({ ...sent, timings: longest(last?.timings ?? {}, sent.timings) }, last?.version);
+    } catch (e) {
+      // Refused: somebody has saved since this screen read the profile. With nobody here, coming back will look.
+      if (here() && e instanceof ApiError && e.status === 409) return save(final, true);
+      // Las respuestas siguen en memoria: se reintenta o se corrige sin volver a empezar.
+      setError(errorText(e));
+      return;
+    }
+    if (unsaved === kept) unsaved = null;
+    setPerfil(saved);
+    // What a later correction starts from.
+    setAnswers(saved.answers as Answers);
+    timings.current = { ...saved.timings };
+    if (!isFresh(saved)) {
+      setPhase("reading");
+      // La síntesis llega después: se consulta hasta que sea la de esta versión.
+      for (let i = 0; i < ESPERAS; i++) {
+        await new Promise((r) => setTimeout(r, ESPERA_MS));
+        const now = await api.getLearningProfile().catch(() => null);
+        if (!here()) return;
+        if (now && now.version !== saved.version) break; // saved elsewhere: that reading is of other answers
+        if (now && isFresh(now)) {
+          setPerfil(now);
+          break;
+        }
+      }
+    }
+    setPhase("ready");
+  };
 
   const avanzar = (saltar: boolean) => {
     cerrarReloj();
@@ -125,7 +180,7 @@ export default function PerfilAprendizaje() {
       setIdx(idx + 1);
       return;
     }
-    void guardar(proximas);
+    void save(proximas);
   };
 
   const atras = () => {
@@ -133,6 +188,8 @@ export default function PerfilAprendizaje() {
     if (idx === 0) setPantalla("entrada");
     else setIdx(idx - 1);
   };
+
+  if (perfil === undefined) return <Opening error={error} onRetry={() => setAttempt((n) => n + 1)} />;
 
   if (pantalla === "entrada") {
     return (
@@ -162,11 +219,14 @@ export default function PerfilAprendizaje() {
     );
   }
 
+  const fresh = perfil && isFresh(perfil) ? perfil : null;
   return (
     <Sintesis
-      prosa={perfil?.synthesis ?? null}
-      facts={perfil?.facts ?? null}
-      pendiente={pendiente || guardando}
+      prosa={fresh?.synthesis ?? null}
+      facts={fresh?.facts ?? null}
+      phase={phase}
+      error={error}
+      onRetry={() => void save(answers, true)}
       onListo={() => navigate(volverA.current, { replace: true })}
       onCorregir={() => {
         setIdx(0);
