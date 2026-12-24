@@ -16,14 +16,14 @@
  *  - Hero: stats from this session (sentences pronounced, clarity %, quiz score).
  *  - Souvenir: a single sentence the user nailed today (heuristic on the
  *    in-memory scoresBySentence — best `good` count, tie-break longest).
- *  - Schedule: target words with a heuristic "next review" label
- *    (struggled-today gets bumped to próxima sesión).
+ *  - Schedule: target words with their real SRS bucket, and no date when it
+ *    could not be loaded.
  *  - Insight: LLM-generated linguistic note about the story; fetched async
  *    con una nota de carga (no un esqueleto); cached on the Story after first fetch.
  *  - NextSteps: Another story / Re-read / Home.
  */
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TKey } from "../i18n/keys";
 import { api } from "../api/client";
@@ -45,17 +45,16 @@ import type {
 import GenderPicker from "./GenderPicker";
 import KlaraMark from "./KlaraMark";
 import SessTop from "./SessTop";
-import { onAppPause } from "../lib/native";
-import { startMicRecording, type MicRecorder, type ScoreBand } from "../lib/pronunciation";
+import { classifyScoreError, type ScoreBand } from "../lib/pronunciation";
 import {
   currentItem,
   initQuizSession,
   mainResults,
   quizSessionReducer,
 } from "../lib/quizSession";
-import { micLevelKey, startSilenceDetector, type MicLevel } from "../lib/silenceDetector";
+import { micLevelKey } from "../lib/silenceDetector";
 import { speak, stop as stopTTS } from "../lib/tts";
-import { useMicScorer } from "../lib/useMicScorer";
+import { useMicScorer, useMicTake } from "../lib/useMicScorer";
 
 type PronScores = Record<number, ScoreBand>;
 
@@ -75,15 +74,18 @@ interface Props {
   scoresBySentence: Record<number, PronScores>;
   reviewIds: Set<string>;
   adding: string | null;
+  /** The word that could not be added to review, until the next try. */
+  addFailed: string | null;
   onToggleReview: (word: StoryWord) => void;
   onRestart: () => void;
   onNew: () => void;
   onNextInModule?: () => void;
   onHome: () => void;
-  /** Fired once per transition into the summary view (spec §4/§9: the
-   * "historia completada" event fires at the Finish SUMMARY, not at quiz
-   * entry). Backend is idempotent, so a StrictMode double-invoke is fine. */
-  onSummaryShown?: () => void;
+  /** Records the story as finished, once per transition into the summary view
+   * (spec §4/§9: the "historia completada" event fires at the Finish SUMMARY,
+   * not at quiz entry) and again if the learner retries a failed save. Backend
+   * is idempotent, so a StrictMode double-invoke is fine. */
+  onSummaryShown: () => Promise<unknown>;
 }
 
 interface QuizResult {
@@ -98,6 +100,7 @@ export default function StoryFinish({
   scoresBySentence,
   reviewIds,
   adding,
+  addFailed,
   onToggleReview,
   onRestart,
   onNew,
@@ -108,43 +111,45 @@ export default function StoryFinish({
   const { t } = useTranslation();
   const [view, setView] = useState<"quiz" | "summary">("quiz");
   const [quizItems, setQuizItems] = useState<QuizItem[] | null>(null);
-  const [quizError, setQuizError] = useState<boolean>(false);
+  const [quizFailed, setQuizFailed] = useState(false);
+  const [quizLoads, setQuizLoads] = useState(0);
   const [quizResults, setQuizResults] = useState<QuizResult[]>([]);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  const save = () => {
+    setSaveFailed(false);
+    onSummaryShown().catch(() => setSaveFailed(true));
+  };
 
   // Fire once per transition into the summary view. Deliberately not
   // depending on onSummaryShown (Story.tsx passes an inline callback, so its
   // identity changes on every parent re-render) — only `view` flipping to
   // "summary" should re-fire this.
   useEffect(() => {
-    if (view === "summary") onSummaryShown?.();
+    if (view === "summary") save();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 
-  // Load quiz items on mount. If the backend returns an empty list (LLM
-  // gen failed for some reason), skip directly to the summary.
+  // Load quiz items on mount, and again when the learner asks: the model may be
+  // writing them right now, and that can fail.
   useEffect(() => {
     let cancelled = false;
+    setQuizFailed(false);
     api
       .getStoryQuiz(story.id)
       .then((r) => {
         if (cancelled) return;
-        if (!r.items || r.items.length === 0) {
-          setView("summary");
-          setQuizError(true);
-          return;
-        }
-        setQuizItems(r.items);
+        if (r.items.length > 0) setQuizItems(r.items);
+        else setQuizFailed(true);
       })
       .catch(() => {
-        if (cancelled) return;
-        setQuizError(true);
-        setView("summary");
+        if (!cancelled) setQuizFailed(true);
       });
     return () => {
       cancelled = true;
       stopTTS();
     };
-  }, [story.id]);
+  }, [story.id, quizLoads]);
 
   if (view === "summary") {
     return (
@@ -152,15 +157,17 @@ export default function StoryFinish({
         story={story}
         scoresBySentence={scoresBySentence}
         quizResults={quizResults}
-        quizSkipped={quizError}
+        saveFailed={saveFailed}
+        onSave={save}
         reviewIds={reviewIds}
         adding={adding}
+        addFailed={addFailed}
         onToggleReview={onToggleReview}
         onRestart={onRestart}
         onNew={onNew}
         onNextInModule={onNextInModule}
         onHome={onHome}
-        onBackToQuiz={quizError ? null : () => setView("quiz")}
+        onRepeatQuiz={quizItems && (() => setView("quiz"))}
       />
     );
   }
@@ -170,8 +177,31 @@ export default function StoryFinish({
       <div className="k-app">
         <SessTop titulo={story.title} right="" onExit={onHome} />
         <div className="k-fill">
-          <span className="k-spinner" role="status" aria-label={t("common.loading")} />
+          {!quizFailed && (
+            <span className="k-spinner" role="status" aria-label={t("common.loading")} />
+          )}
         </div>
+        {quizFailed && (
+          <div className="k-band">
+            <p className="k-error" role="alert">{t("story.finish.quiz.loadFailed")}</p>
+            <div className="k-wrap">
+              <button
+                type="button"
+                className="k-btn k-btn--ghost k-btn--block"
+                onClick={() => setView("summary")}
+              >
+                {t("story.finish.quiz.toSummary")}
+              </button>
+              <button
+                type="button"
+                className="k-btn k-btn--block"
+                onClick={() => setQuizLoads((n) => n + 1)}
+              >
+                {t("story.finish.quiz.mc.tryAgain")}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -347,125 +377,38 @@ interface MCProps {
   isLast: boolean;
 }
 
-type MCMicPhase = "idle" | "recording" | "resolving" | "no_match";
-
-function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Element {
+export function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Element {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<number | null>(null);
+  const mic = useMicTake((audio) =>
+    api.resolveMC(story.id, audio, q.options, story.target_language).catch((e) => {
+      throw classifyScoreError(e);
+    }),
+  );
+  const [tapped, setTapped] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [micPhase, setMicPhase] = useState<MCMicPhase>("idle");
-  const [micLevel, setMicLevel] = useState<MicLevel>("silent");
-  const [lastTranscript, setLastTranscript] = useState<string>("");
-  const recorderRef = useRef<MicRecorder | null>(null);
-  const epochRef = useRef(0);
-  const startingRef = useRef(false);
-  const recAnalyserRef = useRef<AnalyserNode | null>(null);
+  const spoken = mic.result?.picked_index ?? null;
+  const picked = tapped ?? spoken;
   const answered = picked !== null;
+  const listening = mic.phase === "recording" || mic.phase === "scoring";
 
-  const cancelMic = useCallback(() => {
-    epochRef.current += 1;
-    recorderRef.current?.cancel();
-    recorderRef.current = null;
-    recAnalyserRef.current = null;
-    setMicPhase("idle");
-  }, []);
+  useEffect(() => {
+    if (spoken !== null) onAnswered({ correct: spoken === q.correct, revealed: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spoken]);
 
   const onTap = (i: number) => {
-    if (answered || micPhase !== "idle") return;
-    setPicked(i);
+    if (answered || listening) return;
+    mic.cancel(); // a microphone still opening must not record once there is an answer
+    setTapped(i);
     onAnswered({ correct: i === q.correct, revealed: false });
   };
   const onReveal = () => {
     if (answered) return;
-    cancelMic();
-    setPicked(q.correct);
+    mic.cancel();
+    setTapped(q.correct);
     setRevealed(true);
     onAnswered({ correct: false, revealed: true });
   };
-
-  async function startMic() {
-    if (startingRef.current || (micPhase !== "idle" && micPhase !== "no_match")) return;
-    startingRef.current = true;
-    const epoch = epochRef.current;
-    setLastTranscript("");
-    try {
-      const rec = await startMicRecording();
-      if (epoch !== epochRef.current) {
-        rec.cancel();
-        return;
-      }
-      recorderRef.current = rec;
-      recAnalyserRef.current = rec.analyser;
-      setMicPhase("recording");
-    } catch {
-      setMicPhase("idle");
-    } finally {
-      startingRef.current = false;
-    }
-  }
-
-  async function stopMic() {
-    const rec = recorderRef.current;
-    if (rec === null || micPhase !== "recording") return;
-    recorderRef.current = null;
-    recAnalyserRef.current = null;
-    setMicPhase("resolving");
-    try {
-      const blob = await rec.stop();
-      if (!blob || blob.size === 0) {
-        setMicPhase("no_match");
-        return;
-      }
-      const resp = await api.resolveMC(
-        story.id,
-        blob,
-        q.options,
-        story.target_language,
-      );
-      setLastTranscript(resp.transcript);
-      if (resp.picked_index !== null) {
-        setPicked(resp.picked_index);
-        onAnswered({ correct: resp.picked_index === q.correct, revealed: false });
-      } else {
-        setMicPhase("no_match");
-      }
-    } catch {
-      setMicPhase("no_match");
-    }
-  }
-
-  function tryAgain() {
-    setMicPhase("idle");
-    setLastTranscript("");
-  }
-
-  // Primary stop trigger: 1.5s of silence after the user has had ≥800ms
-  // to start speaking. Falls back to a 20s hard timeout in case the
-  // silence detector misbehaves (e.g. flaky mic feeding garbage samples).
-  useEffect(() => {
-    if (micPhase !== "recording" || !recAnalyserRef.current) return;
-    setMicLevel("silent");
-    const cleanupSilence = startSilenceDetector(
-      recAnalyserRef.current,
-      () => {
-        void stopMic();
-      },
-      { onLevel: setMicLevel },
-    );
-    const safety = window.setTimeout(() => void stopMic(), 20_000);
-    return () => {
-      cleanupSilence();
-      clearTimeout(safety);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [micPhase]);
-
-  useEffect(() => onAppPause(cancelMic), [cancelMic]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => cancelMic();
-  }, [cancelMic]);
 
   return (
     <article className="k-card k-card--flat" data-type="mc">
@@ -506,7 +449,7 @@ function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Elem
                   className="k-row k-row--boxed"
                   data-state={state}
                   onClick={() => onTap(i)}
-                  disabled={answered || micPhase === "recording" || micPhase === "resolving"}
+                  disabled={answered || listening}
                 >
                   <span className="k-row__n">{String.fromCharCode(65 + i)}</span>
                   <span className="k-row__title">{opt}</span>
@@ -525,46 +468,47 @@ function MCQuestion({ q, story, onAnswered, onNext, isLast }: MCProps): JSX.Elem
         {/* La prosa vive en el cuerpo y los controles en el pie: el pie reparte
             a los extremos y una nota metida ahí se estrangula a tres palabras
             por línea. */}
-        {!answered && (micPhase === "idle" || micPhase === "no_match") && (
+        {!answered && !listening && !mic.error && (
           <p className="k-note k-note--bare">
-            {micPhase === "no_match"
-              ? lastTranscript
-                ? t("story.finish.quiz.mc.heardButNoMatch", { transcript: lastTranscript })
-                : t("story.finish.quiz.mc.noSpeech")
-              : t("story.finish.quiz.mc.readAloud")}
+            {!mic.result
+              ? t("story.finish.quiz.mc.readAloud")
+              : mic.result.transcript
+                ? t("story.finish.quiz.mc.heardButNoMatch", { transcript: mic.result.transcript })
+                : t("story.finish.quiz.mc.noSpeech")}
+          </p>
+        )}
+        {!answered && mic.error && (
+          <p className="k-error" role="alert">
+            {t(`pron.error.${mic.error.kind}`)}
           </p>
         )}
         {answered && q.after && <p className="k-note k-note--bare">{q.after}</p>}
       </div>
       <hr className="k-card__rule" />
       <footer className="k-card__foot">
-        {!answered && (micPhase === "idle" || micPhase === "no_match") && (
+        {!answered && !listening && (
           <>
             <button type="button" className="k-btn k-btn--text" onClick={onReveal}>
               {t("story.finish.quiz.reveal")}
             </button>
-            <button
-              type="button"
-              className="k-btn"
-              onClick={micPhase === "no_match" ? tryAgain : () => void startMic()}
-            >
-              {micPhase === "no_match"
-                ? t("story.finish.quiz.mc.tryAgain")
-                : t("story.finish.quiz.yourTurn")}
+            <button type="button" className="k-btn" onClick={() => void mic.start()}>
+              {mic.phase === "idle"
+                ? t("story.finish.quiz.yourTurn")
+                : t("story.finish.quiz.mc.tryAgain")}
             </button>
           </>
         )}
 
-        {micPhase === "recording" && (
+        {mic.phase === "recording" && (
           <>
-            <LiveCap label={t(micLevelKey(micLevel))} />
-            <button type="button" className="k-btn k-btn--ghost" onClick={() => void stopMic()}>
+            <LiveCap label={t(micLevelKey(mic.level))} />
+            <button type="button" className="k-btn k-btn--ghost" onClick={() => void mic.stop()}>
               {t("story.sentence.stop")}
             </button>
           </>
         )}
 
-        {micPhase === "resolving" && <LiveCap label={t("story.sentence.evaluating")} />}
+        {mic.phase === "scoring" && <LiveCap label={t("story.sentence.evaluating")} />}
 
         {answered && <NextBtn isLast={isLast} onNext={onNext} />}
       </footer>
@@ -584,7 +528,7 @@ interface ClozeProps {
   isLast: boolean;
 }
 
-function ClozeQuestion({
+export function ClozeQuestion({
   q,
   story,
   onAnswered,
@@ -596,6 +540,8 @@ function ClozeQuestion({
   const [revealed, setRevealed] = useState(false);
 
   const filled = revealed || (scorer.phase === "scored" && Boolean(scorer.result));
+  /** Nothing is being recorded or scored: the learner decides what comes next. */
+  const waiting = !filled && (scorer.phase === "idle" || scorer.phase === "error");
   // Cloze "correct" threshold: Azure pronunciation score >= 60 AND the
   // recognized word matches the answer (case-insensitive, accent-relaxed).
   const isCorrect =
@@ -630,7 +576,8 @@ function ClozeQuestion({
   ]);
 
   const onReveal = () => {
-    if (filled || scorer.phase !== "idle") return;
+    if (!waiting) return;
+    scorer.cancel(); // a microphone still opening must not record once there is an answer
     setRevealed(true);
     onAnswered({ correct: false, revealed: true });
   };
@@ -660,8 +607,11 @@ function ClozeQuestion({
           {q.sentence_post}
         </p>
         {q.en && <p className="k-note">{q.en}</p>}
-        {scorer.phase === "idle" && !filled && q.hint && (
-          <p className="k-note k-note--bare">{q.hint}</p>
+        {waiting && q.hint && <p className="k-note k-note--bare">{q.hint}</p>}
+        {waiting && scorer.error && (
+          <p className="k-error" role="alert">
+            {t(`pron.error.${scorer.error.kind}`)}
+          </p>
         )}
         {(filled || scorer.phase === "scored") && (
           <p className="k-note k-note--bare">
@@ -675,13 +625,15 @@ function ClozeQuestion({
       </div>
       <hr className="k-card__rule" />
       <footer className="k-card__foot">
-        {scorer.phase === "idle" && !filled && (
+        {waiting && (
           <>
             <button type="button" className="k-btn k-btn--text" onClick={onReveal}>
               {t("story.finish.quiz.reveal")}
             </button>
             <button type="button" className="k-btn" onClick={onMicClick}>
-              {t("story.finish.quiz.yourTurn")}
+              {scorer.phase === "idle"
+                ? t("story.finish.quiz.yourTurn")
+                : t("story.finish.quiz.mc.tryAgain")}
             </button>
           </>
         )}
@@ -712,7 +664,7 @@ interface ShadowProps {
   isLast: boolean;
 }
 
-function ShadowQuestion({
+export function ShadowQuestion({
   q,
   story,
   onAnswered,
@@ -809,6 +761,11 @@ function ShadowQuestion({
               : t("story.finish.quiz.shadow.listenFirst")}
           </p>
         )}
+        {scorer.error && (
+          <p className="k-error" role="alert">
+            {t(`pron.error.${scorer.error.kind}`)}
+          </p>
+        )}
         {scorer.phase === "scored" && bands && (
           <p className="k-note k-note--bare">
             {verdict}
@@ -839,6 +796,7 @@ function ShadowQuestion({
           className="k-rbtn k-rbtn--ink k-rbtn--md"
           data-done={played ? "true" : undefined}
           onClick={onPlay}
+          disabled={scorer.phase === "recording"}
           aria-label={
             played ? t("story.finish.quiz.shadow.replay") : t("story.finish.quiz.shadow.play")
           }
@@ -850,13 +808,24 @@ function ShadowQuestion({
             {t("story.finish.quiz.shadow.repeatBtn")}
           </button>
         )}
+        {scorer.phase === "error" && (
+          <div className="k-wrap">
+            {/* Without a take there is no answer: it is neither scored nor asked again. */}
+            <button type="button" className="k-btn k-btn--text" onClick={onNext}>
+              {isLast ? t("story.finish.quiz.toSummary") : t("story.finish.quiz.next")}
+            </button>
+            <button type="button" className="k-btn" onClick={onMicClick}>
+              {t("story.finish.quiz.mc.tryAgain")}
+            </button>
+          </div>
+        )}
         {scorer.phase === "recording" && (
-          <>
+          <div className="k-wrap">
             <LiveCap label={t(micLevelKey(scorer.level))} />
             <button type="button" className="k-btn k-btn--ghost" onClick={onMicClick}>
               {t("story.sentence.stop")}
             </button>
-          </>
+          </div>
         )}
         {scorer.phase === "scoring" && <LiveCap label={t("story.sentence.evaluating")} />}
         {scorer.phase === "scored" && bands && <NextBtn isLast={isLast} onNext={onNext} />}
@@ -943,30 +912,35 @@ interface SummaryProps {
   story: Story;
   scoresBySentence: Record<number, PronScores>;
   quizResults: QuizResult[];
-  quizSkipped: boolean;
+  saveFailed: boolean;
+  onSave: () => void;
   reviewIds: Set<string>;
   adding: string | null;
+  addFailed: string | null;
   onToggleReview: (word: StoryWord) => void;
   onRestart: () => void;
   onNew: () => void;
   onNextInModule?: () => void;
   onHome: () => void;
-  onBackToQuiz: (() => void) | null;
+  /** Null when the exam never loaded. */
+  onRepeatQuiz: (() => void) | null;
 }
 
 function Summary({
   story,
   scoresBySentence,
   quizResults,
-  quizSkipped,
+  saveFailed,
+  onSave,
   reviewIds,
   adding,
+  addFailed,
   onToggleReview,
   onRestart,
   onNew,
   onNextInModule,
   onHome,
-  onBackToQuiz,
+  onRepeatQuiz,
 }: SummaryProps): JSX.Element {
   const { t } = useTranslation();
   const sentences = story.content.sentences;
@@ -1060,9 +1034,10 @@ function Summary({
     };
   }, [story.id]);
 
-  // Schedule: real SRS state per target word. While loading, fall back to
-  // the heuristic so the section doesn't pop in late.
+  // Schedule: real SRS state per target word. Without it a word shows no date,
+  // and after a failure it can still be added (adding a card twice is harmless).
   const [schedule, setSchedule] = useState<Map<string, ScheduleEntry> | null>(null);
+  const [scheduleFailed, setScheduleFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
     api
@@ -1072,7 +1047,7 @@ function Summary({
         setSchedule(new Map(r.entries.map((e) => [e.vocab_item_id, e])));
       })
       .catch(() => {
-        // best-effort: stays on heuristic labels
+        if (!cancelled) setScheduleFailed(true);
       });
     return () => {
       cancelled = true;
@@ -1128,7 +1103,7 @@ function Summary({
                   </span>
                 </>
               )}
-              {!quizSkipped && quizTotal > 0 && (
+              {quizTotal > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
@@ -1140,6 +1115,17 @@ function Summary({
               )}
             </p>
           </header>
+
+          {saveFailed && (
+            <>
+              <p className="k-error" role="alert">{t("story.finish.summary.notSaved")}</p>
+              <div className="k-wrap">
+                <button type="button" className="k-btn k-btn--ghost" onClick={onSave}>
+                  {t("story.finish.quiz.mc.tryAgain")}
+                </button>
+              </div>
+            </>
+          )}
 
           <DifficultyTap story={story} />
 
@@ -1167,10 +1153,7 @@ function Summary({
                 const article = story.target_language === "de" ? w.gender : null;
                 const added = reviewIds.has(w.id);
                 const entry = schedule?.get(w.id) ?? null;
-                const label = scheduleLabel(t, entry, {
-                  struggled: isStruggled,
-                  justAdded: added,
-                });
+                const label = scheduleLabel(t, entry, added);
                 return (
                   <li key={w.id} className="k-row k-row--quiet">
                     {article && (
@@ -1183,9 +1166,9 @@ function Summary({
                         {t("story.finish.summary.schedule.struggled")}
                       </span>
                     )}
-                    <span className="k-row__meta">{label}</span>
+                    {label && <span className="k-row__meta">{label}</span>}
                     {w.translation && <span className="k-row__sub">{w.translation}</span>}
-                    {!added && entry && !entry.has_card && (
+                    {!added && (entry ? !entry.has_card : scheduleFailed) && (
                       <button
                         type="button"
                         className="k-btn k-btn--text"
@@ -1197,29 +1180,35 @@ function Summary({
                           : t("story.end.words.add")}
                       </button>
                     )}
+                    {!added && addFailed === w.id && (
+                      <div className="k-wrap">
+                        <p className="k-error" role="alert">{t("story.end.words.addFailed")}</p>
+                      </div>
+                    )}
                   </li>
                 );
               })}
             </ul>
           </section>
 
-          <hr className="k-hairline" />
-
-          <section aria-label={t("story.finish.summary.insight.title")}>
-            <p className="k-cap">{t("story.finish.summary.insight.title")}</p>
-            {insightLoading ? (
-              <p className="k-note">{t("common.loading")}</p>
-            ) : insight ? (
-              <div className="k-note">
-                <p className="k-note__body">
-                  <strong>{insight.title}</strong>
-                </p>
-                <p className="k-note__body">{insight.body}</p>
-              </div>
-            ) : (
-              <p className="k-note">{t("story.finish.summary.insight.unavailable")}</p>
-            )}
-          </section>
+          {(insightLoading || insight) && (
+            <>
+              <hr className="k-hairline" />
+              <section aria-label={t("story.finish.summary.insight.title")}>
+                <p className="k-cap">{t("story.finish.summary.insight.title")}</p>
+                {insight ? (
+                  <div className="k-note">
+                    <p className="k-note__body">
+                      <strong>{insight.title}</strong>
+                    </p>
+                    <p className="k-note__body">{insight.body}</p>
+                  </div>
+                ) : (
+                  <p className="k-note">{t("common.loading")}</p>
+                )}
+              </section>
+            </>
+          )}
 
           {l1Notes.length > 0 && (
             <>
@@ -1284,10 +1273,10 @@ function Summary({
             {t("story.end.cta.reread")}
           </button>
         </div>
-        {onBackToQuiz && (
+        {onRepeatQuiz && (
           <div className="k-wrap">
-            <button type="button" className="k-btn k-btn--text" onClick={onBackToQuiz}>
-              {t("story.finish.summary.backToQuiz")}
+            <button type="button" className="k-btn k-btn--text" onClick={onRepeatQuiz}>
+              {t("story.finish.summary.repeatQuiz")}
             </button>
           </div>
         )}
@@ -1326,22 +1315,17 @@ function countBand(bands: Record<number, ScoreBand>, band: ScoreBand): number {
  *
  * Priority (overrides cascade down):
  *   1. Just-added in this session   → "Añadida"
- *   2. Schedule data not yet loaded → fall back to the in-session heuristic
- *      (struggled → "Próxima sesión" else "Pendiente")
+ *   2. Schedule data not loaded     → nothing: when it comes back is not known
  *   3. No SRS card at all           → "+ Añadir a repaso" CTA caller renders
  *   4. Real bucket from the backend → localised label per bucket
  */
 function scheduleLabel(
   t: (key: TKey) => string,
   entry: ScheduleEntry | null,
-  ctx: { struggled: boolean; justAdded: boolean },
-): string {
-  if (ctx.justAdded) return t("story.finish.summary.schedule.added");
-  if (entry === null) {
-    return ctx.struggled
-      ? t("story.finish.summary.schedule.nextSession")
-      : t("story.finish.summary.schedule.later");
-  }
+  justAdded: boolean,
+): string | null {
+  if (justAdded) return t("story.finish.summary.schedule.added");
+  if (entry === null) return null;
   if (!entry.has_card) {
     return t("story.finish.summary.schedule.notInSrs");
   }

@@ -127,6 +127,7 @@ export function bandsByTokenIndex(
 export type PronunciationErrorKind =
   | "mic_denied"
   | "mic_unavailable"
+  | "mic_failed"
   | "no_speech"
   | "audio_too_short"
   | "audio_clipping"
@@ -185,12 +186,30 @@ export async function startMicRecording(): Promise<MicRecorder> {
       audio: { channelCount: 1, sampleRate: 16000 },
     });
   } catch (e) {
-    const err: PronunciationError = {
-      kind: "mic_denied",
-      detail: e instanceof Error ? e.message : String(e),
-    };
-    throw err;
+    // Only a refusal is about permission. A missing microphone, or one that a
+    // call is using, also rejects here with the permission already granted.
+    const refused = e instanceof Error && /^(NotAllowed|Security)Error$/.test(e.name);
+    throw micError(refused ? "mic_denied" : "mic_failed", e);
   }
+  let audioCtx: AudioContext | undefined;
+  try {
+    const AudioCtx = (window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext) as typeof AudioContext;
+    audioCtx = new AudioCtx();
+    return await startRecorder(stream, audioCtx);
+  } catch (e) {
+    void audioCtx?.close?.();
+    for (const t of stream.getTracks()) t.stop();
+    throw micError("mic_failed", e);
+  }
+}
+
+function micError(kind: PronunciationErrorKind, e: unknown): PronunciationError {
+  return { kind, detail: e instanceof Error ? e.message : String(e) };
+}
+
+async function startRecorder(stream: MediaStream, audioCtx: AudioContext): Promise<MicRecorder> {
   // Pick a mime type the browser actually supports; Azure-side ffmpeg
   // handles all of these. Webm/opus is the default on modern browsers.
   const candidates = [
@@ -212,10 +231,7 @@ export async function startMicRecording(): Promise<MicRecorder> {
   // per read) so the same AnalyserNode powers both:
   //   - 16 visible bars (binsPerBar = frequencyBinCount/16 = 32)
   //   - getByteTimeDomainData → stable RMS for silence detection
-  const AudioCtx = (window.AudioContext ||
-    (window as unknown as { webkitAudioContext: typeof AudioContext })
-      .webkitAudioContext) as typeof AudioContext;
-  const audioCtx = new AudioCtx();
+  //
   // Some engines (Safari) hand back a suspended context in async
   // continuations of the user gesture (same behavior pcmCapture.ts guards
   // against). A suspended analyser reads flat RMS 0, so the silence detector
@@ -240,7 +256,7 @@ export async function startMicRecording(): Promise<MicRecorder> {
     if (e.data && e.data.size > 0) chunks.push(e.data);
   };
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const cleanup = () => {
       try {
         source.disconnect();
@@ -270,6 +286,7 @@ export async function startMicRecording(): Promise<MicRecorder> {
       }
     };
     recorder.onstart = () => resolve({ stop, cancel, analyser, stream });
+    recorder.onerror = reject; // before it starts; after that, stop() keeps what it got
     recorder.start();
   });
 }
@@ -280,10 +297,6 @@ export async function startMicRecording(): Promise<MicRecorder> {
  * the message text, which carries the backend's localized `detail` and used
  * to defeat the old regex parse (every detail-bearing error, including the
  * backend's own 502, showed up as "you appear to be offline").
- *
- * 502/504 get their own kind instead of "service_unavailable" because that
- * kind triggers the simulated-score fallback in useSentencePractice — a real
- * upstream failure must surface as an error, not as fake scores.
  */
 export function classifyScoreError(e: unknown): PronunciationError {
   if (e instanceof ApiError) {

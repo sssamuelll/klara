@@ -954,6 +954,10 @@
   gap: var(--space-3);
   margin-top: auto;
 }
+/* A pair next to a third control takes the width that is left. If it does not
+   fit on one line it stacks against the right edge, where the main button of
+   every card already is. */
+.k-card__foot > .k-wrap { flex: 1; justify-content: flex-end; }
 
 /* --- contenido --- */
 

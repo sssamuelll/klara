@@ -32,6 +32,7 @@ export default function GenderReviewSession({
   const [items, setItems] = useState<GenderReviewItem[]>([]);
   const [phase, setPhase] = useState<Phase>("loading");
   const [idx, setIdx] = useState(0);
+  const [checked, setChecked] = useState(0);
   const [correct, setCorrect] = useState(0);
 
   // Initial fetch (alive-guarded).
@@ -56,6 +57,7 @@ export default function GenderReviewSession({
   const restart = () => {
     setPhase("loading");
     setIdx(0);
+    setChecked(0);
     setCorrect(0);
     api
       .genderReview()
@@ -105,7 +107,7 @@ export default function GenderReviewSession({
               `<strong>` porque la clave es una frase interpolada entera y
               partirla en dos serían seis traducciones por un peso. */}
           <p className="k-hero__meta">
-            {t("genderReview.summary", { correct, total: items.length })}
+            {t("genderReview.summary", { correct, total: checked })}
           </p>
         </header>
         <div className="k-wrap">
@@ -143,6 +145,7 @@ export default function GenderReviewSession({
           api.gradeGender({ vocab_item_id: item.vocab_item_id, picked_article: article })
         }
         onResult={(c) => {
+          setChecked((n) => n + 1);
           if (c) setCorrect((n) => n + 1);
         }}
         onNext={() => {

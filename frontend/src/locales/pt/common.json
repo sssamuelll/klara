@@ -207,7 +207,8 @@
         "title": "Palavras para rever",
         "added": "✓ Em revisão",
         "adding": "A adicionar…",
-        "add": "+ Revisão"
+        "add": "+ Revisão",
+        "addFailed": "Não foi possível adicionar. Tenta novamente."
       },
       "cta": {
         "another": "Outra história",
@@ -217,7 +218,8 @@
     },
     "finish": {
       "quiz": {
-        "title": "Antes de fechar, quatro perguntas.",
+        "title": "Antes de fechar, algumas perguntas.",
+        "loadFailed": "Não foi possível carregar as perguntas.",
         "sub": "Uma para fixar a compreensão, outra para produzi-la. Se não a tiveres, podes ver a resposta.",
         "retry": {
           "cap": "Revisão rápida",
@@ -276,7 +278,8 @@
         "sentencesPronounced": "frases pronunciadas",
         "clear": "claras",
         "questions": "perguntas",
-        "backToQuiz": "Ver as minhas respostas",
+        "repeatQuiz": "Repetir as perguntas",
+        "notSaved": "Não foi possível guardar que terminaste esta história.",
         "difficulty": {
           "title": "Como foi esta história?",
           "tooEasy": "Fácil demais",
@@ -292,7 +295,6 @@
           "count_one": "{{count}} palavra",
           "count_other": "{{count}} palavras",
           "struggled": "tropecei hoje",
-          "nextSession": "Próxima sessão",
           "later": "Mais tarde",
           "added": "Em revisão",
           "dueNow": "Hoje",
@@ -302,8 +304,7 @@
           "notInSrs": "Ainda não"
         },
         "insight": {
-          "title": "Uma coisa para notar",
-          "unavailable": "Klara não encontrou um padrão claro desta vez."
+          "title": "Uma coisa para notar"
         },
         "note": {
           "aria": "Nota da Klara"
@@ -455,6 +456,7 @@
     "error": {
       "mic_denied": "Precisamos de permissão para usar o microfone.",
       "mic_unavailable": "O teu navegador não suporta gravação de áudio.",
+      "mic_failed": "Não conseguimos abrir o microfone. Verifica se não está a ser usado por uma chamada ou por outra app e tenta novamente.",
       "no_speech": "Não detetámos voz. Fala mais alto e grava de novo.",
       "audio_too_short": "A gravação é demasiado curta. Prolonga um pouco a frase.",
       "audio_clipping": "O áudio está distorcido. Afasta-te um pouco do microfone e tenta de novo.",

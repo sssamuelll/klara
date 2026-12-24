@@ -7,7 +7,7 @@
  *   - playback (TTS) play/pause + speed cycling
  *   - mic recording lifecycle (start / stop / cancel) + live analyser
  *   - silence-detector auto-stop wiring
- *   - Azure scoring → per-token bands, with a simulated fallback on 503
+ *   - Azure scoring → per-token bands
  *   - phonetic-hints fetch (best-effort)
  *   - feedback / evaluating state, keyed by sentence index
  *   - keyboard: SPACE play/pause · M hold-to-talk · ←/→ navigate · ESC cancel
@@ -64,7 +64,7 @@ const RATES = [0.7, 1] as const;
 export type Rate = (typeof RATES)[number];
 
 // Word-token regex shared with EstudiarView; used to extract bad-word
-// strings for the phonetic-hints request and the simulated fallback.
+// strings for the phonetic-hints request.
 const WORD_RE = /(\s+)|([.,!?;:„“”»«()¡¿—–\-]+)|([^\s.,!?;:„“”»«()¡¿—–\-]+)/g;
 
 function badWordsFromBands(text: string, bands: PronScores): string[] {
@@ -74,24 +74,6 @@ function badWordsFromBands(text: string, bands: PronScores): string[] {
   WORD_RE.lastIndex = 0;
   while ((m = WORD_RE.exec(text)) !== null) {
     if (m[3] && bands[i] === "bad") out.push(m[3]);
-    i++;
-  }
-  return out;
-}
-
-// Fallback used only if the backend signals it can't score (e.g. 503 because
-// no Azure key in dev). Produces simulated bands keyed by FULL token index
-// so the UI still feels alive.
-function simulatedBands(text: string): PronScores {
-  const out: PronScores = {};
-  let i = 0;
-  let m: RegExpExecArray | null;
-  WORD_RE.lastIndex = 0;
-  while ((m = WORD_RE.exec(text)) !== null) {
-    if (m[3]) {
-      const r = Math.random();
-      out[i] = r < 0.62 ? "good" : r < 0.88 ? "ok" : "bad";
-    }
     i++;
   }
   return out;
@@ -176,8 +158,6 @@ export interface UseSentencePractice {
 
   // Aggregate, for summary / finish screens.
   scoresBySentence: Record<number, PronScores>;
-  /** Índices cuyas bandas son simuladas (503) — excluir del cierre SRS. */
-  simulatedIndices: Set<number>;
 }
 
 export function useSentencePractice({
@@ -193,10 +173,6 @@ export function useSentencePractice({
   const [recordingIndex, setRecordingIndex] = useState<number | null>(null);
   const [evaluatingIndex, setEvaluatingIndex] = useState<number | null>(null);
   const [scoresBySentence, setScoresBySentence] = useState<Record<number, PronScores>>({});
-  // Índices (queue position) cuyas bandas son SIMULADAS (Math.random, fallback de
-  // 503 de Azure). Se EXCLUYEN del cierre de ciclo SRS — jamás reprograman cartas
-  // reales con ruido (spec §6.1).
-  const [simulatedIndices, setSimulatedIndices] = useState<Set<number>>(new Set());
   const [phoneticHintsBySentence, setPhoneticHintsBySentence] = useState<
     Record<number, Record<string, string>>
   >({});
@@ -204,7 +180,8 @@ export function useSentencePractice({
     Record<number, { word: string; tip: string }>
   >({});
   const [diagnosingIndex, setDiagnosingIndex] = useState<number | null>(null);
-  const [pronError, setPronError] = useState<PronunciationError | null>(null);
+  // With its sentence: a take can fail when the learner is already on the next one.
+  const [failedTake, setFailedTake] = useState<{ index: number; error: PronunciationError } | null>(null);
   const [rate, setRate] = useState<Rate>(1);
   const [micAnalyser, setMicAnalyser] = useState<AnalyserNode | null>(null);
   const [micLevel, setMicLevel] = useState<MicLevel>("silent");
@@ -254,13 +231,13 @@ export function useSentencePractice({
   useEffect(() => onAppPause(abandonRecording), [abandonRecording]);
 
   const handlePlayPause = useCallback(() => {
-    if (!current) return;
+    if (!current || recordingIndex !== null) return; // her voice would end up in the take
     if (playingIndex === currentIndex && tts.playing) {
       stop();
     } else {
       speak(current.target, targetLanguage, { rate });
     }
-  }, [current, currentIndex, playingIndex, rate, targetLanguage, tts.playing]);
+  }, [current, currentIndex, playingIndex, rate, recordingIndex, targetLanguage, tts.playing]);
 
   const handleListenFromFeedback = useCallback(() => {
     if (!current) return;
@@ -291,12 +268,6 @@ export function useSentencePractice({
       if (!(currentIndex in s)) return s;
       const next = { ...s };
       delete next[currentIndex];
-      return next;
-    });
-    setSimulatedIndices((s) => {
-      if (!s.has(currentIndex)) return s;
-      const next = new Set(s);
-      next.delete(currentIndex);
       return next;
     });
   }, [currentIndex]);
@@ -345,12 +316,13 @@ export function useSentencePractice({
     try {
       stop(); // any Klara playback stops when the mic opens
       clearFeedback();
-      setPronError(null);
+      setFailedTake(null);
       const rec = await startMicRecording();
       if (epoch !== epochRef.current) {
         rec.cancel();
         return;
       }
+      stop(); // and what was asked for while it was opening
       recorderRef.current = rec;
       startingRef.current = false;
       setMicAnalyser(rec.analyser);
@@ -396,7 +368,7 @@ export function useSentencePractice({
         }
       }
     } catch (e) {
-      setPronError(e as PronunciationError);
+      setFailedTake({ index: currentIndex, error: e as PronunciationError });
     } finally {
       startingRef.current = false;
     }
@@ -418,7 +390,7 @@ export function useSentencePractice({
       pcmRef.current = null;
       if (!blob || blob.size === 0) {
         stream?.close();
-        setPronError({ kind: "no_speech" });
+        setFailedTake({ index: idxAtStart, error: { kind: "no_speech" } });
         return;
       }
       const sentence = sentences[idxAtStart];
@@ -448,7 +420,6 @@ export function useSentencePractice({
       if (!resp) resp = await scoreAudio(blob, sentence.target, targetLanguage);
       const bands = bandsByTokenIndex(sentence.target, resp.words);
       setScoresBySentence((s) => ({ ...s, [idxAtStart]: bands }));
-      setPronError(null);
       // Best-effort: persist the attempt so SRS + souvenir picker can use it
       // across sessions. Failure here doesn't affect the UX. We persist against
       // the line's ORIGIN story at its ORIGINAL story index — NOT idxAtStart
@@ -474,17 +445,7 @@ export function useSentencePractice({
       void fetchAndStoreHints(idxAtStart, sentence.target, bands, targetLanguage);
       void fetchAndStoreDiagnosis(idxAtStart, resp.words, targetLanguage);
     } catch (e) {
-      const perr = e as PronunciationError;
-      if (perr.kind === "service_unavailable") {
-        const sentence = sentences[idxAtStart];
-        if (sentence) {
-          setScoresBySentence((s) => ({ ...s, [idxAtStart]: simulatedBands(sentence.target) }));
-          setSimulatedIndices((s) => new Set(s).add(idxAtStart));
-        }
-        setPronError(null);
-      } else {
-        setPronError(perr);
-      }
+      setFailedTake({ index: idxAtStart, error: e as PronunciationError });
     } finally {
       setEvaluatingIndex(null);
       setLiveBands({});
@@ -494,7 +455,7 @@ export function useSentencePractice({
   const cancelRecording = useCallback(() => {
     abandonRecording();
     setLiveBands({});
-    setPronError(null);
+    setFailedTake(null);
   }, [abandonRecording]);
 
   // Primary stop trigger for the sentence pronunciation flow: 1.5s of
@@ -549,8 +510,6 @@ export function useSentencePractice({
     setPhoneticHintsBySentence({});
     setDiagnosisBySentence({});
     setDiagnosingIndex(null);
-    setSimulatedIndices(new Set());
-    setPronError(null);
   }, [cancelRecording]);
 
   const stopAudio = useCallback(() => {
@@ -636,7 +595,7 @@ export function useSentencePractice({
     sentencePlaying,
     progress: sentencePlaying ? tts.progress : 0,
     duration: tts.duration,
-    pronError,
+    pronError: failedTake?.index === currentIndex ? failedTake.error : null,
     handlePlayPause,
     handleListenFromFeedback,
     cycleSpeed,
@@ -649,6 +608,5 @@ export function useSentencePractice({
     reset,
     stopAudio,
     scoresBySentence,
-    simulatedIndices,
   };
 }

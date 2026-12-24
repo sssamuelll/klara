@@ -71,19 +71,21 @@ export class ApiError extends Error {
  * reason away, which is why every gate rejection looked like "speak louder".
  */
 async function audioApiError(resp: Response): Promise<ApiError> {
-  let message = "";
+  // Read the body once: asking for .text() after a failed .json() throws a
+  // TypeError, and the proxy's 502 page reached the learner as "no connection".
+  const text = await resp.text();
+  let message = text;
   let reason: string | undefined;
   try {
-    const body = await resp.json();
-    const detail = body?.detail;
+    const detail = JSON.parse(text)?.detail;
     if (detail !== null && typeof detail === "object") {
       message = typeof detail.message === "string" ? detail.message : "";
       reason = typeof detail.reason === "string" ? detail.reason : undefined;
-    } else {
-      message = typeof detail === "string" ? detail : JSON.stringify(body);
+    } else if (typeof detail === "string") {
+      message = detail;
     }
   } catch {
-    message = await resp.text();
+    // Not JSON: the proxy's own page, or plain text.
   }
   return new ApiError(resp.status, message || `${resp.status} ${resp.statusText}`, reason);
 }
@@ -345,7 +347,7 @@ export const api = {
   finishStory: (storyId: string) =>
     request<{ finished_at: string; module_advanced: boolean }>(
       `/stories/${storyId}/finish`,
-      { method: "POST" }
+      { method: "POST", signal: AbortSignal.timeout(15_000) }
     ),
 
   listModuleStories: (moduleId: string, limit = 20) =>
@@ -445,8 +447,9 @@ export const api = {
     }),
 
   // --- finish quiz + insight + attempts ---
+  // A minute, because the model may have to write it now.
   getStoryQuiz: (storyId: string) =>
-    request<QuizResponse>(`/stories/${storyId}/quiz`),
+    request<QuizResponse>(`/stories/${storyId}/quiz`, { signal: AbortSignal.timeout(60_000) }),
 
   getStoryInsight: (storyId: string) =>
     request<InsightResponse | null>(`/stories/${storyId}/insight`),
@@ -473,6 +476,7 @@ export const api = {
     request<GenderAttemptOut>(`/stories/${storyId}/gender/attempts`, {
       method: "POST",
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     }),
 
   setStoryDifficulty: (storyId: string, value: StoryDifficultyValue) =>
@@ -487,6 +491,7 @@ export const api = {
     request<GenderAttemptOut>("/gender/attempts", {
       method: "POST",
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     }),
 
   getStorySchedule: (storyId: string) =>
@@ -507,6 +512,7 @@ export const api = {
       credentials: "include",
       headers: { "Accept-Language": i18n.language || "es", ...(await authHeaders()) },
       body: fd,
+      signal: AbortSignal.timeout(30_000), // as in scorePronunciation
     });
     if (resp.status === 401) await handleUnauthorized();
     if (!resp.ok) throw await audioApiError(resp);

@@ -8,15 +8,17 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { GenderAttemptOut, GenderRule } from "../api/types";
+import type { GenderAttemptOut } from "../api/types";
 import { genderRuleNote } from "../lib/genderRuleNote";
 
 const GENDER_OPTIONS = ["der", "die", "das"] as const;
+type Article = (typeof GENDER_OPTIONS)[number];
 
 interface GenderPickerProps {
   lemma: string;
   en?: string | null;
-  onGrade: (article: "der" | "die" | "das") => Promise<GenderAttemptOut>;
+  onGrade: (article: Article) => Promise<GenderAttemptOut>;
+  /** Only for an answer that was checked: one that could not be is neither right nor wrong. */
   onResult: (correct: boolean) => void;
   onNext: () => void;
   isLast: boolean;
@@ -32,30 +34,30 @@ export default function GenderPicker({
 }: GenderPickerProps): JSX.Element {
   const { t } = useTranslation();
   const lockRef = useRef(false);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [result, setResult] = useState<{
-    correct: boolean;
-    correctGender: string | null;
-    rule: GenderRule | null;
-  } | null>(null);
+  const [picked, setPicked] = useState<Article | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [result, setResult] = useState<GenderAttemptOut | null>(null);
 
-  const onPick = (article: "der" | "die" | "das") => {
+  const grade = (article: Article) => {
     if (lockRef.current) return;
     lockRef.current = true;
     setPicked(article);
+    setFailed(false);
     void onGrade(article)
       .then((r) => {
-        setResult({ correct: r.was_correct, correctGender: r.correct_gender, rule: r.rule ?? null });
+        setResult(r);
         onResult(r.was_correct);
       })
       .catch(() => {
-        // Couldn't verify: grade as wrong-unknown but still advance — never strand the user.
-        setResult({ correct: false, correctGender: null, rule: null });
-        onResult(false);
+        lockRef.current = false;
+        setFailed(true);
       });
   };
 
-  const ruleNote = result ? genderRuleNote(t, result.rule, result.correctGender, lemma) : null;
+  const ruleNote = result
+    ? genderRuleNote(t, result.rule ?? null, result.correct_gender, lemma)
+    : null;
+  const nextLabel = isLast ? t("story.finish.quiz.toSummary") : t("story.finish.quiz.next");
 
   return (
     <article className="k-card k-card--flat" data-type="gender_cloze">
@@ -67,8 +69,8 @@ export default function GenderPicker({
             usa también fuera de `.k-app` (la sesión de género) y `.k-stage` va
             acotado al cascarón. El artículo trae su color por `data-gender`. */}
         <p className="k-card__answer">
-          <span className="k-card__article" data-gender={result?.correctGender ?? undefined}>
-            {result ? result.correctGender || "—" : "___"}
+          <span className="k-card__article" data-gender={result?.correct_gender}>
+            {result?.correct_gender ?? "___"}
           </span>
           <span className="k-card__word">{lemma}</span>
         </p>
@@ -81,14 +83,15 @@ export default function GenderPicker({
         {result && (
           <>
             <p className="k-note k-note--bare">
-              {result.correct
+              {result.was_correct
                 ? t("story.finish.quiz.genderCloze.correct")
-                : result.correctGender
-                  ? t("story.finish.quiz.genderCloze.wrong", { correct: result.correctGender })
-                  : t("story.finish.quiz.genderCloze.failed")}
+                : t("story.finish.quiz.genderCloze.wrong", { correct: result.correct_gender })}
             </p>
             {ruleNote && <p className="k-note">{ruleNote}</p>}
           </>
+        )}
+        {failed && (
+          <p className="k-error" role="alert">{t("story.finish.quiz.genderCloze.failed")}</p>
         )}
       </div>
       <hr className="k-card__rule" />
@@ -101,18 +104,28 @@ export default function GenderPicker({
               key={a}
               type="button"
               className="k-btn k-btn--ghost k-btn--block"
-              onClick={() => onPick(a)}
+              onClick={() => grade(a)}
             >
               {a}
             </button>
           ))
-        ) : (
-          result && (
-            <button type="button" className="k-btn k-btn--block" onClick={onNext}>
-              {isLast ? t("story.finish.quiz.toSummary") : t("story.finish.quiz.next")}{" "}
-              <span className="k-btn__arrow" aria-hidden="true">→</span>
+        ) : result ? (
+          <button type="button" className="k-btn k-btn--block" onClick={onNext}>
+            {nextLabel} <span className="k-btn__arrow" aria-hidden="true">→</span>
+          </button>
+        ) : failed ? (
+          <div className="k-wrap">
+            <button type="button" className="k-btn k-btn--text" onClick={onNext}>
+              {nextLabel}
             </button>
-          )
+            <button type="button" className="k-btn" onClick={() => grade(picked)}>
+              {t("story.finish.quiz.mc.tryAgain")}
+            </button>
+          </div>
+        ) : (
+          <p className="k-cap" role="status">
+            <span className="k-cap__count" data-tone="live">{t("story.sentence.evaluating")}</span>
+          </p>
         )}
       </footer>
     </article>

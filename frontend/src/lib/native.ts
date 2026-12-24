@@ -12,13 +12,17 @@ export function isNative(): boolean {
 
 /**
  * Run `fn` when Android backgrounds the app. Returns an unsubscribe.
+ * Not the plugin's `pause`: that one also fires under the microphone's own
+ * permission dialog, and accepting it cancelled the take being opened.
  * No-op on the web. Together with NativeChrome this is the only door to
  * @capacitor/app — the boundary exists so a plugin's import-time side
  * effects can never reach the web bundle.
  */
 export function onAppPause(fn: () => void): () => void {
   if (!isNative()) return () => undefined;
-  const handle = App.addListener("pause", fn);
+  const handle = App.addListener("appStateChange", ({ isActive }) => {
+    if (!isActive) fn();
+  });
   return () => {
     void handle.then((h) => h.remove()).catch(() => undefined);
   };

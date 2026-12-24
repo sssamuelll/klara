@@ -77,3 +77,25 @@ async def test_draft_creates_no_story_row_and_reports_dropped(db_session):
     assert draft.provider == "fake"
     n_stories = (await db_session.execute(select(func.count()).select_from(Story))).scalar_one()
     assert n_stories == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("keeps", [True, False])
+async def test_draft_leaves_out_exam_questions_that_cannot_be_shown(db_session, keeps):
+    good = {"type": "shadow", "cap": "Repite", "sentence": "Ich trinke Kaffee."}
+    bad = {"type": "mc", "cap": "c", "prompt": "p", "options": ["a", "b"], "correct": 7}
+    story = {**STORY_JSON, "quiz_items": [bad, good] if keeps else [bad]}
+    draft = await generate_story_draft(
+        db_session,
+        FakeLLM(json.dumps(story)),
+        level=CEFRLevel.A1,
+        target_language="de",
+        native_language="es",
+        learning_context=None,
+        topic=None,
+        model=None,
+        target_lemmas=None,
+        module_objective=None,
+        avoid_lemmas=[],
+    )
+    assert draft.quiz_items == ([good] if keeps else None)
